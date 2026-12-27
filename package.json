@@ -54,7 +54,8 @@
     "typecheck": "tsc --noEmit",
     "demo": "node scripts/build.mjs && node --run serve",
     "serve": "node scripts/serve.mjs",
-    "contrast": "node scripts/check-contrast.mjs"
+    "contrast": "node scripts/check-contrast.mjs",
+    "test:header": "node scripts/test-header.mjs"
   },
   "peerDependencies": {
     "highlight.js": ">=11",
@@ -68,6 +69,7 @@
     "@types/react-dom": "^19.0.0",
     "esbuild": "^0.25.0",
     "highlight.js": "^11.12.0",
+    "playwright": "1.62.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.7.0"

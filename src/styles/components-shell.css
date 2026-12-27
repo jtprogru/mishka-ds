@@ -13,6 +13,7 @@
 /* Header: лого, навигация, тогглер темы. */
 
 .header {
+  container: site-header / inline-size;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -30,10 +31,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-md);
-  height: var(--header-height);
+  min-height: var(--header-height);
+  overflow-wrap: anywhere;
 }
 
 .header__logo {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--gap-sm);
@@ -45,7 +48,7 @@
 .header__logo:hover { color: var(--fg); text-decoration: none; opacity: 0.85; }
 /* Явная ширина (а не auto) резервирует бокс логотипа до загрузки SVG —
    иначе width=auto = 0 до декодирования и вся шапка/контент прыгает (CLS). */
-.header__logo-icon { height: 32px; width: 25px; }
+.header__logo-icon { flex: none; height: 32px; width: 25px; }
 
 /* Знак системы одноцветный и живёт на любом фоне, но сайт на этих стилях может
    ставить свой логотип — а он бывает цветным и на тёмном тонет. Тогда файлов
@@ -61,11 +64,25 @@
 :root[data-theme="dark"] .header__logo-icon--dark { display: block; }
 
 .header__logo-text { display: none; }
-@media (min-width: 480px) { .header__logo-text { display: inline; } }
+@container site-header (min-width: 480px) {
+  .header__logo-text { display: inline; }
+}
+
+.header__actions,
+.header__tools {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--gap-sm);
+}
+.header__tools { flex-wrap: wrap; }
+.header__tools:empty { display: none; }
 
 .header__nav {
   display: none;
-  gap: var(--gap-md);
+  flex-wrap: wrap;
+  column-gap: var(--gap-md);
+  min-width: 0;
 }
 .header__nav a {
   color: var(--fg-muted);
@@ -74,30 +91,34 @@
   border-radius: var(--radius-sm);
 }
 .header__nav a:hover { color: var(--fg); background: var(--bg-sunken); text-decoration: none; }
-.header__nav a.is-active { color: var(--accent); }
 
-@media (min-width: 768px) {
-  .header__nav { display: flex; }
-}
-
-/* Бургер для мобилы (без JS, через details/summary) */
+/* До гидратации и в старом шаблоне Hugo работает нативный details. */
 .header__menu {
   position: relative;
+  flex: none;
 }
 .header__menu summary {
   list-style: none;
   cursor: pointer;
-  padding: var(--gap-xs);
+  padding: var(--gap-xs) var(--gap-sm);
   border-radius: var(--radius-sm);
 }
 .header__menu summary::-webkit-details-marker { display: none; }
-.header__menu summary:hover { background: var(--bg-sunken); }
+.header__menu summary:hover,
 .header__menu[open] summary { background: var(--bg-sunken); }
+.header__menu summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .header__menu-panel {
   position: absolute;
   right: 0;
-  top: calc(100% + 4px);
-  min-width: 200px;
+  top: calc(100% + var(--gap-xs));
+  width: max-content;
+  min-width: min(200px, 100cqi - 2 * var(--gap-lg));
+  max-width: calc(100cqi - 2 * var(--gap-lg));
+  max-height: calc(100dvh - var(--header-height) - var(--gap-md));
+  overflow: auto;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -105,7 +126,6 @@
   padding: var(--gap-sm);
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 .header__menu-panel a {
   padding: var(--gap-sm);
@@ -113,16 +133,52 @@
   border-radius: var(--radius-sm);
 }
 .header__menu-panel a:hover { background: var(--bg-sunken); text-decoration: none; }
+:is(.header__nav, .header__menu-panel) a:is(.is-active, [aria-current="page"]) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: var(--gap-xs);
+}
 
-@media (min-width: 768px) {
+@container site-header (min-width: 768px) {
+  .header__nav { display: flex; }
   .header__menu { display: none; }
 }
 
-/* Группа справа — навигация, тогглер, доп.кнопки */
-.header__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-sm);
+@container site-header (width < 768px) {
+  /* В Hugo nav лежит рядом с actions, в React — внутри. В обоих случаях
+     вторая строка занимает всю ширину, а кнопки остаются у правого края. */
+  .header:is([data-mobile-nav="inline"], [data-nav-fits]) .header__inner {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .header:is([data-mobile-nav="inline"], [data-nav-fits]) .header__logo {
+    min-height: var(--header-height);
+  }
+  .header:is([data-mobile-nav="inline"], [data-nav-fits]) .header__actions:has(> .header__nav) {
+    display: contents;
+  }
+  .header:is([data-mobile-nav="inline"], [data-nav-fits]) .header__nav {
+    display: flex;
+    order: 1;
+    flex-basis: 100%;
+    max-height: var(--header-height);
+    overflow: auto;
+  }
+  .header:is([data-mobile-nav="inline"], [data-nav-fits]) .header__menu { display: none; }
+
+  /* visibility исключает ссылки из Tab и дерева доступности, но оставляет
+     их измеримыми. Длинный список не расширяет страницу при измерении. */
+  .header[data-mobile-nav="auto"] .header__nav {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .header[data-mobile-nav="auto"] .header__nav a { flex: none; white-space: nowrap; }
+  .header[data-mobile-nav="auto"]:not([data-nav-fits]) .header__nav {
+    position: absolute;
+    inset-inline: 0;
+    visibility: hidden;
+    overflow: clip;
+  }
 }
 
 /* Тогглер темы: одна кнопка, три иконки, видна только активная по data-theme-pref */

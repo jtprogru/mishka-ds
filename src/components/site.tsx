@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { useTheme } from './ThemeProvider';
 import {
@@ -134,6 +134,10 @@ export interface SiteHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   /** Название сайта рядом со знаком. На узком экране прячется. */
   title?: ReactNode;
   logoHref?: string;
+  /** Доступное имя ссылки, если название задано произвольной разметкой. */
+  logoLabel?: string;
+  /** На узком экране: вторая строка, меню (по умолчанию) или выбор по ширине. */
+  mobileNav?: 'inline' | 'menu' | 'auto';
   nav?: NavItem[];
   /** Дополнительные кнопки справа. Переключатель темы добавляется сам. */
   actions?: ReactNode;
@@ -146,6 +150,8 @@ export interface SiteHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
 export function SiteHeader({
   title = 'Мишка на сервере',
   logoHref = '/',
+  logoLabel = typeof title === 'string' && title ? `${title} — на главную` : 'На главную',
+  mobileNav = 'menu',
   nav = [],
   actions,
   showThemeToggle = true,
@@ -153,23 +159,92 @@ export function SiteHeader({
   className,
   ...rest
 }: SiteHeaderProps) {
+  const inner = useRef<HTMLDivElement>(null);
+  const links = useRef<HTMLElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [fits, setFits] = useState(false);
+
+  useEffect(() => {
+    const row = inner.current;
+    const list = links.current;
+    const buttons = tools.current;
+    const details = menu.current;
+    if (!row || !list || !buttons || !details || typeof ResizeObserver === 'undefined') return;
+
+    // CSS сохраняет размеры ссылок в скрытом auto-списке. Измеряем сами
+    // элементы, чтобы учесть загрузку шрифта и изменение текста без resize окна.
+    const observer = new ResizeObserver(() => {
+      if (!details.getClientRects().length) details.open = false;
+      if (mobileNav !== 'auto') return;
+      const style = getComputedStyle(row);
+      const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const gap = parseFloat(getComputedStyle(list).columnGap);
+      const width = Array.from(list.children).reduce(
+        (sum, link) => sum + link.getBoundingClientRect().width + gap, -gap,
+      );
+      // Кнопка меню исчезнет в inline, поэтому её ширину не вычитаем.
+      const actionsWidth = buttons.getBoundingClientRect().width;
+      setFits(width + (actionsWidth ? actionsWidth + gap : 0) <= available);
+    });
+    observer.observe(row);
+    observer.observe(details);
+    if (mobileNav === 'auto') {
+      observer.observe(buttons);
+      for (const link of list.children) observer.observe(link);
+    }
+    return () => observer.disconnect();
+  }, [mobileNav, nav.length]);
+
+  const items = nav.map(({ label, href, active }, i) => (
+    <a key={i} href={href} className={active ? 'is-active' : undefined} aria-current={active ? 'page' : undefined}>
+      {label}
+    </a>
+  ));
+
   return (
-    <header className={cx('header', scrolled && 'is-scrolled', className)} {...rest}>
-      <div className="container header__inner">
-        <a className="header__logo" href={logoHref}>
+    <header
+      className={cx('header', scrolled && 'is-scrolled', className)}
+      data-mobile-nav={mobileNav}
+      data-nav-fits={mobileNav === 'auto' && fits ? '' : undefined}
+      {...rest}
+    >
+      <div className="container header__inner" ref={inner}>
+        <a className="header__logo" href={logoHref} aria-label={logoLabel}>
           <BearMark size={32} className="header__logo-icon" />
           <span className="header__logo-text">{title}</span>
         </a>
         <div className="header__actions">
-          <nav className="header__nav">
-            {nav.map((item, i) => (
-              <a key={i} href={item.href} className={item.active ? 'is-active' : undefined}>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          {actions}
-          {showThemeToggle ? <ThemeToggle /> : null}
+          {items.length > 0 && (
+            <nav ref={links} className="header__nav" aria-label="Главная навигация">{items}</nav>
+          )}
+          <div className="header__tools" ref={tools}>
+            {actions}
+            {showThemeToggle ? <ThemeToggle /> : null}
+          </div>
+          {items.length > 0 && (
+            <details
+              className="header__menu"
+              ref={menu}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape' || !event.currentTarget.open) return;
+                event.preventDefault();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }}
+            >
+              <summary>Меню</summary>
+              <nav
+                className="header__menu-panel"
+                aria-label="Главная навигация"
+                onClick={(event) => {
+                  if ((event.target as Element).closest('a') && menu.current) menu.current.open = false;
+                }}
+              >
+                {items}
+              </nav>
+            </details>
+          )}
         </div>
       </div>
     </header>

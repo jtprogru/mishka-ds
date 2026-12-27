@@ -51,16 +51,17 @@ spec:
 
 /** Одна колонка витрины. Рендерится дважды — в светлой и тёмной теме. */
 function Showcase({ theme }: { theme: Theme }) {
+  const nav = [
+    { label: 'Врезки', href: `#${theme}-callouts`, active: true },
+    { label: 'Код', href: `#${theme}-code` },
+    { label: 'Цитаты', href: `#${theme}-quotes` },
+    { label: 'Записи', href: `#${theme}-posts` },
+    { label: 'Проекты', href: `#${theme}-projects` },
+    { label: 'Слайды', href: `#${theme}-slides` },
+  ];
   return (
-    <ThemeProvider mode="scoped" theme={theme} className="showcase">
-      <SiteHeader
-        scrolled
-        nav={[
-          { label: 'Записи', href: '#', active: true },
-          { label: 'Проекты', href: '#' },
-          { label: 'Об авторе', href: '#' },
-        ]}
-      />
+    <ThemeProvider mode="scoped" defaultTheme={theme} className="showcase">
+      <SiteHeader scrolled nav={nav} mobileNav="auto" />
       <Container>
         <Breadcrumbs
           items={[
@@ -79,7 +80,16 @@ function Showcase({ theme }: { theme: Theme }) {
 
         <RefreshBanner>Собрано из hugo-mishka, BRANDING 0.2.</RefreshBanner>
 
-        <SectionTitle>Врезки</SectionTitle>
+        <SectionTitle>Мобильная навигация</SectionTitle>
+        <p>Шапка сверху выбирает режим по ширине. Ниже те же разделы в двух фиксированных режимах.</p>
+        <div className="header-examples">
+          <h3>Открытые разделы · inline</h3>
+          <SiteHeader scrolled mobileNav="inline" nav={nav} />
+          <h3>Меню · menu</h3>
+          <SiteHeader scrolled mobileNav="menu" nav={nav} />
+        </div>
+
+        <SectionTitle id={`${theme}-callouts`}>Врезки</SectionTitle>
         {calloutTypes.map((type) => (
           <Callout key={type} type={type} title={type}>
             <p>
@@ -89,7 +99,7 @@ function Showcase({ theme }: { theme: Theme }) {
           </Callout>
         ))}
 
-        <SectionTitle>Код и клавиши</SectionTitle>
+        <SectionTitle id={`${theme}-code`}>Код и клавиши</SectionTitle>
         <CodeBlock lang="yaml" code={sample} />
         <Prose>
           <p>
@@ -100,7 +110,7 @@ function Showcase({ theme }: { theme: Theme }) {
           <CodeBlock lang="bash" code="$ hugo --gc --minify\nStart building sites …\nTotal in 842 ms" copyable={false} />
         </Collapse>
 
-        <SectionTitle>Цитаты</SectionTitle>
+        <SectionTitle id={`${theme}-quotes`}>Цитаты</SectionTitle>
         <Prose>
           <Quote cite="из постмортема">
             <p>Митигируй раньше, чем чинишь. Root cause подождёт, пользователи — нет.</p>
@@ -126,7 +136,7 @@ function Showcase({ theme }: { theme: Theme }) {
           <Badge variant="pinned">★</Badge>
         </p>
 
-        <SectionTitle>Карточки постов</SectionTitle>
+        <SectionTitle id={`${theme}-posts`}>Карточки постов</SectionTitle>
         <PostCard
           pinned
           title="Burn-rate — что тут не так"
@@ -143,7 +153,7 @@ function Showcase({ theme }: { theme: Theme }) {
           categories={[{ label: 'DevOps', href: '#', color: '#8839ef' }]}
         />
 
-        <SectionTitle>Проекты</SectionTitle>
+        <SectionTitle id={`${theme}-projects`}>Проекты</SectionTitle>
         <Grid>
           <ProjectCard name="srekit" href="#" lang="Go" status="featured" description="CLI для SRE-артефактов: постмортемы, runbook'и, SLO." />
           <ProjectCard name="hostsctl" href="#" lang="Rust" description="Управление /etc/hosts из терминала." />
@@ -203,7 +213,7 @@ function Showcase({ theme }: { theme: Theme }) {
           14.4×
         </p>
 
-        <SectionTitle>Слайды</SectionTitle>
+        <SectionTitle id={`${theme}-slides`}>Слайды</SectionTitle>
         <Prose>
           <p>Холст 16:9, лейауты повторяют slidev-theme-bear по именам и поведению.</p>
         </Prose>
@@ -230,7 +240,7 @@ function Showcase({ theme }: { theme: Theme }) {
         </Deck>
 
         <SectionTitle>Визитка</SectionTitle>
-        <div style={{ display: 'flex', gap: 'var(--gap-md)', flexWrap: 'wrap' }}>
+        <div className="card-examples">
           <BusinessCard guides name="Михаил Савин" role="SRE · «Мишка на сервере»" />
           <BusinessCard
             guides
@@ -270,7 +280,9 @@ function Showcase({ theme }: { theme: Theme }) {
    так удобнее снимать скриншоты и смотреть тему на узком экране. */
 const only = window.location.hash.replace('#', '');
 const themes: Theme[] = only === 'light' || only === 'dark' ? [only] : ['light', 'dark'];
-window.addEventListener('hashchange', () => window.location.reload());
+window.addEventListener('hashchange', () => {
+  if (['#light', '#dark', ''].includes(window.location.hash)) window.location.reload();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

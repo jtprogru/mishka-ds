@@ -86,6 +86,38 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 
 Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
 
+### Навигация SiteHeader
+
+```tsx
+const nav = [
+  { label: 'Записи', href: '/posts/', active: true },
+  { label: 'Проекты', href: '/projects/' },
+  { label: 'Об авторе', href: '/about/' },
+];
+
+<ThemeProvider>
+  <SiteHeader nav={nav} mobileNav="auto" />
+</ThemeProvider>
+```
+
+При ширине **самой шапки** от 768 px разделы видны рядом с логотипом. В узких колонках компоновку задаёт `mobileNav`.
+
+| Режим | Поведение |
+| --- | --- |
+| `menu` (по умолчанию) | Нативная кнопка «Меню» открывает список даже без JavaScript. |
+| `inline` | Разделы занимают вторую строку. Длинные подписи переносятся, при нехватке высоты список прокручивается. |
+| `auto` | До гидратации работает `menu`. React измеряет ссылки с отступами и резервирует ширину дополнительных действий и переключателя темы. Если места хватает, показывает разделы открыто. |
+
+Пустой массив убирает навигацию. Пометьте один пункт `active: true`, чтобы он получил подчёркивание и `aria-current="page"`. Если `title` передан разметкой, имя ссылки на главную можно указать в `logoLabel`. Escape закрывает раскрытое меню и возвращает фокус на «Меню».
+
+Для **Hugo** сохраните оба списка из `site.Menus.main` и добавьте атрибут в существующий шаблон. В конфиге задайте `params.mobileNav` равным `inline` или `menu`. Без атрибута и при `auto` без измерения в JS работает `menu`.
+
+```go-html-template
+<header class="header" data-mobile-nav="{{ site.Params.mobileNav | default "menu" }}">
+```
+
+Сравнить режимы можно в `make demo`. Для проверки в Chromium после `make build` выполните `npx playwright install chromium --only-shell` и `npm run test:header`.
+
 ## Всё, что генерится из токенов
 
 Токены разбираются в `tokens/tokens.json`, и из него выводится остальное: scoped-темы, пресет UnoCSS для Slidev, темы mermaid для светлой и тёмной схемы, раскладка классов Chroma на роли `--syn-*` для Hugo, вариант `fonts.css` с абсолютными путями. Руками эти файлы не править — перезапишутся на сборке.
