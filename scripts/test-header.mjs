@@ -79,8 +79,22 @@ try {
 
   // Серверная разметка работает до гидратации, в том числе в auto.
   await resize(390);
-  await page.setContent(`<div id="fixture">${render({ mobileNav: 'auto' })}</div>`);
+  await page.setContent(`<!doctype html><div id="fixture">${render({ mobileNav: 'auto' })}</div>`);
   await page.addStyleTag({ path: 'dist/styles/mishka-ds.css' });
+  // Состояние auto зависит от рендера React и следующего уведомления ResizeObserver.
+  const expectLayout = async (mode) => {
+    try {
+      await (mode === 'inline' ? list : summary).waitFor({ state: 'visible' });
+    } catch (error) {
+      console.error(await page.locator('.header').evaluate(el => ({
+        mode: el.dataset.mobileNav,
+        width: el.clientWidth,
+        links: Array.from(el.querySelectorAll('.header__nav a'), a => a.offsetWidth),
+        tools: el.querySelector('.header__tools')?.offsetWidth,
+      })));
+      throw error;
+    }
+  };
   await summary.click();
   assert.equal(await current.count(), 1);
   assert.equal(await page.getByRole('link').count(), 7);
@@ -138,27 +152,29 @@ try {
   const short = nav.slice(0, 3);
   const long = [{ ...nav[0], label: 'Инфраструктура'.repeat(8) }, ...short.slice(1)];
   await show({ mobileNav: 'auto', nav: short });
-  assert(await list.isVisible());
+  await expectLayout('inline');
   await resize(780);
   const zoom = await page.addStyleTag({ content: 'body { zoom: 200% }' });
   await settle();
-  assert(await list.isVisible());
+  await expectLayout('inline');
   assert.equal(await page.locator('.header__logo-text').isVisible(), false);
   await noOverflow();
   await show({ mobileNav: 'auto' });
-  assert(await summary.isVisible());
+  await expectLayout('menu');
   await summary.click();
   await noOverflow();
+  await summary.click();
   await zoom.evaluate(el => el.remove());
   await resize(320);
   await show({ mobileNav: 'auto', nav: short, action: 'Подписаться' });
-  assert(await summary.isVisible());
+  await expectLayout('menu');
   await show({ mobileNav: 'auto', nav: long });
-  assert(await summary.isVisible());
+  await expectLayout('menu');
   await summary.click();
   await noOverflow();
   await show({ mobileNav: 'auto', nav: short });
-  assert(await list.isVisible());
+  await expectLayout('inline');
+  await settle();
   assert.equal(await menuOpen(), false);
   await show({ nav: [] });
   assert.equal(await summary.count(), 0);
