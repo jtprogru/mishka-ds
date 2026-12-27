@@ -55,6 +55,12 @@ hr {
 /* Чтобы анкоры под sticky-header не уходили под него */
 :target { scroll-margin-top: calc(var(--header-height) + 1rem); }
 
+/* Дополнительная строка ограничена высотой шапки. scroll-padding складывается
+   со scroll-margin заголовков, в том числе внутри .md-content. */
+:root:has(.header[data-mobile-nav="inline"] .header__nav, .header[data-nav-fits]) {
+  scroll-padding-top: var(--header-height);
+}
+
 /* ---------- 02-typography ---------- */
 /* Базовая типографика: заголовки, абзацы, инлайн-элементы.
    Шрифт тела — IBM Plex Sans, подключён в fonts.css (см. BRANDING §3). */
