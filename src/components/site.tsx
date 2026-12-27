@@ -181,10 +181,10 @@ export function SiteHeader({
       const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const gap = parseFloat(getComputedStyle(list).columnGap);
       const width = Array.from(list.children).reduce(
-        (sum, link) => sum + link.getBoundingClientRect().width + gap, -gap,
+        (sum, link) => sum + parseFloat(getComputedStyle(link).width) + gap, -gap,
       );
       // Кнопка меню исчезнет в inline, поэтому её ширину не вычитаем.
-      const actionsWidth = buttons.getBoundingClientRect().width;
+      const actionsWidth = buttons.offsetWidth;
       setFits(width + (actionsWidth ? actionsWidth + gap : 0) <= available);
     });
     observer.observe(row);

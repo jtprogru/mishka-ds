@@ -72,9 +72,8 @@ try {
     }
   }
 
-  // Половина ширины экрана при двукратном увеличении. Обе темы в узких колонках.
-  await resize(720);
-  await page.addStyleTag({ content: '.split { grid-template-columns: 1fr 1fr }' });
+  // Обе темы в узких колонках одного широкого окна.
+  await page.addStyleTag({ content: '.split { grid-template-columns: repeat(4, 1fr) }' });
   await settle();
   assert.equal(await page.locator('.showcase > .header summary:visible').count(), 2);
 
@@ -140,6 +139,18 @@ try {
   const long = [{ ...nav[0], label: 'Инфраструктура'.repeat(8) }, ...short.slice(1)];
   await show({ mobileNav: 'auto', nav: short });
   assert(await list.isVisible());
+  await resize(780);
+  const zoom = await page.addStyleTag({ content: 'body { zoom: 200% }' });
+  await settle();
+  assert(await list.isVisible());
+  assert.equal(await page.locator('.header__logo-text').isVisible(), false);
+  await noOverflow();
+  await show({ mobileNav: 'auto' });
+  assert(await summary.isVisible());
+  await summary.click();
+  await noOverflow();
+  await zoom.evaluate(el => el.remove());
+  await resize(320);
   await show({ mobileNav: 'auto', nav: short, action: 'Подписаться' });
   assert(await summary.isVisible());
   await show({ mobileNav: 'auto', nav: long });
