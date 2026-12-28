@@ -41,7 +41,7 @@ src/styles/tokens.css
        ├─ dist/unocss/index.js (gen-unocss-preset.mjs)
        └─ assets/cover.svg (+ знак и шрифты, gen-cover.mjs)
 scripts/gen-chroma.mjs → dist/chroma/chroma.css — классы Chroma → var(--syn-*)
-scripts/gen-compat.mjs → src/styles/compat.css — алиасы и цвета подвала резюме
+scripts/gen-compat.mjs → src/styles/compat.css — алиасы, включая старые имена цветов подвала
 src/styles/fonts.css → dist/styles/fonts-hugo.css (build.mjs) — абсолютные пути
 ```
 
@@ -53,7 +53,7 @@ CSS слоями, порядок `@import` в `src/styles/index.css` обяза�
 
 React-слой собственных стилей не имеет. Компоненты выводят те же классы, что и Go-шаблоны темы `hugo-mishka` (`.callout--warn`, `.post-card__title`), поэтому `components.css` обслуживает и сайт, и превью. Добавляя компонент, добавляй класс в `components.css` (шапку, подвал и тогглер — в `components-shell.css`), а не инлайновые стили; публичный API экспортируется из `src/index.ts` (значение и тип отдельными `export`/`export type`).
 
-Тема включается тремя способами, и все три должны работать: `data-theme` на `:root` (сайт), `data-theme` на любом узле (превью и витрина, где светлая и тёмная стоят рядом), класс `dark`/`light` на `html` (Slidev). Отсюда генерация `themes-scoped.css`: дублировать три десятка значений руками — гарантированное расхождение. По той же причине генерится `compat.css` — кастомное свойство подставляет `var()` в момент объявления, поэтому алиасы надо переобъявлять в каждом блоке, где переключается тема.
+Тема включается тремя способами, и все три должны работать: `data-theme` на `:root` (сайт), `data-theme` на любом узле (превью и витрина, где светлая и тёмная стоят рядом), класс `dark`/`light` на `html` (Slidev). Отсюда генерация `themes-scoped.css`: дублировать три десятка значений руками — гарантированное расхождение. По той же причине генерится `compat.css` — кастомное свойство подставляет `var()` в момент объявления, поэтому алиасы надо переобъявлять на каждой границе темы и на `.sheet`. Ширина резюме `--resume-width` не заменяет `--content-width` статьи. `--paper-*` используются в `print-web.css` и `print-sheet.css`, но не задают палитру визитки.
 
 ## Что нельзя править руками
 

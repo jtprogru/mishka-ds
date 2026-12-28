@@ -36,6 +36,7 @@ const toRgb = (hex) => {
 /** Пары, обязательные для обеих тем. */
 const commonPairs = [
   ['fg', 'bg', 'основной текст / фон страницы', AA_NORMAL],
+  ['resume-footer-fg', 'resume-footer-bg', 'инверсный подвал резюме', AA_NORMAL],
   ['fg', 'bg-elev', 'основной текст / карточка', AA_NORMAL],
   ['fg-muted', 'bg', 'мета и подписи / фон', AA_NORMAL],
   ['fg-muted', 'bg-elev', 'мета, язык, описание и счётчик / карточка', AA_NORMAL],
@@ -84,6 +85,12 @@ const darkPairs = largePairs;
 const themes = [
   { name: 'light · catppuccin Latte', vars: tokens.color.light, pairs: [...commonPairs, ...lightPairs] },
   { name: 'dark · catppuccin Macchiato', vars: tokens.color.dark, pairs: [...commonPairs, ...darkPairs] },
+  { name: 'Лист A4 и печать', vars: tokens.paper, pairs: [
+    ['paper-fg', 'paper-bg', 'текст', AA_NORMAL],
+    ['paper-muted', 'paper-bg', 'вводный текст', AA_NORMAL],
+    ['paper-meta', 'paper-bg', 'подпись', AA_NORMAL],
+    ['paper-link', 'paper-bg', 'ссылка', AA_NORMAL],
+  ] },
 ];
 
 let failed = 0;

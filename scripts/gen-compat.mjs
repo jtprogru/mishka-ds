@@ -7,11 +7,7 @@
 
    Именно это и сломало витрину: страница была тёмной, а врезки внутри неё —
    светлыми, пока components.css читал старое имя --bg-elevated.
-   Лечится одним способом: алиасы объявляются заново в КАЖДОМ месте, где
-   переключается тема. Руками это шесть одинаковых блоков, которые разъедутся
-   на первой же правке, поэтому — генератор.
-
-   До удаления слоя проверь и старые имена, и цвета подвала резюме. */
+   Все алиасы пересчитываются на каждом узле, меняющем тему, включая лист A4. */
 
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -43,6 +39,8 @@ const themed = {
   'callout-warn': 'c-warn',
   'callout-danger': 'c-danger',
   'header-bg': 'bg',
+  'footer-bg': 'resume-footer-bg',
+  'footer-fg': 'resume-footer-fg',
 
   // slidev-theme-bear (презентации)
   'slidev-theme-primary': 'accent-400',
@@ -55,42 +53,21 @@ const static_ = {
   'font-code': 'font-mono',
 };
 
-/* Тёмный подвал на светлой странице — приём резюме, а не общий токен.
-   На тёмной теме он сливается с фоном, иначе выглядит вырезанной дырой. */
-const perScheme = {
-  light: { 'footer-bg': '#1e2030', 'footer-fg': '#cad3f5' },
-  dark: { 'footer-bg': 'var(--bg-sunken)', 'footer-fg': 'var(--fg)' },
-};
-
-/* Каждое место, где включается тема. Порядок совпадает с themes-scoped.css. */
-const selectors = [
-  [':root,\n:root[data-theme="light"]', 'light'],
-  [':root[data-theme="dark"]', 'dark'],
-  ['[data-theme="light"]:not(:root)', 'light'],
-  ['[data-theme="dark"]:not(:root)', 'dark'],
-  ['html.light, .theme-light', 'light'],
-  ['html.dark, .theme-dark', 'dark'],
-];
-
-const block = (selector, scheme) => {
-  const lines = [
-    ...Object.entries(themed).map(([alias, canon]) => `  --${alias}: var(--${canon});`),
-    ...Object.entries(perScheme[scheme]).map(([alias, value]) => `  --${alias}: ${value};`),
-  ];
-  return `${selector} {\n${lines.join('\n')}\n}`;
-};
+/* На границе листа var() тоже нужно вычислить заново. */
+const selectors = [':root', '[data-theme]', 'html.light', 'html.dark', '.theme-light', '.theme-dark', '.sheet'];
 
 const out = [
   '/* СГЕНЕРИРОВАНО scripts/gen-compat.mjs. Руками не править.',
   '',
   '   Алиасы старых имён для hugo-mishka, savinmi.ru и slidev-theme-bear.',
-  '   Исключение — цвета подвала резюме: на светлой теме заданы явно.',
-  '',
-  '   Блок повторён для каждого селектора темы намеренно: var() подставляется',
+  '   Блок задан на каждой границе темы намеренно: var() подставляется',
   '   в момент объявления, и алиас, объявленный только на :root, застрял бы в',
   '   светлых значениях внутри тёмного поддерева. */',
   '',
-  ...selectors.map(([sel, scheme]) => block(sel, scheme) + '\n'),
+  `${selectors.join(',\n')} {`,
+  ...Object.entries(themed).map(([alias, canon]) => `  --${alias}: var(--${canon});`),
+  '}',
+  '',
   ':root {',
   ...Object.entries(static_).map(([alias, canon]) => `  --${alias}: var(--${canon});`),
   '}',

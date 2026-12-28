@@ -13,7 +13,8 @@ export interface SheetProps extends HTMLAttributes<HTMLDivElement> {
  *
  * На экране показывается как лист с тенью, при печати превращается в саму
  * страницу: поля берёт @page, тень убирает. Несколько Sheet подряд печатаются
- * каждый со своей страницы.
+ * каждый со своей страницы. Для узкой колонки оберните листы в .sheet-preview:
+ * прокручивается обёртка, а не содержимое страницы.
  */
 export function Sheet({ className, children, ...rest }: SheetProps) {
   return (

@@ -6,6 +6,8 @@
   --bg: #eff1f5;
   --bg-elev: #e6e9ef;
   --bg-sunken: #dce0e8;
+  --resume-footer-bg: #1e2030;
+  --resume-footer-fg: #cad3f5;
   --fg: #4c4f69;
   --fg-muted: #5c5f77;
   --fg-subtle: #64677d;
@@ -70,6 +72,8 @@
   --bg: #24273a;
   --bg-elev: #1e2030;
   --bg-sunken: #181926;
+  --resume-footer-bg: #181926;
+  --resume-footer-fg: #cad3f5;
   --fg: #cad3f5;
   --fg-muted: #a5adcb;
   --fg-subtle: #939ab7;
@@ -134,6 +138,8 @@ html.light, .theme-light {
   --bg: #eff1f5;
   --bg-elev: #e6e9ef;
   --bg-sunken: #dce0e8;
+  --resume-footer-bg: #1e2030;
+  --resume-footer-fg: #cad3f5;
   --fg: #4c4f69;
   --fg-muted: #5c5f77;
   --fg-subtle: #64677d;
@@ -196,6 +202,8 @@ html.dark, .theme-dark {
   --bg: #24273a;
   --bg-elev: #1e2030;
   --bg-sunken: #181926;
+  --resume-footer-bg: #181926;
+  --resume-footer-fg: #cad3f5;
   --fg: #cad3f5;
   --fg-muted: #a5adcb;
   --fg-subtle: #939ab7;

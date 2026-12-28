@@ -97,7 +97,28 @@ const scenes = {
     <ThemeProvider mode="scoped" theme="light">Фиксированная тема <ThemeToggle /></ThemeProvider>
   </>,
   resume: <Container width="narrow"><Resume /></Container>,
-  paper: <><Sheet><Resume /></Sheet><Sheet>Приложение</Sheet>
+  paper: <><div className="sheet-preview">
+    <Sheet><Resume /></Sheet>
+    <Sheet data-theme="dark">
+      <SectionTitle>Приложение</SectionTitle>
+      <Prose data-theme="dark">
+        <p>Для связи: anna@example.org</p>
+        <table>
+          <caption>Опыт работы</caption>
+          <thead><tr><th>Год</th><th>Проект</th></tr></thead>
+          <tbody><tr><td>2026</td><td>Мониторинг API</td></tr></tbody>
+        </table>
+      </Prose>
+      <PostCard title="Статья" href="https://example.org/post" cover={{ src: '/assets/cover.svg' }} />
+      <CompactCard title="Архив" href="https://example.org/archive" />
+      <ProjectCard name="API" href="https://example.org/project" />
+      <article className="lp-card">
+        <h3 className="lp-card__title">Свежие посты</h3>
+        <a className="lp-card__link" aria-label="Свежие посты" href="https://example.org/latest" />
+      </article>
+      <nav><a href="#start">Меню</a></nav>
+    </Sheet>
+  </div>
     <BusinessCard name="Анна Орлова" role="SRE" guides />
     <BusinessCard side="back" contacts={['anna@example.org', 'example.org']} /></>,
   slides: <Deck><SlideCover title="Надёжность API" subtitle="От метрики к решению" />

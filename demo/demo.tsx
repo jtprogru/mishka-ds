@@ -94,7 +94,7 @@ function Showcase({ theme, anchor, onThemeChange }: {
               <p>Роли: <code>{item.roles}</code></p>
               <p>{item.note}</p>
             </details>
-            {item.render({ id, href, header })}
+            {item.render({ id, href, header, anchor })}
           </section>
         ))}
       </Container>

@@ -238,8 +238,11 @@ test('Витрина · карточка → статья → код и возв
 test('Витрина · профиль → опыт → печать только резюме в двух темах', async ({ page }) => {
   await page.goto('/demo/?width=320#dark-profile');
   const dark = page.frameLocator('iframe[title^="Тёмная"]');
+  const menu = dark.getByRole('navigation', { name: 'Разделы резюме' });
+  await expect(menu.getByRole('link')).toHaveCount(7);
   await dark.getByRole('link', { name: 'К опыту работы' }).click();
   await expect(dark.locator('#dark-experience')).toBeFocused();
+  await expect(menu.locator('[aria-current="location"]')).toHaveText('Опыт');
   await dark.getByRole('link', { name: 'К печатной версии' }).click();
   await expect(page).toHaveURL(/\?width=320#dark-resume-print$/);
   for (const [theme, label] of [['light', 'Светлая'], ['dark', 'Тёмная']]) {
@@ -252,7 +255,9 @@ test('Витрина · профиль → опыт → печать тольк�
     await expect(sheet.locator('h1')).toHaveText('Анна Орлова');
     await expect(sheet.locator('table')).toHaveText(await frame.locator(`#${theme}-experience + .md-content table`).textContent());
     await expect(paper.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(sheet.locator('a, button')).toHaveCount(0);
+    await expect(sheet.locator('a, button, nav, footer')).toHaveCount(0);
+    await expect(sheet.locator('address')).toContainText('anna@example.org');
+    await expect(frame.locator('.resume')).toHaveCSS('max-width', tokens.size['resume-width']);
     expect(await sheet.evaluate(el => [el.offsetWidth, el.offsetHeight])).toEqual([794, 1123]);
     await sheet.evaluate(el => { el.ownerDocument.defaultView.print = () => { el.dataset.printed = 'yes'; }; });
     await frame.getByRole('button', { name: 'Распечатать резюме' }).click();

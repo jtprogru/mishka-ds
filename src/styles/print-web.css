@@ -16,46 +16,46 @@
 /* ─────────────────────── Общий печатный слой ───────────────────────────── */
 
 @media print {
-  :root,
-  :root[data-theme="dark"],
-  :root[data-theme="light"] {
-    /* На бумаге тема всегда одна. Насыщенный фон не печатаем: полосит
-       на лазерной печати и просвечивает на обороте. */
-    --bg:        #ffffff;
-    --bg-elev:   #ffffff;
-    --bg-sunken: #ffffff;
-
-    --fg:        #000000;
-    --fg-muted:  #333333;
-    --fg-subtle: #555555;
-
-    --border:        #999999;
-    --border-strong: #666666;
-
-    /* Акцент темнеет: Sapphire, читаемый на экране, на бумаге выцветает. */
-    --accent:     #0b5566;
-    --accent-400: #0b5566;
-    --accent-700: #0b5566;
-
-    --code-bg:        #f2f2f2;
-    --code-inline-bg: #f2f2f2;
-    --code-fg:        #000000;
+  /* Вложенные темы задают цвета заново, одного :root недостаточно. */
+  :root, :root[data-theme], [data-theme]:not(:root),
+  html.dark, html.light, .theme-dark, .theme-light {
+    color-scheme: light;
+    --bg:        var(--paper-bg);
+    --bg-elev:   var(--paper-bg);
+    --bg-sunken: var(--paper-bg);
+    --fg:        var(--paper-fg);
+    --fg-muted:  var(--paper-muted);
+    --fg-subtle: var(--paper-meta);
+    --border:        var(--paper-border);
+    --border-strong: var(--paper-border-strong);
+    --accent:       var(--paper-link);
+    --accent-hover: var(--paper-link);
+    --accent-400:   var(--paper-link);
+    --accent-700:   var(--paper-link);
+    --code-bg:        var(--paper-code-bg);
+    --code-inline-bg: var(--paper-code-bg);
+    --code-fg:        var(--paper-fg);
+    --resume-footer-bg: var(--paper-bg);
+    --resume-footer-fg: var(--paper-fg);
 
     --shadow-sm: none;
     --shadow-md: none;
     --shadow-lg: none;
   }
 
+  /* При смене носителя не печатаем промежуточный кадр смены темы. */
+  *, *::before, *::after { transition: none !important; }
+
   body {
-    background: #fff;
-    color: #000;
+    background: var(--paper-bg);
+    color: var(--paper-fg);
     font-size: var(--print-fs-base);
     line-height: var(--print-lh-base);
   }
 
   /* Интерактивное на бумаге бессмысленно. Сюда же — блоки, которые ведут
      читателя дальше по сайту: на распечатке они ведут в никуда. */
-  .header, .footer, .toc, .search, .post-actions, .theme-toggle,
+  .header, .footer, .resume__footer, .toc, .search, .post-actions, .theme-toggle,
   .skip-link, .pagination, .breadcrumbs, .telegram-cta, nav,
   .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
     display: none !important;
@@ -69,22 +69,35 @@
 
   /* Обложка на экране обрезана по высоте, на бумаге ограничение бессмысленно. */
   .post-cover img { max-height: none; }
+  .post-card__cover { object-fit: contain; }
+  .post-card__cover-wrap { break-inside: avoid; }
 
   /* Адрес ссылки печатаем: иначе «см. здесь» превращается в тупик.
      Внутренние якоря не раскрываем — на бумаге они ничего не значат. */
-  a[href^="http"]::after {
+  a:is([href^="https://" i], [href^="http://" i]):not([aria-hidden="true"])::after {
+    position: static;
     content: " (" attr(href) ")";
     font-size: var(--print-fs-xs);
+    font-weight: 400;
+    letter-spacing: normal;
     color: var(--fg-subtle);
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
 
-  a { color: #000; text-decoration: underline; }
+  /* В Hugo и ProjectCard растянута сама ссылка, а не только ::after. */
+  .lp-card > .lp-card__link, .proj-card__link { position: static; }
+  .lp-card:has(> .lp-card__link) { flex-wrap: wrap; }
+  .lp-card > .lp-card__link { flex-basis: 100%; }
+  a { color: var(--paper-link); text-decoration: underline; }
 
   /* Заголовок не должен висеть последней строкой на странице. */
   h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
   p, li, blockquote { orphans: 3; widows: 3; }
-  pre, table, figure, .callout { break-inside: avoid; page-break-inside: avoid; }
+  pre, tr, figure, .callout, .resume__details > div { break-inside: avoid; }
+  /* Длинная таблица продолжается на следующем листе с повтором шапки. */
+  .md-content table { display: table; overflow: visible; }
+  th, td { overflow-wrap: anywhere; }
+  thead { break-after: avoid; }
 
   img { max-width: 100% !important; }
 

@@ -13,22 +13,46 @@
 /* ─────────────────────── Лист A4 (резюме, документ) ────────────────────── */
 /* Работает и на экране — чтобы верстать документ, видя его настоящие поля. */
 
+/* Темы могут стоять на самом листе или внутри него. Базовые заголовки,
+   абзацы и таблицы читают токены напрямую, а не наследуют color. */
+.sheet, .sheet[data-theme], .sheet :is([data-theme], .theme-light, .theme-dark) {
+  color-scheme: light;
+  --bg: var(--paper-bg);
+  --bg-elev: var(--paper-bg);
+  --bg-sunken: var(--paper-bg);
+  --fg: var(--paper-fg);
+  --fg-muted: var(--paper-muted);
+  --fg-subtle: var(--paper-meta);
+  --accent: var(--paper-link);
+  --accent-hover: var(--paper-link);
+  --border: var(--paper-border);
+  --border-strong: var(--paper-border-strong);
+  --code-bg: var(--paper-code-bg);
+  --code-inline-bg: var(--paper-code-bg);
+  --code-fg: var(--paper-fg);
+}
+
 .sheet {
   width: var(--print-page-width);
   min-height: var(--print-page-height);
   padding: var(--print-margin);
   margin-inline: auto;
-  background: #fff;
-  color: #000;
+  background: var(--paper-bg);
+  color: var(--paper-fg);
   font-family: var(--font-sans);
   font-size: var(--print-fs-base);
   line-height: var(--print-lh-base);
   box-sizing: border-box;
 }
 
-.sheet + .sheet { margin-top: var(--gap-lg); }
+.sheet a { text-decoration: underline; }
+.sheet :is(caption, figcaption) { color: var(--paper-meta); }
+.sheet .md-content table { display: table; overflow: visible; }
+.sheet :is(th, td, a) { overflow-wrap: anywhere; }
 
 @media screen {
+  .sheet-preview { min-width: 0; max-width: 100%; overflow: auto; }
+  .sheet + .sheet { margin-top: var(--gap-lg); }
   .sheet { box-shadow: var(--shadow-lg); }
 }
 
