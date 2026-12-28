@@ -274,6 +274,8 @@
   border-radius: var(--radius-sm);
   line-height: var(--lh-base);
 }
+/* Не отрываем последнюю букву при округлении ширины. Свои подписи могут переноситься. */
+.proj-card__badge--default { white-space: nowrap; }
 .proj-card__badge--featured {
   background: var(--badge-featured-bg);
   color: var(--badge-featured-fg);
