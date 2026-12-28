@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import hljs from 'highlight.js/lib/common';
 import {
-  BusinessCard, Callout, CodeBlock, CompactCard, Container, CtaCard, Deck, Grid, PageHeader, PostCard,
+  BusinessCard, Callout, CodeBlock, Collapse, CompactCard, Container, CtaCard, Deck, Grid, PageHeader, PostCard,
   ProjectCard, Prose, SectionTitle, Sheet, SiteHeader, Slide, SlideBullets, SlideCover, SlideFact,
   SlideOutro, SlideQuote, SlideSection, SlideStatement, SlideTwoCols, Tag, ThemeProvider, ThemeToggle,
 } from '../dist/index.js';
@@ -39,10 +39,33 @@ function Web() {
   </>;
 }
 
+const calloutTypes = ['note', 'tip', 'important', 'warn', 'danger'];
+
+function Callouts() {
+  const notes = calloutTypes.map(type => <Callout key={type} type={type}>
+    <p>Проверьте <a href="#api">ответ API</a>.</p>
+    <p>Команда: <code>kubectl describe deployment api-{'worker'.repeat(14)}</code></p>
+  </Callout>);
+  return <Container>
+    <div id="plain">{notes}</div>
+    <Prose id="prose">{notes}</Prose>
+    <Prose>
+      <Callout type="warn" lang="en-GB">
+        <p>Check the backup.</p>
+        <Collapse summary="Details"><p>Check the latest restore.</p></Collapse>
+      </Callout>
+      <Callout aria-label="Справка">
+        <Tag href="#api">API</Tag><button><code>OK</code></button><a href="#api" role="button">OK</a>
+        <pre><code>echo OK</code></pre>
+      </Callout>
+    </Prose>
+  </Container>;
+}
+
 function Contrast() {
   const content = <>
-    {['note', 'tip', 'important', 'warn', 'danger'].map(type => (
-      <Callout key={type} type={type} title={type}><p>Проверьте <a href="#api">ответ API</a>.</p></Callout>
+    {calloutTypes.map(type => (
+      <Callout key={type} type={type} title={type}><p>Проверьте <a href="#api">ответ API</a>: <code>curl -I</code>.</p></Callout>
     ))}
     <CtaCard title="Канал" text="Заметки дежурного" actionLabel="Подписаться" href="#channel" />
   </>;
@@ -125,6 +148,7 @@ const scenes = {
   </Container>,
   posts: <Posts />,
   contrast: <Contrast />,
+  callouts: <Callouts />,
   providers: <>
     <ThemeProvider mode="scoped" defaultTheme="light">Внутреннее состояние <ThemeToggle /></ThemeProvider>
     <ThemeProvider mode="scoped" theme="light">Фиксированная тема <ThemeToggle /></ThemeProvider>

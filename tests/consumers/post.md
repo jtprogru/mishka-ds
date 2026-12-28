@@ -8,6 +8,13 @@ weight: -1
 categories: [SRE]
 ---
 
+> [!WARNING]
+> Проверьте [исходный код](#source).
+>
+> Сравните форматирование: `gofmt -d internal/monitoring/collector/metrics.go`.
+
+## Исходный код {#source}
+
 ```go
 package main
 ```

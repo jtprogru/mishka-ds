@@ -50,6 +50,8 @@
   *, *::before, *::after { transition: none !important; }
 
   body {
+    /* 100dvh с верхним отступом первой врезки добавляет пустой лист. */
+    min-height: 0;
     background: var(--paper-bg);
     color: var(--paper-fg);
     font-size: var(--print-fs-base);
@@ -63,6 +65,9 @@
   .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
     display: none !important;
   }
+
+  .callout { background: var(--paper-bg); border-color: var(--paper-border-strong); }
+  .callout__icon { color: var(--paper-fg); }
 
   /* На бумаге нельзя прокрутить строку вправо. */
   .codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }

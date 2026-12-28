@@ -32,7 +32,6 @@ spec:
     - name: app
       image: ghcr.io/jtprogru/mishka:0.1.0`;
 
-const callouts = ['note', 'tip', 'important', 'warn', 'danger'] as const;
 const post = { title: 'Burn-rate — что тут не так', date: '2026-03-14 · 9 минут' };
 const designPost = {
   title: 'Как я собрал одну дизайн-систему для блога, резюме и инженерных докладов',
@@ -70,15 +69,36 @@ export const examples: Example[] = [
   },
   {
     group: 'Компоненты', key: 'callouts', title: 'Врезки', name: 'Callout', nav: 'Врезки',
-    states: Object.fromEntries(callouts.map(type => [`callout-${type}`, type])),
-    roles: '--fg, --callout-link, --c-note, --c-tip, --c-important, --c-warn, --c-danger',
-    jsx: '<Callout type="warn" title="Внимание">Проверьте резервную копию.</Callout>',
-    note: 'Тип врезки передают иконка и заголовок. Не полагайтесь только на цвет.',
-    render: ({ id, href }) => callouts.map(type => (
-      <Callout key={type} id={id(`callout-${type}`)} type={type} title={type}>
-        <p>Перед публикацией проверьте <a href={href('code-block')}>команду сборки</a>: <code>hugo --gc --minify</code>.</p>
+    states: {
+      'callout-note': 'note · компактная', 'callout-tip': 'tip', 'callout-important': 'important',
+      'callout-warn': 'warn · в Prose', 'callout-danger': 'danger · с Collapse',
+    },
+    roles: '--fg, --code-inline-bg, --callout-link, --callout-tint, --c-note, --c-tip, --c-important, --c-warn, --c-danger',
+    jsx: '<Callout type="danger" title="Удаление данных">Сначала проверьте копию.<Collapse summary="Как проверить">…</Collapse></Callout>',
+    note: 'Короткой заметке хватит строки. У предупреждения оставьте риск и обязательное действие на виду, а подробности уберите под раскрытие.',
+    render: ({ id, href }) => <>
+      <Callout id={id('callout-note')} className="callout--compact">
+        В <a href={href('code-block')}>манифесте</a> имя пода — <code>mishka</code>.
       </Callout>
-    )),
+      <Callout id={id('callout-tip')} type="tip" title="Совет">
+        Сверьте текущий контекст: <code>kubectl config current-context</code>.
+      </Callout>
+      <Callout id={id('callout-important')} type="important" title="Важно">
+        Укажите пространство имён явно. В <a href={href('code-block')}>примере YAML</a> нет поля <code>metadata.namespace</code>.
+      </Callout>
+      <Prose>
+        <Callout id={id('callout-warn')} type="warn" title="Перед обновлением">
+          <p>Проверьте, что изменится в кластере.</p>
+          <p>Сравните <a href={href('code-block')}>манифест</a> с текущей версией: <code>kubectl diff -n prod -f deploy/Production/mishka.yaml</code>.</p>
+        </Callout>
+      </Prose>
+      <Callout id={id('callout-danger')} type="danger" title="Риск потери данных">
+        <p>При политике <code>Delete</code> удаление PVC может уничтожить данные. Сначала проверьте резервную копию.</p>
+        <Collapse summary="Как проверить копию">
+          <p>Восстановите данные на отдельном томе. Сверьте контрольные суммы с исходными.</p>
+        </Collapse>
+      </Callout>
+    </>,
   },
   {
     group: 'Компоненты', key: 'code', title: 'Код и клавиши', name: 'CodeBlock · Kbd · Collapse', nav: 'Код',

@@ -766,13 +766,13 @@
 .md-content li { margin-block: var(--gap-xs); }
 .md-content li > p { margin: 0; }
 
-:is(.md-content, .callout__content) a:not(:where(.tag, .telegram-cta__link)) {
+:is(.md-content, .callout__content) a:not(:where(.tag, .telegram-cta__link, [role="button"])) {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
-:is(.md-content, .callout__content) a:not(:where(.tag, .telegram-cta__link)):hover {
+:is(.md-content, .callout__content) a:not(:where(.tag, .telegram-cta__link, [role="button"])):hover {
   color: var(--accent-hover);
   text-decoration-thickness: 2px;
 }
@@ -806,11 +806,11 @@ h6:hover .heading-anchor { opacity: 1; }
 
 /* === Code === */
 
-.md-content code:not(pre code) {
+:is(.md-content, .callout__content) code:not(:where(pre, button, [role="button"], .tag, .telegram-cta__link) code) {
   font-family: var(--font-mono);
   font-size: 0.9em;
   background: var(--code-inline-bg);
-  color: var(--accent);
+  color: var(--fg);
   padding: 0.1em 0.4em;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
@@ -992,10 +992,11 @@ h6:hover .heading-anchor { opacity: 1; }
   gap: var(--gap-md);
   margin-block: var(--gap-md);
   padding: var(--gap-md);
-  background: color-mix(in srgb, var(--type-color) 10%, var(--bg-elev));
+  background: color-mix(in srgb, var(--type-color) var(--callout-tint, 10%), var(--bg-elev));
   border: 1px solid color-mix(in srgb, var(--type-color) 28%, transparent);
   border-radius: var(--radius-md);
 }
+.callout--compact { padding: var(--gap-sm); gap: var(--gap-sm); }
 .callout--note      { --type-color: var(--c-note); }
 .callout--tip       { --type-color: var(--c-tip); }
 .callout--important { --type-color: var(--c-important); }
@@ -1009,17 +1010,18 @@ h6:hover .heading-anchor { opacity: 1; }
   align-items: center;
   margin-top: 2px;
 }
-.callout__body { flex: 1 1 auto; min-width: 0; }
+.callout__body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .callout .callout__title {
   margin: 0 0 var(--gap-xs);
   font-weight: 700;
   color: var(--fg);
 }
+/* Внутри Prose не складываем отступы абзацев с интервалом врезки. */
+.callout__content > p { margin-block: 0; }
 .callout__content > :first-child { margin-top: 0; }
 .callout__content > :last-child  { margin-bottom: 0; }
-.callout__content > * + * { margin-top: var(--gap-sm); }
-/* В Latte обычная ссылка на смеси danger и bg-elev даёт только 3,90:1. */
-.callout__content a:not(:where(.tag, .telegram-cta__link)) { color: var(--callout-link); }
+.callout__content > :not(:first-child) { margin-top: var(--gap-sm); }
+.callout__content a:not(:where(.tag, .telegram-cta__link, [role="button"])) { color: var(--callout-link); }
 
 /* ===== Collapse ===== */
 .collapse {
