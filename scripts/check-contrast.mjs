@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { contrast } from './contrast.mjs';
 
 const AA_NORMAL = 4.5; // обычный текст
 const AA_LARGE = 3.0;  // крупный (≥ 24px или ≥ 18.66px bold)
@@ -34,25 +35,14 @@ const toRgb = (hex) => {
   return [0, 2, 4].map((i) => Number.parseInt(n.slice(i, i + 2), 16));
 };
 
-const relLuminance = (hex) => {
-  const [r, g, b] = toRgb(hex).map((c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-const contrast = (a, b) => {
-  const [l1, l2] = [relLuminance(a), relLuminance(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-};
-
 /** Пары, обязательные для обеих тем. */
 const commonPairs = [
   ['fg', 'bg', 'основной текст / фон страницы', AA_NORMAL],
   ['fg', 'bg-elev', 'основной текст / карточка', AA_NORMAL],
   ['fg-muted', 'bg', 'мета и подписи / фон', AA_NORMAL],
-  ['fg-muted', 'bg-elev', 'мета и подписи / карточка', AA_NORMAL],
+  ['fg-muted', 'bg-elev', 'мета, подписи и счётчик тегов / карточка', AA_NORMAL],
+  ['tag-category-fg', 'tag-category-bg', 'категория / фон пилюли', AA_NORMAL],
+  ['fg', 'accent-soft', 'тег при наведении / фон пилюли', AA_NORMAL],
   ['fg-subtle', 'bg', 'тихие подписи / фон', AA_NORMAL],
   ['code-fg', 'code-bg', 'код / подложка кода', AA_NORMAL],
   ['c-note-text', 'bg-elev', 'заголовок callout note', AA_NORMAL],
@@ -106,7 +96,7 @@ for (const theme of themes) {
       failed++;
       continue;
     }
-    const ratio = contrast(fg, bg);
+    const ratio = contrast(toRgb(fg), toRgb(bg));
     const ok = ratio >= threshold;
     if (!ok) failed++;
     const level = threshold === AA_LARGE ? 'AA large' : 'AA';
@@ -136,7 +126,7 @@ for (const theme of ['light', 'dark']) {
   let min = Number.POSITIVE_INFINITY;
   const collisions = [];
   for (let i = 1; i < series.length; i++) {
-    const ratio = contrast(series[i - 1], series[i]);
+    const ratio = contrast(toRgb(series[i - 1]), toRgb(series[i]));
     min = Math.min(min, ratio);
     if (ratio < SERIES_MIN) collisions.push(`${i}↔${i + 1} (${ratio.toFixed(2)}:1)`);
   }

@@ -130,6 +130,8 @@ function Showcase({ theme }: { theme: Theme }) {
           <Tag variant="category" href="#" color="#8839ef">
             DevOps
           </Tag>
+          <Tag variant="category" href={`#${theme}-on-call`}>Дежурства</Tag>
+          <Tag variant="cloud" href={`#${theme}-processes`} color="#209fb5" count={0}>Процессы</Tag>
           <Tag variant="cloud" href="#" count={14}>
             observability
           </Tag>
@@ -140,10 +142,13 @@ function Showcase({ theme }: { theme: Theme }) {
         <PostCard
           pinned
           title="Burn-rate — что тут не так"
-          href="#"
+          href={`#${theme}-burn-rate`}
           date="2026-03-14 · 9 минут"
           excerpt="Скорость сгорания бюджета ошибок — не скорость. Разбираем размерность и почему 14.4× это не «в 14 раз быстрее»."
-          categories={[{ label: 'SRE', href: '#', color: '#d20f39' }]}
+          categories={[
+            { label: 'SRE', href: `#${theme}-sre`, color: '#d20f39' },
+            { label: 'Дежурства', href: `#${theme}-on-call` },
+          ]}
         />
         <PostCard
           title="Зрелость DIS без религии"
