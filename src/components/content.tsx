@@ -1,6 +1,5 @@
 import {
   Fragment,
-  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -85,7 +84,7 @@ function runHljs(hljs: unknown, code: string, lang?: string): string | null {
 export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Исходный текст. */
   code: string;
-  /** Ярлык языка в правом верхнем углу, он же язык для подсветки. */
+  /** Подпись над кодом, она же язык для подсветки. */
   lang?: string;
   /** Кнопка копирования. Требует secure context (https/localhost). */
   copyable?: boolean;
@@ -116,7 +115,8 @@ export function CodeBlock({
   className,
   ...rest
 }: CodeBlockProps) {
-  const [done, setDone] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'pending' | 'done' | 'error'>('idle');
+  const done = copyState === 'done';
   const [lazyHljs, setLazyHljs] = useState<unknown>(null);
 
   const globalHljs = (globalThis as { hljs?: unknown }).hljs;
@@ -141,25 +141,42 @@ export function CodeBlock({
     };
   }, [highlight, globalHljs, lazyHljs]);
 
-  const copy = useCallback(() => {
-    void navigator.clipboard?.writeText(code).then(() => {
-      setDone(true);
-      setTimeout(() => setDone(false), 1600);
-    });
-  }, [code]);
+  useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => setCopyState('idle'), 1600);
+    return () => clearTimeout(timer);
+  }, [done]);
+
+  async function copy() {
+    if (copyState === 'pending') return;
+    setCopyState('pending');
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyState('done');
+    } catch {
+      setCopyState('error');
+    }
+  }
 
   return (
     <div className={cx('codeblock', className)} {...rest}>
       {lang ? <span className="codeblock__lang">{lang}</span> : null}
       {copyable ? (
-        <button
-          type="button"
-          className={cx('codeblock__copy', done && 'is-done')}
-          onClick={copy}
-          aria-label={copyLabel}
-        >
-          <Icon name={done ? 'check' : 'copy'} size={16} />
-        </button>
+        <>
+          <button
+            type="button"
+            className={cx('codeblock__copy', done && 'is-done')}
+            onClick={copy}
+            aria-label={copyLabel}
+            aria-disabled={copyState === 'pending'}
+          >
+            <Icon name={done ? 'check' : 'copy'} size={16} />
+          </button>
+          <span className="codeblock__status" role="status">
+            {done && <span className="sr-only">Скопировано</span>}
+            {copyState === 'error' && 'Не удалось скопировать. Выделите текст и скопируйте вручную.'}
+          </span>
+        </>
       ) : null}
       <pre>
         {html ? (
