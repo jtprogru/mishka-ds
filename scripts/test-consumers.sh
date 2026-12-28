@@ -82,3 +82,11 @@ for deck in cyber-model-infosys pkbd; do
     node "$root/tests/consumers/check.mjs" "$deck" dist
   )
 done
+
+# Отдельный доклад без локальных стилей и setup потребителя, на том же lock.
+mkdir engineering
+cd engineering
+ln -s ../cyber-model-infosys/node_modules node_modules
+cp "$root/skills/mishka-deck/examples/engineering.md" "$root"/dist/mermaid/*.json .
+node_modules/.bin/slidev build engineering.md
+node "$root/tests/consumers/check.mjs" engineering dist

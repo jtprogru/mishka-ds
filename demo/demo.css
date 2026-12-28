@@ -77,3 +77,35 @@
 .demo-display p:first-child { font-size: var(--fs-display-sm); }
 .demo-display p:last-child { font-size: var(--fs-display-lg); color: var(--accent-600); }
 .card-examples { overflow: auto; }
+
+/* Учебный инцидент. Размеры внутри слайда относятся к исходному холсту. */
+.engineering { margin-top: var(--gap-md); }
+.engineering .slide__body { font-size: var(--fs-lg); }
+.engineering-timeline { list-style: none; display: grid; gap: var(--gap-md); }
+.engineering-timeline li {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--gap-lg);
+  padding: var(--gap-md);
+  background: var(--bg-elev);
+  border-radius: var(--radius-md);
+}
+.engineering-timeline strong { font-variant-numeric: tabular-nums; }
+.engineering svg { width: 100%; height: auto; flex: none; fill: var(--fg); text-rendering: geometricPrecision; }
+.engineering-flow { text-anchor: middle; }
+/* Те же роли узлов и связей, что в scripts/gen-mermaid-theme.mjs. */
+.engineering-flow rect { rx: var(--radius-md); fill: var(--bg-elev); stroke: var(--border-strong); stroke-width: 2; }
+.engineering-flow g:nth-of-type(2) rect { fill: var(--accent-soft); stroke: var(--accent-400); }
+.engineering-diff {
+  margin: var(--gap-md) 0;
+  padding: var(--gap-lg);
+  border-radius: var(--radius-md);
+  color: var(--code-fg);
+  background: var(--code-bg);
+  font: var(--fs-md) / var(--lh-loose) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.engineering-diff code { font: inherit; }
+.engineering-diff del { text-decoration: none; }
+.engineering-diff ins { font-weight: 700; text-decoration: underline; }

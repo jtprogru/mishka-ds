@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { compositions, EngineeringSlides } from './engineering';
 import {
   Badge, BusinessCard, Callout, CodeBlock, Collapse, CompactCard, CtaCard, Deck, Grid, Icon,
   Kbd, PostCard, ProjectCard, Prose, Quote, SiteHeader, SlideBullets, SlideCover, SlideFact,
@@ -183,6 +184,13 @@ export const examples: Example[] = [
       <SlideStatement page="7">Надёжность — это фича, а не отдел</SlideStatement>
       <SlideOutro title="Куда дальше" links={['jtprog.ru/burn-rate', 't.me/jtprogru']} page="8" />
     </Deck>,
+  },
+  {
+    group: 'Сценарии', key: 'engineering', title: 'Инженерный доклад', name: 'Slide · SlideTwoCols',
+    states: compositions, roles: '--chart-1, --fg-muted, --bg-elev, --border-strong, --accent-soft, --code-bg, --code-fg',
+    jsx: '<Deck layout="storyboard" inspect><SlideTwoCols title="Выбор" left="Откат" right="Реплика" page={5} /></Deck>',
+    note: 'Данные учебные. После однострочного заголовка остаётся около 852 × 358 px, в двух колонках — по 406 px. Если inspect показывает ошибку, сократите подписи или разделите слайд. Ограничения и перенос в Slidev — в skills/mishka-deck.',
+    render: ({ id }) => <EngineeringSlides id={id} />,
   },
   {
     group: 'Поверхности', key: 'business-card', title: 'Визитка', name: 'BusinessCard',
