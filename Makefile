@@ -48,9 +48,8 @@ contrast: ## Сверить JSON с tokens.css и проверить пары т
 typecheck: ## tsc --noEmit
 	$(NPM) run typecheck
 
-# Три быстрые проверки без сборки dist/. Полная сборка гоняет css и contrast
-# сама, но перед коммитом дешевле прогнать только их.
-check: css typecheck contrast ## css + typecheck + contrast, без сборки
+check: css typecheck contrast ## CSS, типы, контраст и словари без сборки
+	$(NODE) scripts/check-messages.mjs
 
 test-fixtures: build
 	$(NPM) run test:fixtures

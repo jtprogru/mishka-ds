@@ -50,7 +50,7 @@ React-компоненты собственных стилей не имеют: 
 ```bash
 make install    # npm ci при наличии лока, иначе npm install
 make build      # dist/, токены, знак, обложка, демо и проверки CSS и контраста
-make check      # css + typecheck + contrast, без сборки
+make check      # CSS, типы, контраст и словари, без сборки
 make help       # весь список
 make demo       # витрина на http://localhost:4321/demo/, следит за исходниками
 ```
@@ -162,6 +162,30 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 
 Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon` и `iconPaths`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
 
+### Локализация
+
+Без `LocaleProvider` интерфейс русский. Оберни английскую часть страницы в провайдер: он добавит `div` с `lang`, не меняя язык документа или соседних блоков. Для направления текста укажи `dir="rtl"` или `dir="ltr"`. В [витрине](#локальная-витрина) открой `/demo/?theme=light&width=320#locales`.
+
+```tsx
+import { CodeBlock, LocaleProvider, ProjectCard, Tag } from '@jtprogru/mishka-ds';
+
+<LocaleProvider locale="en-GB" messages={{ en: { copy: 'Copy command' } }}>
+  <ProjectCard name="srekit" href="/projects/srekit" lang="Go" featured status="maintenance" />
+  <CodeBlock lang="bash" code="srekit --help" />
+  <LocaleProvider locale="ru">
+    <Tag href="/tags/sre" variant="cloud" count={21}>SRE</Tag>
+  </LocaleProvider>
+</LocaleProvider>
+```
+
+Явная подпись (`copyLabel`, `statusLabel`, `pinnedLabel`, `logoLabel`, `label`, `aria-label`) важнее словаря. Затем идут сообщения потребителя для региона и языка, встроенные переводы региона и языка, русский текст. Вложенный провайдер наследует дополнения и может заменить отдельные ключи. Неизвестная локаль без словаря или некорректный тег возвращают `ru`. Для SSR передай серверу и клиенту одни и те же данные: провайдер не читает язык браузера. `useLocale()` возвращает `{ locale, messages }` (тип `LocaleValue`).
+
+Словари содержат меню, доступные имена, статусы, состояния копирования, подписи врезок и диагностику слайдов. Тексты статей, названия проектов, подписи пунктов навигации, `Icon.title` и `SocialLink.label` передаёт автор. Декоративные иконки скрыты от скринридера. `lang` у `CodeBlock` означает язык подсветки, у `ProjectCard` — стек, а не локаль интерфейса.
+
+Для третьего языка передай словарь по тегу BCP 47. Пример частичного перевода: `<LocaleProvider locale="fr-CA" messages={{ fr: { pinned: 'Épinglé' }, 'fr-CA': { menu: 'Sections' } }}>…</LocaleProvider>`. Для полного перевода скопируй `src/messages/ru.json` и проверь его через `satisfies Messages`. В `homeWithTitle` оставь `{title}`, в каждой форме `posts` — `{count}`. Список форм даёт `new Intl.PluralRules(locale).resolvedOptions().pluralCategories`. Поле `posts` заменяется целиком, нужна как минимум форма `other`.
+
+Для Astro можно импортировать `@jtprogru/mishka-ds/messages/en.json` напрямую. Для Hugo скопируй `dist/messages/{ru,en}.json` в `data/mishka/` и читай, например, `{{ (index site.Data.mishka site.Language.Lang).menu }}` для `ru` и `en`. Это обычные JSON, не React и не замена встроенного `i18n` Hugo. `make check` и `make build` проверяют ключи, подстановки и формы обоих поставляемых словарей.
+
 ### Врезки Callout
 
 ```tsx
@@ -172,7 +196,7 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 </Callout>
 ```
 
-У `note`, `tip`, `important`, `warn` и `danger` разные иконки. Без `title` React задаёт доступное имя по типу врезки: по умолчанию на русском, с `lang="en"` или `lang="en-GB"` на самой врезке — на английском. Для своего перевода передайте `aria-label`. Важное действие и риск оставляйте в видимом тексте, под `Collapse` убирайте подробности.
+У `note`, `tip`, `important`, `warn` и `danger` разные иконки. Без `title` React задаёт доступное имя по типу врезки: из словаря провайдера, с `lang="en"` или `lang="en-GB"` на самой врезке — на английском. Для своего перевода передайте `aria-label`. Важное действие и риск оставляйте в видимом тексте, под `Collapse` убирайте подробности.
 
 Внутри и вне `Prose` текстовая ссылка подчёркнута, встроенный код переносится и использует `--fg` на `--code-inline-bg`. Между абзацами врезки — `--gap-sm`. Светлая заливка смешивает 6% цвета типа с `--bg-elev`, тёмная — 10%. В печати тип различим по форме чёрной иконки и тексту. Примеры: `/demo/?theme=light&width=320#callout-note`.
 
@@ -209,15 +233,17 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 - `standard` — прежний `PostCard` по умолчанию. Если хватает места, обложка слева. Без `excerptLines` анонс виден целиком, положительное целое число задаёт предел в строках.
 - `compact` — строка с разделителем, без анонса. Заголовок переносится целиком. `CompactCard` остаётся адаптером: `meta` передаётся как `date`, заголовок по умолчанию `h3` вместо `h2`.
 
-`headingAs` принимает `h2`, `h3` или `h4`. Дату и время чтения форматирует вызывающий код. Старую строку `date="14 марта · 9 минут"` можно оставить. Если передать `readingTime` отдельно, карточка сама поставит разделитель. Во всех форматах `pinned` добавляет звезду и подпись «Закреплено» (`pinnedLabel="Pinned"` для английского текста). Рубрики ведут по своим ссылкам.
+`headingAs` принимает `h2`, `h3` или `h4`. Если `date` — объект `Date`, `Intl.DateTimeFormat` выводит длинную дату в UTC. Готовые `ReactNode` и время чтения остаются как есть. Старую строку `date="14 марта · 9 минут"` можно оставить. Если передать `readingTime` отдельно, карточка сама поставит разделитель. Во всех форматах `pinned` добавляет звезду и подпись из словаря («Закреплено» или «Pinned»), `pinnedLabel` заменяет её. Рубрики ведут по своим ссылкам.
 
 ### Категории Tag и PostCard
 
-`color` у `<Tag variant="category">`, `<Tag variant="cloud">` и категорий `PostCard` задаёт цвет круглого маркера. Шаблоны Hugo по-прежнему передают его через `style="--tag-bg: …"` на `.tag--cat`. Текст и фон берутся из `--tag-category-fg` и `--tag-category-bg`, а счётчик использует ту же пару, что и у обычного облака. Цвет можно не указывать.
+`color` у `<Tag variant="category">`, `<Tag variant="cloud">` и категорий `PostCard` задаёт цвет круглого маркера. Шаблоны Hugo по-прежнему передают его через `style="--tag-bg: …"` на `.tag--cat`. Текст и фон берутся из `--tag-category-fg` и `--tag-category-bg`, а счётчик использует ту же пару, что и у обычного облака. Цвет можно не указывать. В облаке `Intl.NumberFormat` форматирует число, а скринридер получает счётчик с формой слова по `Intl.PluralRules`: «1 запись», «2 записи», «11 записей».
 
 ### Статусы проектов
 
-`ProjectCard` выводит язык как техническую подпись, а статус — отдельной меткой. Для `active` метки нет, у остальных статусов текст можно заменить через `statusLabel`.
+`ProjectCard` выводит стек как техническую подпись, а статус — отдельной меткой. Без `status` и `statusLabel` её нет. Явный `active` теперь показывает «Активен», `maintenance` — «На поддержке», `archived` — «В архиве». Свою подпись можно передать через `statusLabel`, в том числе без `status` (оформление `active`).
+
+`featured` добавляет рекомендацию независимо от статуса. Прежний `status="featured"` по-прежнему показывает только рекомендацию и принимает `statusLabel` для неё. Если передать оба варианта одновременно, метка не дублируется.
 
 ### Навигация SiteHeader
 
@@ -287,7 +313,7 @@ const nav = [
 | `--accent` | `--focus-ring` для `:focus-visible` | Ссылки, меню, переключатель, фильтры, копирование. На инверсном подвале — `currentColor` |
 | `--fg` на `--accent-soft`, рамка `--accent` | `--card-pinned-fg/bg`, `--card-pinned-border` | `Badge` и закреплённый `PostCard` в ленте. В архиве остаются звезда и текст без рамки |
 | `--fg` на `--bg-sunken` | `--tag-category-fg/bg` | Рубрики блога. `--tag-bg` красит только маркер, при наведении текст использует `--fg` на `--accent-soft` |
-| `--fg` на `--accent-soft`, `--c-warn-text` на непрозрачной подложке темы, `--fg-muted` на `--bg-sunken` | Пары `--status-featured-fg/bg`, `--status-maintenance-fg/bg`, `--status-archived-fg/bg` соответственно | Метки `ProjectCard`. Подпись и пара сохраняются при наведении на карточку и фокусе |
+| `--fg` на `--accent-soft`, `--c-warn-text` на непрозрачной подложке темы, `--fg-muted` на `--bg-sunken` | Пары `--status-featured-fg/bg`, `--status-maintenance-fg/bg`, `--status-archived-fg/bg` соответственно. Для `active` — `--status-active-fg/bg` (`--fg` на `--bg-sunken`) | Метки `ProjectCard`. Подпись и пара сохраняются при наведении на карточку и фокусе |
 | `--code-fg` на `--code-bg` | `--code-toolbar-fg/bg` | Язык, путь и действие `CodeBlock`, язык и кнопка Hugo. Подсветка кода использует `--syn-*` |
 | `--bg` на `--accent`, при наведении на `--accent-hover` | `--cta-fg`, `--cta-bg`, `--cta-hover-bg` | Кнопка `CtaCard`. `--cta-icon-fg` по умолчанию Sapphire, `variant="telegram"` включает `--cta-telegram-icon` только для декоративной иконки |
 
@@ -332,7 +358,7 @@ const nav = [
 |---|---|
 | Навигация | Текущий пункт на однородном фоне, включая наведение и фокус |
 | Теги | Обычный, рубрика с цветом и без, облако и его счётчик |
-| Карточки | `featured`, `maintenance`, `archived`, язык проекта, закрепление, заголовок и метаданные публикации, дата в архиве |
+| Карточки | `active`, `featured`, `maintenance`, `archived`, язык проекта, закрепление, заголовок и метаданные публикации, дата в архиве |
 | Код | Язык и имя файла на фоне панели |
 | Внутри и вне `Prose` | Заголовок, абзац, ссылка и встроенный код во всех пяти врезках; заголовок, описание и кнопка `CtaCard` |
 | Витрина | Восемь подписей **под** плашками и крупное число в примере шкалы |

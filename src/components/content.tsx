@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Icon, type IconName } from './Icon';
+import { useLocale } from './LocaleProvider';
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ');
@@ -16,12 +17,8 @@ const cx = (...parts: Array<string | false | null | undefined>) =>
 export type CalloutType = 'note' | 'tip' | 'important' | 'warn' | 'danger';
 
 /** Иконки соответствуют data/callouts.yaml темы. */
-const callouts: Record<CalloutType, { icon: IconName; ru: string; en: string }> = {
-  note: { icon: 'info', ru: 'Заметка', en: 'Note' },
-  tip: { icon: 'lightbulb', ru: 'Совет', en: 'Tip' },
-  important: { icon: 'zap', ru: 'Важно', en: 'Important' },
-  warn: { icon: 'alert-triangle', ru: 'Предупреждение', en: 'Warning' },
-  danger: { icon: 'alert-octagon', ru: 'Осторожно', en: 'Caution' },
+const calloutIcons: Record<CalloutType, IconName> = {
+  note: 'info', tip: 'lightbulb', important: 'zap', warn: 'alert-triangle', danger: 'alert-octagon',
 };
 
 export interface CalloutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -37,21 +34,19 @@ export interface CalloutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 /**
  * Врезка с семантическим цветом и иконкой.
  *
- * Без заголовка доступное имя даёт тип врезки (lang="en" или русский
- * по умолчанию). Свой перевод можно передать через aria-label.
+ * Без заголовка доступное имя берётся из словаря по типу. Свой перевод — aria-label.
  */
 export function Callout({ type = 'note', title, className, children, ...rest }: CalloutProps) {
-  const { icon, ru, en } = callouts[type];
-  const label = /^en(?:-|$)/i.test(rest.lang ?? '') ? en : ru;
+  const { messages } = useLocale(rest.lang);
   return (
     <aside
       className={cx('callout', `callout--${type}`, className)}
       role="note"
-      aria-label={title ? undefined : label}
+      aria-label={title ? undefined : messages[type]}
       {...rest}
     >
       <div className="callout__icon" aria-hidden="true">
-        <Icon name={icon} size={20} />
+        <Icon name={calloutIcons[type]} size={20} />
       </div>
       <div className="callout__body">
         {title ? <p className="callout__title">{title}</p> : null}
@@ -120,11 +115,12 @@ export function CodeBlock({
   lang,
   filename,
   copyable = true,
-  copyLabel = 'Скопировать код',
+  copyLabel,
   highlight,
   className,
   ...rest
 }: CodeBlockProps) {
+  const { messages } = useLocale();
   const [copyState, setCopyState] = useState<'idle' | 'pending' | 'done' | 'error'>('idle');
   const pending = copyState === 'pending';
   const done = copyState === 'done';
@@ -180,7 +176,7 @@ export function CodeBlock({
               type="button"
               className={cx('codeblock__copy', done && 'is-done')}
               onClick={copy}
-              aria-label={copyLabel}
+              aria-label={copyLabel ?? messages.copy}
               aria-disabled={pending}
             >
               <Icon name={done ? 'check' : 'copy'} size={16} />
@@ -190,9 +186,9 @@ export function CodeBlock({
       )}
       {copyable && (
         <span className="codeblock__status" role="status">
-          {pending && <span className="sr-only">Копирование…</span>}
-          {done && <span className="sr-only">Скопировано</span>}
-          {copyState === 'error' && 'Не удалось скопировать. Выделите текст и скопируйте вручную.'}
+          {pending && <span className="sr-only">{messages.copyPending}</span>}
+          {done && <span className="sr-only">{messages.copyDone}</span>}
+          {copyState === 'error' && messages.copyError}
         </span>
       )}
       <pre>
@@ -309,11 +305,12 @@ export interface RefreshBannerProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Плашка «текст обновлён» над старым материалом. */
-export function RefreshBanner({ label = 'актуализировано', className, children, ...rest }: RefreshBannerProps) {
+export function RefreshBanner({ label, className, children, ...rest }: RefreshBannerProps) {
+  const { messages } = useLocale(rest.lang);
   return (
     <div className={cx('refresh-banner', className)} {...rest}>
       <span className="refresh-banner__dot" aria-hidden="true" />
-      <span className="refresh-banner__label">{label}</span>
+      <span className="refresh-banner__label">{label === undefined ? messages.updated : label}</span>
       <span className="refresh-banner__text">{children}</span>
     </div>
   );

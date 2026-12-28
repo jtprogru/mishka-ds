@@ -1,4 +1,5 @@
-import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { useId, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { isBuiltinLabel, useLocale } from './LocaleProvider';
 import { Icon } from './Icon';
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
@@ -20,7 +21,17 @@ export interface TagProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 export function Tag({ variant = 'default', color, count, className, style, children, ...rest }: TagProps) {
+  const { locale, messages } = useLocale(rest.lang);
   const isCategory = variant === 'category' || (variant === 'cloud' && color !== undefined);
+  let counter;
+  if (variant === 'cloud' && count !== undefined) {
+    const number = new Intl.NumberFormat([locale, 'ru']).format(count);
+    const form = new Intl.PluralRules([locale, 'ru']).select(count);
+    counter = <>
+      <span className="tag__count" aria-hidden="true">{number}</span>
+      <span className="sr-only">{(messages.posts[form] ?? messages.posts.other).replace('{count}', number)}</span>
+    </>;
+  }
   return (
     <a
       className={cx('tag', variant === 'cloud' && 'tag--cloud', isCategory && 'tag--cat', className)}
@@ -28,7 +39,7 @@ export function Tag({ variant = 'default', color, count, className, style, child
       {...rest}
     >
       {children}
-      {variant === 'cloud' && count !== undefined ? <span className="tag__count">{count}</span> : null}
+      {counter}
     </a>
   );
 }
@@ -40,10 +51,11 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 /** Маленький маркер: закреплённый пост, счётчик, статус. */
 export function Badge({ variant = 'default', className, children, ...rest }: BadgeProps) {
+  const { messages } = useLocale(rest.lang);
   return (
     <span className={cx('badge', variant === 'pinned' && 'badge--pinned', className)} {...rest}>
       {variant === 'pinned' && <Icon name="star" size={16} />}
-      {children ?? (variant === 'pinned' ? 'Закреплено' : null)}
+      {children ?? (variant === 'pinned' ? messages.pinned : null)}
     </span>
   );
 }
@@ -57,8 +69,8 @@ export interface PostCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'
   headingAs?: 'h2' | 'h3' | 'h4';
   title: ReactNode;
   href: string;
-  /** Готовая к показу строка даты. Формат — забота вызывающего кода. */
-  date?: ReactNode;
+  /** Date форматируется по локали в UTC, готовый ReactNode выводится как есть. */
+  date?: ReactNode | Date;
   readingTime?: ReactNode;
   excerpt?: ReactNode;
   /** Ограничение в строках. По умолчанию анонс целиком, в архиве — без анонса. */
@@ -90,10 +102,14 @@ export function PostCard({
   className,
   ...rest
 }: PostCardProps) {
-  const badge = pinned && <Badge variant="pinned">{pinnedLabel?.trim() || undefined}</Badge>;
-  const meta = (date || readingTime) ? (
+  const { locale, messages } = useLocale(rest.lang);
+  const badge = pinned && <Badge variant="pinned">{pinnedLabel?.trim() || messages.pinned}</Badge>;
+  const displayDate = date instanceof Date
+    ? new Intl.DateTimeFormat([locale, 'ru'], { dateStyle: 'long', timeZone: 'UTC' }).format(date)
+    : date;
+  const meta = (displayDate != null || readingTime != null) ? (
     <span className={variant === 'compact' ? 'lp-card__date' : 'post-card__meta'}>
-      {date}{date && readingTime ? ' · ' : null}{readingTime}
+      {displayDate}{displayDate != null && readingTime != null ? ' · ' : null}{readingTime}
     </span>
   ) : null;
   const tags = categories?.length ? (
@@ -144,20 +160,17 @@ export function PostCard({
 
 export type ProjectStatus = 'featured' | 'maintenance' | 'archived' | 'active';
 
-const statusLabels: Record<Exclude<ProjectStatus, 'active'>, string> = {
-  featured: 'featured',
-  maintenance: 'maintenance',
-  archived: 'archived',
-};
-
 export interface ProjectCardProps extends Omit<HTMLAttributes<HTMLElement>, 'lang'> {
   name: ReactNode;
   href: string;
   description?: ReactNode;
   /** Язык или стек — техническая подпись рядом с именем. */
   lang?: ReactNode;
+  /** Рекомендация не меняет этап жизни проекта. */
+  featured?: boolean;
+  /** Без статуса метки нет. Старый featured равнозначен отдельной рекомендации. */
   status?: ProjectStatus;
-  /** Своя подпись статуса вместо стандартной. */
+  /** Своя подпись статуса, в том числе для active и прежнего featured. */
   statusLabel?: ReactNode;
 }
 
@@ -167,39 +180,48 @@ export function ProjectCard({
   href,
   description,
   lang,
-  status = 'active',
+  featured = false,
+  status,
   statusLabel,
   className,
   ...rest
 }: ProjectCardProps) {
-  const decorated = status !== 'active';
+  const { messages } = useLocale();
+  const nameId = useId();
+  const recommended = featured || status === 'featured';
+  const state = status ?? (statusLabel != null ? 'active' : undefined);
+  function badge(key: ProjectStatus, label?: ReactNode) {
+    return (
+      <span className={cx(
+        'proj-card__badge', `proj-card__badge--${key}`,
+        label == null && isBuiltinLabel(key, messages[key]) && 'proj-card__badge--default',
+      )}>
+        {label ?? messages[key]}
+      </span>
+    );
+  }
   return (
     <article
       className={cx(
         'proj-card',
-        status === 'featured' && 'proj-card--featured',
+        recommended && 'proj-card--featured',
         status === 'archived' && 'proj-card--archived',
         className,
       )}
       {...rest}
     >
       <div className="proj-card__head">
-        <h3 className="proj-card__name">{name}</h3>
+        <h3 className="proj-card__name" id={nameId}>{name}</h3>
         {lang ? <span className="proj-card__lang">{lang}</span> : null}
       </div>
       {description ? <p className="proj-card__desc">{description}</p> : null}
-      {decorated ? (
+      {recommended || state ? (
         <div className="proj-card__foot">
-          <span className={cx(
-            'proj-card__badge',
-            `proj-card__badge--${status}`,
-            statusLabel == null && 'proj-card__badge--default',
-          )}>
-            {statusLabel ?? statusLabels[status]}
-          </span>
+          {recommended && state !== 'featured' && badge('featured')}
+          {state && badge(state, statusLabel)}
         </div>
       ) : null}
-      <a className="proj-card__link" href={href} aria-label={typeof name === 'string' ? name : undefined} />
+      <a className="proj-card__link" href={href} aria-labelledby={nameId} />
     </article>
   );
 }

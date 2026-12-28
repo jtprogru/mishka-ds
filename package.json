@@ -26,6 +26,7 @@
     "./styles.css": "./dist/styles/index.css",
     "./tokens.css": "./dist/styles/tokens.css",
     "./tokens.json": "./tokens/tokens.json",
+    "./messages/*.json": "./dist/messages/*.json",
     "./styles/*": "./dist/styles/*",
     "./unocss": {
       "import": "./dist/unocss/index.js"
@@ -59,7 +60,7 @@
     "test:tag": "node scripts/test-tag.mjs",
     "test:cards": "node scripts/test-cards.mjs",
     "test:fixtures": "esbuild tests/scenes.jsx --bundle --jsx=automatic --outfile=test-results/scenes.js",
-    "test:behavior": "playwright test tests/behavior.spec.mjs tests/contrast.spec.mjs tests/demo.spec.mjs tests/slides.spec.mjs tests/tokens.spec.mjs --output=test-results/behavior"
+    "test:behavior": "playwright test tests/behavior.spec.mjs tests/contrast.spec.mjs tests/demo.spec.mjs tests/slides.spec.mjs tests/tokens.spec.mjs tests/locale.spec.mjs --output=test-results/behavior"
   },
   "peerDependencies": {
     "highlight.js": ">=11",

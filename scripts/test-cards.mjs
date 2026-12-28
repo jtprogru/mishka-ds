@@ -48,7 +48,7 @@ await withBrowser(async newPage => {
     const page = await newPage(320);
     await fixture(page, markup, theme);
     await check(page, `${theme} rest`);
-    assert.deepEqual(await page.locator('.grid .proj-card__badge').allTextContents(), ['featured', 'maintenance', 'archived', longLabel]);
+    assert.deepEqual(await page.locator('.grid .proj-card__badge').allTextContents(), ['Активен', 'Рекомендую', 'На поддержке', 'В архиве', longLabel]);
     assert.deepEqual(await page.locator('.post-card .badge--pinned').allTextContents(), ['Закреплено']);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${theme}: 320px`);
     assert.ok(await page.getByText(longLabel).evaluate(el =>

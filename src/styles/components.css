@@ -304,6 +304,10 @@
 }
 /* Не отрываем последнюю букву при округлении ширины. Свои подписи могут переноситься. */
 .proj-card__badge--default { white-space: nowrap; }
+.proj-card__badge--active {
+  background: var(--status-active-bg);
+  color: var(--status-active-fg);
+}
 .proj-card__badge--featured {
   background: var(--status-featured-bg);
   color: var(--status-featured-fg);
@@ -920,7 +924,7 @@ h6:hover .heading-anchor { opacity: 1; }
 
 /* === Breadcrumbs === */
 
-.breadcrumbs { margin-bottom: var(--gap-md); }
+.breadcrumbs { margin-bottom: var(--gap-md); overflow-wrap: anywhere; }
 .breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;
@@ -1062,6 +1066,7 @@ h6:hover .heading-anchor { opacity: 1; }
 
 /* ===== Refresh-banner ===== */
 .refresh-banner {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1085,7 +1090,6 @@ h6:hover .heading-anchor { opacity: 1; }
 .refresh-banner__label {
   font-weight: 600;
   color: var(--accent);
-  text-transform: lowercase;
 }
 .refresh-banner__text { color: var(--fg); }
 
@@ -1223,6 +1227,7 @@ h6:hover .heading-anchor { opacity: 1; }
   color: var(--code-toolbar-fg, var(--code-fg));
 }
 .codeblock__status {
+  overflow-wrap: anywhere;
   padding-inline: var(--gap-md);
   font-size: var(--fs-sm);
 }

@@ -52,7 +52,7 @@ const commonPairs = [
   ['fg-muted', 'bg-elev', 'мета, язык, описание и счётчик / карточка', AA_NORMAL],
   ['fg-subtle', 'bg-elev', 'метаданные публикации / карточка', AA_NORMAL],
   ['fg-muted', 'bg-sunken', 'тег / фон пилюли', AA_NORMAL],
-  ...['featured', 'maintenance', 'archived'].map(status =>
+  ...['active', 'featured', 'maintenance', 'archived'].map(status =>
     [`status-${status}-fg`, `status-${status}-bg`, `статус проекта: ${status}`, AA_NORMAL]),
   ['card-pinned-fg', 'card-pinned-bg', 'закреплённый пост', AA_NORMAL],
   ['nav-current-fg', 'bg', 'текущий раздел / страница', AA_NORMAL],
