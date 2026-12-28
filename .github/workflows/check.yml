@@ -20,4 +20,12 @@ jobs:
       - run: npm ci
       - run: make check
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: make test-browser
+      - run: make -k test-browser test-visual
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-regressions
+          path: |
+            test-results/behavior/
+            test-results/report/
+            test-results/visual/

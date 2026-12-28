@@ -4,37 +4,50 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 
-export async function withBrowser(run) {
+export const pageOptions = {
+  deviceScaleFactor: 1, locale: 'ru-RU', timezoneId: 'UTC', colorScheme: 'light', reducedMotion: 'reduce',
+};
+
+export function watchErrors(page, errors) {
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+}
+
+export async function withServer(run) {
   const server = createServer(serve);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  let browser;
   try {
-    browser = await chromium.launch();
-    const errors = [];
-    const newPage = async (width = 1280) => {
-      const page = await browser.newPage({
-        baseURL: `http://127.0.0.1:${server.address().port}`,
-        viewport: { width, height: 800 }, deviceScaleFactor: 1,
-        locale: 'ru-RU', timezoneId: 'UTC', colorScheme: 'light', reducedMotion: 'reduce',
-      });
-      page.setDefaultTimeout(5000);
-      page.on('pageerror', error => errors.push(error.message));
-      page.on('response', response => {
-        if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
-      });
-      return page;
-    };
-    await run(newPage);
-    assert.equal(errors.length, 0, errors.join('\n'));
+    await run(`http://127.0.0.1:${server.address().port}`);
   } finally {
     server.close();
-    await browser?.close();
   }
 }
 
-export async function ready(page) {
-  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+export async function withBrowser(run) {
+  await withServer(async baseURL => {
+    const browser = await chromium.launch();
+    try {
+      const errors = [];
+      await run(async (width = 1280) => {
+        const page = await browser.newPage({ ...pageOptions, baseURL, viewport: { width, height: 800 } });
+        page.setDefaultTimeout(5000);
+        watchErrors(page, errors);
+        return page;
+      });
+      assert.equal(errors.length, 0, errors.join('\n'));
+    } finally {
+      await browser.close();
+    }
+  });
+}
+
+export async function ready(page, { disableAnimations = true } = {}) {
+  if (disableAnimations) {
+    await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+  }
   // fonts.ready завершается и при подстановке системного шрифта.
   await page.evaluate(async () => {
     const faces = ['400 16px "IBM Plex Sans"', '700 16px "IBM Plex Sans"', '400 16px Iosevka'];
@@ -48,7 +61,7 @@ export async function ready(page) {
   });
 }
 
-export async function fixture(page, markup, theme = 'light') {
+export async function fixture(page, markup, theme = 'light', options) {
   console.log(`fixture: ${theme} ${page.viewportSize().width}px`);
   // Подменяем только HTML: CSS и относительные URL шрифтов остаются на одном origin.
   await page.route('/fixture', route => route.fulfill({
@@ -57,5 +70,5 @@ export async function fixture(page, markup, theme = 'light') {
       <link rel="stylesheet" href="/dist/styles/mishka-ds.css"><body>${markup}</body></html>`,
   }), { times: 1 });
   await page.goto('/fixture');
-  await ready(page);
+  await ready(page, options);
 }

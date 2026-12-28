@@ -22,6 +22,7 @@ Copyright © 2026 Михаил Савин (Mikhail Savin), https://jtprog.ru
 
 - всё в `brand/` — артворк знака `mishka-mark-source.svg`, производные `mark.svg`, `logo.svg`, `mascot.svg`, `favicon-light.svg`, `favicon-dark.svg`, макет визитки `card.html`;
 - геометрия знака в коде: `src/components/markGeometry.ts` и компонент `BearMark` в `src/components/site.tsx`, а также его использование в `src/components/print.tsx`;
+- эталоны со знаком в `tests/visual.spec.mjs-snapshots/`: `header-*.png` и `front-*.png`;
 - `BRAND.md` — брендбук: устройство знака, голос, правила поверхностей;
 - названия и адреса идентичности: «Мишка на сервере», «mishka», «mishka-ds» как имя этой системы, `jtprog.ru`, `savinmi.ru`, `@jtprogru`.
 
@@ -55,7 +56,7 @@ Copyright © 2026 Михаил Савин (Mikhail Savin), https://jtprog.ru
 This repository is **not** under a single license.
 
 - **Code, tokens, styles** — [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md). Free for any noncommercial purpose; commercial use requires a separate written license.
-- **Brand** — all rights reserved. The bear mark (`brand/`, `src/components/markGeometry.ts`, `BearMark`), the brand book (`BRAND.md`) and the names «Мишка на сервере» / mishka-ds may not be copied, modified or reused without prior written permission. Fork the code, replace the mark.
+- **Brand** — all rights reserved. The bear mark (`brand/`, `src/components/markGeometry.ts`, `BearMark`, header and card front snapshots), the brand book (`BRAND.md`) and the names «Мишка на сервере» / mishka-ds may not be copied, modified or reused without prior written permission. Fork the code, replace the mark.
 - **Documentation** — CC BY-NC-SA 4.0.
 - **Fonts** in `fonts/` — third-party, SIL OFL 1.1, see the license files next to them.
 
