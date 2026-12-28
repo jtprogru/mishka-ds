@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { Icon } from './Icon';
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ');
@@ -41,6 +42,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 export function Badge({ variant = 'default', className, children, ...rest }: BadgeProps) {
   return (
     <span className={cx('badge', variant === 'pinned' && 'badge--pinned', className)} {...rest}>
+      {variant === 'pinned' && <Icon name="star" size={16} />}
       {children ?? (variant === 'pinned' ? 'Закреплено' : null)}
     </span>
   );
@@ -48,16 +50,24 @@ export function Badge({ variant = 'default', className, children, ...rest }: Bad
 
 /* ============================ Карточка поста ============================ */
 
+export type PostCardVariant = 'featured' | 'standard' | 'compact';
+
 export interface PostCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+  variant?: PostCardVariant;
+  headingAs?: 'h2' | 'h3' | 'h4';
   title: ReactNode;
   href: string;
   /** Готовая к показу строка даты. Формат — забота вызывающего кода. */
   date?: ReactNode;
+  readingTime?: ReactNode;
   excerpt?: ReactNode;
+  /** Ограничение в строках. По умолчанию анонс целиком, в архиве — без анонса. */
+  excerptLines?: number;
   cover?: { src: string; alt?: string };
   categories?: Array<{ label: ReactNode; href: string; color?: string }>;
-  /** Закреплённый пост получает подпись и акцентную рамку. */
+  /** Закрепление не зависит от формата карточки. */
   pinned?: boolean;
+  pinnedLabel?: string;
 }
 
 /**
@@ -65,41 +75,66 @@ export interface PostCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'
  * на всю карточку, вложенные ссылки категорий лежат поверх неё.
  */
 export function PostCard({
+  variant = 'standard',
+  headingAs: Heading = 'h2',
   title,
   href,
   date,
+  readingTime,
   excerpt,
+  excerptLines,
   cover,
   categories,
   pinned = false,
+  pinnedLabel,
   className,
   ...rest
 }: PostCardProps) {
+  const badge = pinned && <Badge variant="pinned">{pinnedLabel?.trim() || undefined}</Badge>;
+  const meta = (date || readingTime) ? (
+    <span className={variant === 'compact' ? 'lp-card__date' : 'post-card__meta'}>
+      {date}{date && readingTime ? ' · ' : null}{readingTime}
+    </span>
+  ) : null;
+  const tags = categories?.length ? (
+    <ul className="post-card__cats">
+      {categories.map((cat, i) => (
+        <li key={i}><Tag variant="category" href={cat.href} color={cat.color}>{cat.label}</Tag></li>
+      ))}
+    </ul>
+  ) : null;
+
+  if (variant === 'compact') {
+    return (
+      <article className={cx('lp-card', 'lp-card--compact', pinned && 'lp-card--pinned', className)} {...rest}>
+        {cover && <img className="lp-card__cover" src={cover.src} alt={cover.alt ?? ''} loading="lazy" />}
+        <div className="lp-card__meta">
+          {badge}
+          <Heading className="lp-card__title"><a className="lp-card__link" href={href}>{title}</a></Heading>
+          {meta}
+          {tags}
+        </div>
+      </article>
+    );
+  }
+
+  const clamp = excerptLines !== undefined && Number.isInteger(excerptLines) && excerptLines > 0;
   return (
-    <article className={cx('post-card', pinned && 'post-card--pinned', className)} {...rest}>
+    <article className={cx('post-card', variant === 'featured' && 'post-card--featured', pinned && 'post-card--pinned', className)} {...rest}>
       {cover ? (
         <a className="post-card__cover-wrap" href={href} tabIndex={-1} aria-hidden="true">
           <img className="post-card__cover" src={cover.src} alt={cover.alt ?? ''} loading="lazy" />
         </a>
       ) : null}
       <div className="post-card__body">
-        {pinned ? <Badge variant="pinned" /> : null}
-        <h2 className="post-card__title">
-          <a href={href}>{title}</a>
-        </h2>
-        {date ? <p className="post-card__meta">{date}</p> : null}
-        {excerpt ? <p className="post-card__excerpt">{excerpt}</p> : null}
-        {categories?.length ? (
-          <ul className="post-card__cats">
-            {categories.map((cat, i) => (
-              <li key={i}>
-                <Tag variant="category" href={cat.href} color={cat.color}>
-                  {cat.label}
-                </Tag>
-              </li>
-            ))}
-          </ul>
+        {badge}
+        <Heading className="post-card__title"><a href={href}>{title}</a></Heading>
+        {meta}
+        {excerpt ? (
+          <p className={cx('post-card__excerpt', clamp && 'post-card__excerpt--limited')}
+            style={clamp ? { ['--post-excerpt-lines' as string]: excerptLines } : undefined}>{excerpt}</p>
         ) : null}
+        {tags}
       </div>
     </article>
   );
@@ -171,23 +206,11 @@ export function ProjectCard({
 
 /* ============================ Компактная карточка ============================ */
 
-export interface CompactCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
-  title: ReactNode;
-  href: string;
+export interface CompactCardProps extends Omit<PostCardProps, 'variant' | 'date' | 'excerpt' | 'excerptLines'> {
   meta?: ReactNode;
-  cover?: { src: string; alt?: string };
 }
 
-/** Плотная карточка со скруглённой миниатюрой — сетка «свежее» на главной. */
-export function CompactCard({ title, href, meta, cover, className, ...rest }: CompactCardProps) {
-  return (
-    <article className={cx('lp-card', className)} {...rest}>
-      {cover ? <img className="lp-card__cover" src={cover.src} alt={cover.alt ?? ''} loading="lazy" /> : null}
-      <div className="lp-card__meta">
-        <h3 className="lp-card__title">{title}</h3>
-        {meta ? <span className="lp-card__date">{meta}</span> : null}
-      </div>
-      <a className="lp-card__link" href={href} aria-label={typeof title === 'string' ? title : undefined} />
-    </article>
-  );
+/** Прежний API «свежего»: meta вместо date и заголовок h3. */
+export function CompactCard({ meta, headingAs = 'h3', ...rest }: CompactCardProps) {
+  return <PostCard {...rest} variant="compact" headingAs={headingAs} date={meta} />;
 }

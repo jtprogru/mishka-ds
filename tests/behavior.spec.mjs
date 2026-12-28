@@ -105,6 +105,50 @@ for (const theme of ['light', 'dark']) {
     });
   }
 
+  test(`Публикации · три формата и старые вызовы · ${theme}`, async ({ page }) => {
+    await scene(page, 'posts', theme, 320);
+    const cards = page.getByRole('article');
+    const [featured, standard, compact, minimal, narrow, legacy] = await cards.all();
+    const title = await featured.getByRole('heading', { level: 2 }).innerText();
+    await expect(standard.getByRole('heading', { level: 3 })).toHaveText(title);
+    await expect(compact.getByRole('heading', { level: 4 })).toHaveText(title);
+    await expect(legacy.getByRole('heading', { level: 3 })).toHaveText(title);
+    await expect(legacy.getByRole('link', { name: title })).toHaveAttribute('href', '#archive');
+    await expect(legacy.locator('.lp-card__date')).toHaveText('14 марта 2026');
+    await expect(minimal.locator('img, .post-card__meta, .post-card__excerpt')).toHaveCount(0);
+    await expect(compact.locator('.post-card__excerpt')).toHaveCount(0);
+    await expect(cards.locator('.badge--pinned')).toHaveText(['Закреплено', 'Pinned', 'Закреплено']);
+    await expect(cards.locator('.badge--pinned svg[aria-hidden="true"]')).toHaveCount(3);
+    await expect(featured.locator('.post-card__cover')).toBeVisible();
+    await expect(cards.locator('.post-card__meta, .lp-card__date')).toHaveText([
+      ...Array(4).fill('14 марта 2026 · 9 минут'), '14 марта 2026',
+    ]);
+    await page.locator('.post-list').evaluate(el => { el.style.filter = 'grayscale(1)'; });
+
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(narrow.locator('.post-card__body')).not.toHaveCSS('width', '0px');
+      await featured.hover();
+      await expect(featured.locator('.badge')).toHaveCount(0);
+      await expect(standard.locator('.badge--pinned')).toBeVisible();
+      await expect(compact.locator('.badge--pinned')).toBeVisible();
+      expect(await cards.evaluateAll(nodes => nodes.every(el => el.scrollWidth <= el.clientWidth + 1))).toBe(true);
+      for (const archive of [compact, legacy]) {
+        expect(await archive.getByRole('heading').evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+      }
+      const lines = el => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+      expect(await featured.locator('.post-card__excerpt').evaluate(lines)).toBeGreaterThan(2);
+      expect(await standard.locator('.post-card__excerpt').evaluate(lines)).toBe(2);
+      for (const card of [featured, standard, compact]) {
+        expect(await card.locator('.post-card__meta, .lp-card__date').evaluate(lines)).toBe(1);
+        await card.getByRole('link', { name: 'SRE' }).click();
+        await expect(page).toHaveURL(/#sre$/);
+        await card.click({ position: { x: 4, y: 5 } });
+        await expect(page).toHaveURL(/#post$/);
+      }
+    }
+  });
+
   test(`Печать · ${theme} · 1024px`, async ({ page }) => {
     await scene(page, 'web', theme, 1024);
     await page.emulateMedia({ media: 'print' });

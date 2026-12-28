@@ -20,6 +20,16 @@ async function hugo(page, colors) {
   await expect(nodes).toHaveCount(2);
   for (const node of await nodes.all()) await expect(node).toHaveCSS('fill', rgb(colors['bg-elev']));
   await expect(diagram.locator('.flowchart-link')).toHaveCSS('stroke', rgb(colors['fg-muted']));
+
+  for (const [path, selector] of [['/posts/', '.post-card--pinned'], ['/', '.lp-card--pinned']]) {
+    await page.goto(path);
+    const card = page.locator(selector).filter({ has: page.locator('a[href$="/mishka-fixture/"]') });
+    const badge = card.locator('.badge--pinned');
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveAttribute('title', 'Закреплено');
+    expect(await badge.evaluate(el => getComputedStyle(el, '::after').content)).toContain('Закреплено');
+    if (path === '/posts/') await expect(card.locator('.tag--cat')).toHaveText('SRE');
+  }
 }
 
 async function astro(page, theme) {

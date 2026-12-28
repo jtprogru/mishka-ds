@@ -76,7 +76,7 @@
 .demo-display { line-height: var(--lh-tight); font-weight: 700; }
 .demo-display p:first-child { font-size: var(--fs-display-sm); }
 .demo-display p:last-child { font-size: var(--fs-display-lg); color: var(--accent-600); }
-.demo-article { max-width: var(--content-width); }
+.demo-article, .demo-formats { max-width: var(--content-width); }
 .demo-talk { margin-block: var(--gap-lg) var(--gap-md); }
 .card-examples, .demo-paper { overflow: auto; }
 .demo-paper { margin-top: var(--gap-md); padding: var(--gap-md); background: var(--bg-sunken); }

@@ -53,6 +53,7 @@ export type {
   TagProps,
   BadgeProps,
   PostCardProps,
+  PostCardVariant,
   ProjectCardProps,
   ProjectStatus,
   CompactCardProps,

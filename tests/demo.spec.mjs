@@ -198,6 +198,24 @@ test('Сравнение · один раздел в двух окнах, нез
   expect(Math.abs(await top(light.locator('#light-maintenance')) - await top(dark.locator('#dark-maintenance')))).toBeLessThan(2);
 });
 
+test('Витрина · один материал в трёх форматах, Tab не попадает на обложку', async ({ page, browserName }) => {
+  await page.goto('/demo/?theme=light#post-formats');
+  await ready(page);
+  const formats = page.getByRole('region', { name: 'Форматы публикации' });
+  const title = await formats.getByRole('heading', { level: 3 }).first().innerText();
+  await expect(formats.getByRole('heading', { level: 3 })).toHaveText([title, title, title]);
+  await expect(formats.getByRole('link', { name: title })).toHaveCount(3);
+  await formats.locator('summary').focus();
+  // В WebKit на macOS переход по ссылкам с клавиатуры требует Option.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  for (const href of ['#talks', '#talks', '#slides', '#resume-print', '#talks']) {
+    await page.keyboard.press(tab);
+    const link = formats.locator('a:focus-visible');
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link).not.toHaveCSS('outline-style', 'none');
+  }
+});
+
 test('Витрина · карточка → статья → код и возврат по истории', async ({ page }) => {
   await page.goto('/demo/?theme=dark#burn-rate');
   await ready(page);

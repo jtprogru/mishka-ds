@@ -34,6 +34,11 @@ spec:
 
 const callouts = ['note', 'tip', 'important', 'warn', 'danger'] as const;
 const post = { title: 'Burn-rate — что тут не так', date: '2026-03-14 · 9 минут' };
+const designPost = {
+  title: 'Как я собрал одну дизайн-систему для блога, резюме и инженерных докладов',
+  date: '28 декабря 2026', readingTime: '7 минут',
+  excerpt: 'Цвета и шрифты жили в четырёх репозиториях. Стоило поправить один оттенок в блоге, как он начинал расходиться с презентациями. Показываю, как теперь проверяю одну правку в двух темах, на узком экране и на слайдах.',
+};
 const burnRate = `budget = 0.001  # SLO 99.9%
 errors = 0.0144
 rate = errors / budget
@@ -172,6 +177,20 @@ export const examples: Example[] = [
       <CompactCard id={id('recent-ru')} title={post.title} href={href('article')} meta={post.date} />
       <CompactCard id={id('recent-en')} lang="en" title="IndexNow in one evening" href={href('maturity')} meta="2025-12-11" />
     </Grid>,
+  },
+  {
+    group: 'Компоненты', key: 'post-formats', title: 'Форматы публикации', name: 'PostCard · CompactCard',
+    states: { 'post-featured': 'Рекомендация · featured', 'post-standard': 'Лента · standard', 'post-compact': 'Архив · compact' },
+    roles: '--content-width, --bg-elev, --fg-subtle, --badge-pinned-fg, --badge-pinned-bg, --border',
+    jsx: '<PostCard {...post} variant="standard" headingAs="h3" pinned excerptLines={2} />',
+    note: 'Один материал в трёх форматах. Рекомендация не закреплена. В ленте анонс ограничен двумя строками, в архиве заголовок виден целиком.',
+    render: ({ id, href }) => <div className="post-list demo-formats">
+      <PostCard {...designPost} id={id('post-featured')} variant="featured" headingAs="h3" href={href('talks')}
+        cover={{ src: '../assets/cover.svg', alt: '' }} />
+      <PostCard {...designPost} id={id('post-standard')} pinned headingAs="h3" href={href('talks')} excerptLines={2}
+        categories={[{ label: 'Презентации', href: href('slides') }, { label: 'Печать', href: href('resume-print') }]} />
+      <PostCard {...designPost} id={id('post-compact')} variant="compact" headingAs="h3" href={href('talks')} />
+    </div>,
   },
   {
     group: 'Сценарии', key: 'resume', title: 'Резюме', name: 'PageHeader · SectionTitle · Prose · Sheet',
