@@ -25,6 +25,7 @@
   --fg-subtle: var(--paper-meta);
   --accent: var(--paper-link);
   --accent-hover: var(--paper-link);
+  --callout-link: var(--paper-link);
   --border: var(--paper-border);
   --border-strong: var(--paper-border-strong);
   --code-bg: var(--paper-code-bg);

@@ -766,13 +766,16 @@
 .md-content li { margin-block: var(--gap-xs); }
 .md-content li > p { margin: 0; }
 
-.md-content a {
+:is(.md-content, .callout__content) a:not(:where(.tag, .telegram-cta__link)) {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
-.md-content a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+:is(.md-content, .callout__content) a:not(:where(.tag, .telegram-cta__link)):hover {
+  color: var(--accent-hover);
+  text-decoration-thickness: 2px;
+}
 
 .md-content blockquote {
   margin: var(--gap-md) 0;
@@ -1015,6 +1018,8 @@ h6:hover .heading-anchor { opacity: 1; }
 .callout__content > :first-child { margin-top: 0; }
 .callout__content > :last-child  { margin-bottom: 0; }
 .callout__content > * + * { margin-top: var(--gap-sm); }
+/* В Latte обычная ссылка на смеси danger и bg-elev даёт только 3,90:1. */
+.callout__content a:not(:where(.tag, .telegram-cta__link)) { color: var(--callout-link); }
 
 /* ===== Collapse ===== */
 .collapse {

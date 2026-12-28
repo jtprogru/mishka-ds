@@ -25,7 +25,7 @@ make skills-link  # симлинк skills/* в ~/.claude/skills
 make pack         # сборка + npm pack --dry-run + npm pack
 ```
 
-`make check` запускает проверку CSS, `tsc --noEmit` и проверку заданных пар в обеих темах. `make contrast` читает готовый `tokens/tokens.json`, не стили в браузере. После изменения токенов сначала `make build`: он обновляет JSON и производные, запускает проверки CSS и контраста, выпускает декларации TypeScript.
+`make check` запускает проверку CSS, `tsc --noEmit` и проверку заданных пар в обеих темах. `make contrast` берёт значения из CSS через `scripts/tokens.mjs` и сверяет `tokens/tokens.json` без записи. Расхождение останавливает проверку. Для реальных сочетаний в компонентах после `make test-fixtures` запусти `npm run test:behavior -- -g 'Контраст ·'`. Отчёты — `test-results/behavior/*/contrast.txt`. После изменения токенов сначала `make build`: он обновляет JSON и производные, запускает проверки CSS и контраста, выпускает декларации TypeScript.
 
 После `make install` установи Chromium: `npx playwright install chromium --only-shell`. Локально и в `.github/workflows/check.yml` запускай `make -k test-browser test-visual`. Для одной проверки после `make test-fixtures` — `npm run test:header`, `npm run test:tag`, `npm run test:cards` или `npm run test:behavior`. `scripts/browser.mjs` обслуживает страницы через `scripts/serve.mjs` на свободном порту без watch, ждёт шрифты и закрывает сервер. Эталоны `tests/visual.spec.mjs-snapshots/` обновляй только после просмотра `npx playwright show-report test-results/report`. При обновлении Playwright синхронизируй версию и digest образа в `Makefile`. Отдельная цель `make test-consumers` требует сети, Hugo, Bun, Python 3 и `rsvg-convert`. Ревизии в `scripts/test-consumers.sh` сверяй с `MIGRATION.md`; не запускай синхронизацию в рабочих каталогах потребителей.
 
@@ -35,7 +35,7 @@ make pack         # сборка + npm pack --dry-run + npm pack
 
 ```
 src/styles/tokens.css
-  └─ tokens/tokens.json (gen-tokens-json.mjs)
+  └─ tokens/tokens.json (tokens.mjs → gen-tokens-json.mjs)
        ├─ src/styles/themes-scoped.css (build.mjs)
        ├─ dist/mermaid/*.json (gen-mermaid-theme.mjs)
        ├─ dist/unocss/index.js (gen-unocss-preset.mjs)
@@ -71,7 +71,7 @@ React-слой собственных стилей не имеет. Компон
 
 - Палитра catppuccin: Latte на свету, Macchiato в темноте. Ровно один акцент — Sapphire. Второго акцентного цвета нет; нужен ещё цвет — это либо семантика callout, либо серия графика.
 - Для новой вёрстки — CSS через переменные, без хардкод-хексов, произвольных пикселей и новых утилит. `.mt-0`, `.text-center` и другие классы совместимости из `base.css` не удалять без проверки шаблонов.
-- Для ссылок — `--accent` (Latte: `--accent-700`, Macchiato: `--accent-300`), при наведении — `--accent-hover`. `--accent-400` декоративный, `--accent-600` — только крупный текст.
+- Для ссылок — `--accent` (Latte: `--accent-700`, Macchiato: `--accent-300`), при наведении — `--accent-hover`. На смешанном фоне врезок — `--callout-link`. `--accent-400` декоративный, `--accent-600` — только крупный текст.
 - В поставке IBM Plex Sans 400/700 прямые и курсивные, Iosevka 400/700 прямые и 400 курсив. Отдельного файла 600 нет.
 - Вертикальных акцентных полосок слева нет нигде: `border-left: 3px solid` убран из системы намеренно, не воспроизводить.
 - `--fs-display-*` только для слайдов.

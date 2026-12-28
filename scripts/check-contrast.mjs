@@ -6,8 +6,8 @@
  * в обеих темах и падает с кодом 1, если хоть одна пара ниже порога. Значения
  * совпадают с WebAIM Contrast Checker до второго знака.
  *
- * Вход — готовый tokens/tokens.json. CSS, смешанные фоны и фактические
- * состояния компонентов в браузере здесь не проверяются.
+ * Вход — src/styles/tokens.css. Сверяем JSON без перезаписи. Фактические
+ * состояния компонентов и смешанные фоны проверяет make test-browser.
  *
  * Зависимостей нет намеренно: формула WCAG детерминирована, а лишний пакет
  * в CI не нужен.
@@ -15,17 +15,27 @@
  *   node scripts/check-contrast.mjs
  */
 
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { formatTokens, readTokens, tokenFile } from './tokens.mjs';
 import { contrast } from './contrast.mjs';
 
 const AA_NORMAL = 4.5; // обычный текст
 const AA_LARGE = 3.0;  // крупный (≥ 24px или ≥ 18.66px bold)
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const tokens = JSON.parse(readFileSync(resolve(root, 'tokens/tokens.json'), 'utf8'));
+const tokens = readTokens();
+const expected = formatTokens(tokens);
+const actual = existsSync(tokenFile) ? readFileSync(tokenFile, 'utf8') : '';
+if (actual !== expected) {
+  const lines = actual.split('\n');
+  const wanted = expected.split('\n');
+  let i = 0;
+  while (lines[i] === wanted[i]) i++;
+  console.error('✗ tokens/tokens.json не соответствует src/styles/tokens.css. Запустите make build.');
+  console.error(`Строка ${i + 1}:\n  ожидалось: ${wanted[i]?.trim() || 'конец файла'}\n  в файле:   ${lines[i]?.trim() || 'нет значения'}`);
+  process.exit(1);
+}
+
+const opaqueHex = value => /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value);
 
 const toRgb = (hex) => {
   const h = hex.replace('#', '');
@@ -40,6 +50,8 @@ const commonPairs = [
   ['fg', 'bg-elev', 'основной текст / карточка', AA_NORMAL],
   ['fg-muted', 'bg', 'мета и подписи / фон', AA_NORMAL],
   ['fg-muted', 'bg-elev', 'мета, язык, описание и счётчик / карточка', AA_NORMAL],
+  ['fg-subtle', 'bg-elev', 'метаданные публикации / карточка', AA_NORMAL],
+  ['fg-muted', 'bg-sunken', 'тег / фон пилюли', AA_NORMAL],
   ['badge-featured-fg', 'badge-featured-bg', 'статус проекта: featured', AA_NORMAL],
   ['badge-maintenance-fg', 'badge-maintenance-bg', 'статус проекта: maintenance', AA_NORMAL],
   ['badge-archived-fg', 'badge-archived-bg', 'статус проекта: archived', AA_NORMAL],
@@ -48,11 +60,8 @@ const commonPairs = [
   ['fg', 'accent-soft', 'тег при наведении / фон пилюли', AA_NORMAL],
   ['fg-subtle', 'bg', 'тихие подписи / фон', AA_NORMAL],
   ['code-fg', 'code-bg', 'код / подложка кода', AA_NORMAL],
-  ['c-note-text', 'bg-elev', 'заголовок callout note', AA_NORMAL],
-  ['c-tip-text', 'bg-elev', 'заголовок callout tip', AA_NORMAL],
-  ['c-important-text', 'bg-elev', 'заголовок callout important', AA_NORMAL],
-  ['c-warn-text', 'bg-elev', 'заголовок callout warn', AA_NORMAL],
-  ['c-danger-text', 'bg-elev', 'заголовок callout danger', AA_NORMAL],
+  ...['note', 'tip', 'important', 'warn', 'danger'].map(type =>
+    [`c-${type}-text`, 'bg-elev', `токен c-${type}-text / bg-elev`, AA_NORMAL]),
   ['accent', 'bg', 'ссылка / фон страницы', AA_NORMAL],
   ['accent', 'bg-elev', 'ссылка / карточка', AA_NORMAL],
   ['accent-hover', 'bg', 'ссылка при наведении / фон', AA_NORMAL],
@@ -100,8 +109,8 @@ for (const theme of themes) {
   for (const [fgTok, bgTok, label, threshold] of theme.pairs) {
     const fg = theme.vars[fgTok];
     const bg = theme.vars[bgTok];
-    if (!/^#[0-9a-f]{3,8}$/i.test(fg ?? '') || !/^#[0-9a-f]{3,8}$/i.test(bg ?? '')) {
-      console.log(`  ⚠ ${label}: не резолвится (--${fgTok}=${fg}, --${bgTok}=${bg})`);
+    if (!opaqueHex(fg) || !opaqueHex(bg)) {
+      console.log(`  ✗ ${label}: нужен непрозрачный #RGB или #RRGGBB (--${fgTok}=${fg}, --${bgTok}=${bg})`);
       failed++;
       continue;
     }
@@ -111,7 +120,7 @@ for (const theme of themes) {
     const level = threshold === AA_LARGE ? 'AA large' : 'AA';
     console.log(
       `  ${ok ? '✓' : '✗'} ${label.padEnd(34)} ${fg} на ${bg}  ${ratio.toFixed(2)}:1  ${level}`
-      + `${ok ? '' : `  ниже ${threshold}`}`,
+      + `  порог ${threshold}:1`,
     );
   }
 }
@@ -131,7 +140,13 @@ const SERIES_MIN = 1.14;
 console.log('\n=== категориальная палитра (яркостное разделение соседей) ===');
 for (const theme of ['light', 'dark']) {
   const vars = tokens.color[theme];
-  const series = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => vars[`chart-${i}`]).filter(Boolean);
+  const series = [1, 2, 3, 4, 5, 6, 7, 8].map(i => vars[`chart-${i}`]);
+  const bad = series.findIndex(color => !opaqueHex(color));
+  if (bad !== -1) {
+    console.error(`  ✗ ${theme}: --chart-${bad + 1}=${series[bad]}, нужен непрозрачный #RGB или #RRGGBB`);
+    failed++;
+    continue;
+  }
   let min = Number.POSITIVE_INFINITY;
   const collisions = [];
   for (let i = 1; i < series.length; i++) {
@@ -147,7 +162,7 @@ for (const theme of ['light', 'dark']) {
 }
 
 if (failed) {
-  console.error(`\n✗ ${failed} пар(а) ниже порога. Правь src/styles/tokens.css.`);
+  console.error(`\n✗ Ошибок проверки токенов: ${failed}. Проверьте src/styles/tokens.css.`);
   process.exit(1);
 }
-console.log('\n✓ Все текстовые пары проходят порог WCAG.');
+console.log('\n✓ JSON актуален. Перечисленные пары токенов прошли проверку. Стили компонентов — make test-browser.');

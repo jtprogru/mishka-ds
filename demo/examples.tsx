@@ -71,7 +71,7 @@ export const examples: Example[] = [
   {
     group: 'Компоненты', key: 'callouts', title: 'Врезки', name: 'Callout', nav: 'Врезки',
     states: Object.fromEntries(callouts.map(type => [`callout-${type}`, type])),
-    roles: '--c-note, --c-tip, --c-important, --c-warn, --c-danger',
+    roles: '--fg, --callout-link, --c-note, --c-tip, --c-important, --c-warn, --c-danger',
     jsx: '<Callout type="warn" title="Внимание">Проверьте резервную копию.</Callout>',
     note: 'Тип врезки передают иконка и заголовок. Не полагайтесь только на цвет.',
     render: ({ id, href }) => callouts.map(type => (

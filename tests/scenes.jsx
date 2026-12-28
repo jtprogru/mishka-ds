@@ -2,9 +2,9 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import hljs from 'highlight.js/lib/common';
 import {
-  BusinessCard, Callout, CodeBlock, CompactCard, Container, Deck, Grid, PageHeader, PostCard,
+  BusinessCard, Callout, CodeBlock, CompactCard, Container, CtaCard, Deck, Grid, PageHeader, PostCard,
   ProjectCard, Prose, SectionTitle, Sheet, SiteHeader, Slide, SlideBullets, SlideCover, SlideFact,
-  SlideOutro, SlideQuote, SlideSection, SlideStatement, SlideTwoCols, ThemeProvider, ThemeToggle,
+  SlideOutro, SlideQuote, SlideSection, SlideStatement, SlideTwoCols, Tag, ThemeProvider, ThemeToggle,
 } from '../dist/index.js';
 
 const nav = [{ label: 'Статьи', href: '#article', active: true }, { label: 'Проекты', href: '#cards' }];
@@ -37,6 +37,28 @@ function Web() {
       </div>
     </Container>
   </>;
+}
+
+function Contrast() {
+  const content = <>
+    {['note', 'tip', 'important', 'warn', 'danger'].map(type => (
+      <Callout key={type} type={type} title={type}><p>Проверьте <a href="#api">ответ API</a>.</p></Callout>
+    ))}
+    <CtaCard title="Канал" text="Заметки дежурного" actionLabel="Подписаться" href="#channel" />
+  </>;
+  return <Container>
+    <Tag href="#tag">Тег</Tag>
+    <Tag variant="category" href="#plain">Без цвета</Tag>
+    <Tag variant="category" color="#d20f39" href="#sre">SRE</Tag>
+    <Tag variant="cloud" count={0} href="#cloud">Облако</Tag>
+    <CodeBlock code={command} lang="bash" />
+    {['featured', 'maintenance', 'archived'].map(status =>
+      <ProjectCard key={status} name={status} status={status} lang="Go" href={`#${status}`} />)}
+    <PostCard title="Дежурства" pinned date="14 марта" href="#post" />
+    <CompactCard title="Архив" meta="14 марта" href="#archive" />
+    <div id="plain">{content}</div>
+    <Prose id="prose">{content}</Prose>
+  </Container>;
 }
 
 function Posts() {
@@ -92,6 +114,7 @@ const scenes = {
   </Slide>,
   web: <Web />,
   posts: <Posts />,
+  contrast: <Contrast />,
   providers: <>
     <ThemeProvider mode="scoped" defaultTheme="light">Внутреннее состояние <ThemeToggle /></ThemeProvider>
     <ThemeProvider mode="scoped" theme="light">Фиксированная тема <ThemeToggle /></ThemeProvider>
