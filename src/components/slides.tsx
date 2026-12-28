@@ -4,10 +4,9 @@ const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ');
 
 /**
- * Слайд-примитивы повторяют лейауты slidev-theme-bear один в один по именам и
- * поведению. Это сделано ради одного: мокап, собранный здесь, переносится в
- * настоящий дек механически — `SlideFact` соответствует `layout: fact`,
- * `SlideSection` — `layout: section` и так далее.
+ * Примитивы для раскадровки. `SlideFact` соответствует `layout: fact`,
+ * но не у каждого примера есть свой layout в bear. Шрифты и переносы
+ * проверяй в сборке доклада на закреплённой версии темы.
  */
 
 export type SlideVariant =

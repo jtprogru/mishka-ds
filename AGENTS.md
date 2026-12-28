@@ -1,6 +1,4 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+# Работа с mishka-ds
 
 `@jtprogru/mishka-ds` — дизайн-система «Мишка на сервере»: токены, шрифты, знак и React-компоненты для блога (`hugo-mishka` / jtprog.ru), резюме (`savinmi.ru`, Astro), презентаций (`slidev-theme-bear`), схем mermaid и печати. Пакет собран из четырёх репозиториев, где одно и то же жило четырьмя копиями; вся архитектура подчинена тому, чтобы копии больше не появлялись.
 
@@ -15,30 +13,35 @@ make serve        # витрина без пересборки и без watch
 make css          # scripts/check-css.mjs — структурная проверка таблиц стилей
 make contrast     # scripts/check-contrast.mjs — WCAG-пары в обеих темах
 make typecheck    # tsc --noEmit
+make tokens       # только tokens/tokens.json
+make cover        # обложка SVG и, при наличии rsvg-convert, PNG
 make mark         # пересобрать знак из brand/mishka-mark-source.svg
 make fonts        # нарезка сабсетов шрифтов, ручной шаг, нужен pyftsubset
 make skills-link  # симлинк skills/* в ~/.claude/skills
-make pack         # npm pack --dry-run + npm pack
+make pack         # сборка + npm pack --dry-run + npm pack
 ```
 
-Тестового фреймворка нет и отдельных тестов тоже. Роль тестов играют три проверки, все они входят в `make check` и в `make build`: `check-css.mjs` (баланс комментариев и построчный разбор `tokens.css`), `check-contrast.mjs` (WCAG для всех текстовых пар, категориальной палитры и `--syn-*` в обеих темах, падает при провале порога), `tsc --noEmit`. Прогнать одну — соответствующая цель Makefile или `node scripts/<name>.mjs` напрямую.
+`make check` запускает проверку CSS, `tsc --noEmit` и проверку заданных пар в обеих темах. `make contrast` читает готовый `tokens/tokens.json`, не стили в браузере. После изменения токенов сначала `make build`: он обновляет JSON и производные, запускает проверки CSS и контраста, выпускает декларации TypeScript.
+
+Отдельно после сборки: `npx playwright install chromium --only-shell`, затем `npm run test:header`, `npm run test:tag`, `npm run test:cards`. Это проверки Playwright для навигации, тегов и карточек, не сборка потребителей. На PR их запускает `.github/workflows/check.yml`.
 
 ## Архитектура
 
-Единственный источник правды — `src/styles/tokens.css`. Всё остальное из него выводится:
+Источник общих токенов — `src/styles/tokens.css`. Входы генераторов:
 
 ```
 src/styles/tokens.css
-  ├─ tokens/tokens.json          (gen-tokens-json.mjs) — вход для инструментов, не умеющих CSS
-  │    ├─ src/styles/themes-scoped.css   (build.mjs, inline)
-  │    ├─ dist/mermaid/*.json            (gen-mermaid-theme.mjs)
-  │    ├─ dist/chroma/chroma.css        (gen-chroma.mjs) — классы Chroma → --syn-*
-  │    └─ dist/unocss/index.js           (gen-unocss-preset.mjs) — для Slidev
-  ├─ src/styles/compat.css       (gen-compat.mjs) — алиасы старых имён трёх проектов
-  └─ dist/styles/fonts-hugo.css  (build.mjs) — fonts.css с абсолютными путями для Hugo
+  └─ tokens/tokens.json (gen-tokens-json.mjs)
+       ├─ src/styles/themes-scoped.css (build.mjs)
+       ├─ dist/mermaid/*.json (gen-mermaid-theme.mjs)
+       ├─ dist/unocss/index.js (gen-unocss-preset.mjs)
+       └─ assets/cover.svg (+ знак и шрифты, gen-cover.mjs)
+scripts/gen-chroma.mjs → dist/chroma/chroma.css — классы Chroma → var(--syn-*)
+scripts/gen-compat.mjs → src/styles/compat.css — алиасы и цвета подвала резюме
+src/styles/fonts.css → dist/styles/fonts-hugo.css (build.mjs) — абсолютные пути
 ```
 
-`scripts/build.mjs` — единственный оркестратор, порядок шагов в нём существенный: знак → `check-css` → `tokens.json` → производные от токенов → копирование стилей → esbuild (ESM + CJS) → `.d.ts` → mermaid/unocss/contrast → бандл витрины. `check-css` стоит до генерации именно потому, что `tokens.json` собирается регуляркой и битого синтаксиса не замечает, а браузер по правилу восстановления теряет объявление молча.
+`scripts/build.mjs` — единственный оркестратор, порядок шагов в нём существенный: знак → `check-css` → `tokens.json` → производные от токенов → копирование стилей → esbuild (ESM + CJS) → `.d.ts` → mermaid/chroma/unocss/cover/contrast → бандл витрины. `check-css` стоит до генерации именно потому, что `tokens.json` собирается регуляркой и битого синтаксиса не замечает, а браузер по правилу восстановления теряет объявление молча.
 
 CSS слоями, порядок `@import` в `src/styles/index.css` обязателен: `tokens → themes-scoped → compat → fonts → base → components-shell → components → code → slides → print-web → print-sheet`. `dist/styles/mishka-ds.css` — плоская склейка тех же слоёв для потребителей, не разворачивающих `@import` (конвертер design-sync, инлайнеры).
 
@@ -54,15 +57,16 @@ React-слой собственных стилей не имеет. Компон
 
 Знак редактируется в артворке `brand/mishka-mark-source.svg`, дальше `make mark`. Он одноцветный через инверсию в маску; порядок контуров в `MARK_PATHS` менять нельзя — детали морды рисуются поверх вырубки.
 
-Шрифты пересобираются отдельно (`make fonts`, нужен `pyftsubset` из fonttools с woff2), результат в `fonts/` коммитится, поэтому обычная сборка их не трогает.
+Шрифты пересобираются отдельно (`make fonts`, нужен `pyftsubset` из fonttools с woff2), результат в `fonts/` и `src/styles/fonts.css` коммитится, поэтому обычная сборка их не трогает.
 
 ## Правила системы
 
 Полная версия — `.design-sync/conventions.md` (он же `readmeHeader` для design-sync) и `BRAND.md`. Жёсткое:
 
 - Палитра catppuccin: Latte на свету, Macchiato в темноте. Ровно один акцент — Sapphire. Второго акцентного цвета нет; нужен ещё цвет — это либо семантика callout, либо серия графика.
-- Утилитарных классов в системе нет. Своя вёрстка — обычный CSS через переменные, без хардкод-хексов и произвольных пикселей.
-- Ссылка-текст на светлом фоне — только `--accent-700`. `--accent-400` декоративный, `--accent-600` — крупный кегль, не body.
+- Для новой вёрстки — CSS через переменные, без хардкод-хексов, произвольных пикселей и новых утилит. `.mt-0`, `.text-center` и другие классы совместимости из `base.css` не удалять без проверки шаблонов.
+- Для ссылок — `--accent` (Latte: `--accent-700`, Macchiato: `--accent-300`), при наведении — `--accent-hover`. `--accent-400` декоративный, `--accent-600` — только крупный текст.
+- В поставке IBM Plex Sans 400/700 прямые и курсивные, Iosevka 400/700 прямые и 400 курсив. Отдельного файла 600 нет.
 - Вертикальных акцентных полосок слева нет нигде: `border-left: 3px solid` убран из системы намеренно, не воспроизводить.
 - `--fs-display-*` только для слайдов.
 - Цвет не единственный носитель смысла: у графика подпись линии, у статуса слово, у callout иконка.
@@ -72,7 +76,7 @@ React-слой собственных стилей не имеет. Компон
 
 ## Документация
 
-`README.md` — слои, установка, что отдаёт пакет, история проверок контраста. `BRAND.md` — бренд по поверхностям, устройство знака, голос. `MIGRATION.md` — порядок перевода четырёх потребителей, включая два токена, изменившихся по существу. `skills/README.md` — скиллы, живущие в пакете вместе с брендбуком (`mishka-deck`). `.design-sync/NOTES.md` — особенности синхронизации с Claude Design, включая обязательный `PLAYWRIGHT_BROWSERS_PATH`.
+`README.md` — слои, установка, что отдаёт пакет, история проверок контраста. `BRAND.md` — бренд по поверхностям, устройство знака, голос. `MIGRATION.md` — проверенные ревизии, обновление, проверка и откат четырёх проектов. Не считай сборку DS обновлением сайта или доклада. `skills/README.md` — скиллы, живущие в пакете вместе с брендбуком (`mishka-deck`). `.design-sync/NOTES.md` — особенности синхронизации с Claude Design, включая обязательный `PLAYWRIGHT_BROWSERS_PATH`.
 
 `dist/`, `ds-bundle/`, `.ds-sync/`, `uploads/`, `demo/demo.js` и `.design-sync/config.json` в `.gitignore`: на свежем клоне их нет, конвертеру и витрине нужен предварительный `make build`, а конфиг синхронизации делается из `.design-sync/config.example.json` (в нём `projectId`-плейсхолдер).
 

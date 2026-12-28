@@ -220,7 +220,7 @@ function Showcase({ theme }: { theme: Theme }) {
 
         <SectionTitle id={`${theme}-slides`}>Слайды</SectionTitle>
         <Prose>
-          <p>Холст 16:9, лейауты повторяют slidev-theme-bear по именам и поведению.</p>
+          <p>Раскадровка 16:9. Шрифты и переносы проверяйте в самом докладе на Slidev.</p>
         </Prose>
         <Deck layout="storyboard">
           <SlideCover title="Burn-rate — что тут не так" subtitle="SRE-митап, 20 минут" />

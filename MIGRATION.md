@@ -1,70 +1,115 @@
-# Перевод проектов на mishka-ds
+# Как обновить четыре проекта и откатить изменения
 
-Пакет собран из четырёх репозиториев, но пока ни один из них его не потребляет: там лежат копии, а копии расходятся. Это уже произошло — конфиги mermaid в `jtprog.ru` остались в палитре 0.1, пока весь блог переехал на 0.2, а `--fg-subtle` на тёмной теме годами валил AA, потому что проверяли только светлую.
+Срез на **28 декабря 2026 года**. Проверены исходники и локальные сборки, не состояние опубликованных сайтов. Ссылки в первом столбце ведут на сайты, во втором — на проверенные ревизии. Версия пакета `0.1.0` одна и та же у нескольких коммитов: для сравнения нужен SHA.
 
-Порядок ниже составлен так, чтобы каждый проект переезжал независимо и ни один шаг не ломал прод.
+| Проект | Ревизия и точка подключения | Что доезжает из mishka-ds |
+| --- | --- | --- |
+| [Блог](https://jtprog.ru/) | [jtprog.ru `175052b`](https://github.com/jtprogru/jtprog.ru/blob/175052b496777ae8bc94107c0c2899459eb49513/.gitmodules) → `themes/mishka` → [hugo-mishka `6ba2b78`](https://github.com/jtprogru/hugo-mishka/blob/6ba2b78342f7f4496c92484b724eb75be5b55493/assets/css/vendor/mishka-ds/VERSION) | Выборочные стили, шрифты, Chroma и Mermaid из DS `45acfe3` |
+| [Резюме](https://savinmi.ru/) | [savinmi.ru `409af27`](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/.gitmodules) → `vendor/mishka-ds` | Полная таблица стилей и шрифты из DS `efd11d5` |
+| [Кибернетическая модель](https://jtprogru.github.io/cyber-model-infosys/) | [cyber-model-infosys `03297d6`](https://github.com/jtprogru/cyber-model-infosys/blob/03297d67c94c93017f705514b6111847f6141d30/package-lock.json) → `slidev-theme-bear#v0.3.1` (`9a4c3c5`) | Бренд через тему, не CSS пакета |
+| [Личная база знаний](https://jtprogru.github.io/pkbd/) | [pkbd `a9a298c`](https://github.com/jtprogru/pkbd/blob/a9a298c755a8204ccca70a8feac9eb324c613624/package-lock.json) → `slidev-theme-bear#v0.3.1` (`9a4c3c5`) | Бренд через тему, не CSS пакета |
 
-## Общее для всех
+## Перед проверкой
 
-Токены теперь называются по `BRANDING.md`: `--fg`, `--bg-elev`, `--border`. Старые имена всех трёх проектов (`--text`, `--bg-elevated`, `--rule`, `--link`, `--callout-note`, `--font-text` …) продолжают работать через `compat.css` — он входит в `styles.css` и ничего не объявляет сам, только ссылается на канонические.
+Работай в чистых тестовых клонах. В каждом проекте сначала выбери ревизию из таблицы (`git switch --detach <SHA>`), затем выполни команды его раздела из корня проекта. Для подмодулей сверяй `git ls-tree HEAD <путь>` с `git -C <путь> rev-parse HEAD`: `.gitmodules` задаёт адрес, а не ревизию. Для докладов сверяй тег в `package.json` с полем `resolved` в `package-lock.json`.
 
-Значит, порядок такой: сначала подключить пакет и убедиться, что ничего не изменилось, и только потом, когда удобно, переписать локальные имена на канонические и выкинуть `compat.css` из импорта.
+Ниже — проверенный пример обновления до [DS `c713702`](https://github.com/jtprogru/mishka-ds/commit/c713702a7d275363b837fb955d8ce5f4ac971c64) для блога и резюме и до `bear v0.3.2` для докладов. Это **не** версии из продакшена. Для следующего обновления подставь новый SHA или тег. Команды отката до коммита рассчитаны на одноразовый клон без собственных правок. После уже принятого обновления верни предыдущую ревизию проекта в свежем клоне и повтори базовую сборку; для постоянного отката верни прежние указатели и связанные файлы отдельным коммитом.
 
-Три значения изменились по существу, и это осознанно:
+## Блог: jtprog.ru → hugo-mishka
 
-- `--accent-600` на светлой теме затемнён с `#209fb5` до `#1c8a9d`. Старое значение давало 2.78:1 и не проходило даже AA large, хотя `BRANDING.md` разрешал им набирать крупный текст.
-- `--fg-subtle` на тёмной теме поднят с `#8087a2` до `#939ab7` (overlay2). Старое давало 4.14:1 — ниже AA.
-- `--font-sans` — IBM Plex Sans вместо Onest. У Onest нет курсивного начертания, поэтому `em`, цитаты и любой выделенный курсивом текст браузер наклонял синтетикой. Это единственная правка из трёх, которую видно сразу: метрики другие, строки в колонке перенесутся иначе. Сверять надо страницы с длинной прозой, а не только главную.
+[Скрипт темы](https://github.com/jtprogru/hugo-mishka/blob/6ba2b78342f7f4496c92484b724eb75be5b55493/scripts/sync-ds.sh) заменяет каталог `assets/css/vendor/mishka-ds/` и каталоги двух гарнитур. [Шаблон head.html](https://github.com/jtprogru/hugo-mishka/blob/6ba2b78342f7f4496c92484b724eb75be5b55493/layouts/_partials/head.html) подключает слои так:
 
-Первые два места визуально почти не меняются, но перестают быть нарушением.
+- В HTML: `tokens.css` → `fonts.css` (из `dist/styles/fonts-hugo.css`, пути `/fonts/…`) → `base.css` → `components-shell.css`. Файлы IBM Plex Sans, Iosevka и лицензии — в `static/fonts/`.
+- Во внешнем CSS: `components.css`, `chroma.css`, `print-web.css` и модули темы. Разметку кода строит Hugo, классы Chroma ссылаются на `--syn-*`. Шаблоны и поведение оглавления, поиска и архива остаются в Hugo.
+- `assets/mermaid/mermaid-config.json` и `mermaid-config.dark.json` в теме — настройки схем. Не путай их с готовыми SVG и PNG в `assets/mermaid/` блога.
 
-## hugo-mishka (блог)
+Тема не копирует `compat.css`, `themes-scoped.css`, `code.css`, `slides.css`, `print-sheet.css`, React или `brand/`.
 
-Перед началом: `make serve` в `jtprog.ru` не запускать одновременно с прод-сборкой, иначе `public/` затирается продовым `baseURL`.
+**Сборка и обновление.** Нужны Hugo (проверено на 0.170.0), `rsvg-convert`, Python 3 и собранная DS. Здесь `../mishka-ds` — отдельный чистый клон рядом с `jtprog.ru`.
 
-1. Подключить пакет — submodule в `vendor/mishka-ds` либо npm-зависимость, если у темы появится `package.json`.
-2. `assets/css/modules/00-vars.css` заменить на `@import` токенов и `compat.css`. Проверить переключатель тем и `prefers-contrast: more` — этот блок легко потерять.
-3. `02-fonts.css` заменить на `fonts-hugo.css` из пакета: там абсолютные пути `/fonts/...`, как требует `resources.Concat`. Заодно появляется self-hosted Iosevka, которой в теме не было вообще — моноширинный был объявлен в `--font-mono`, но не хостился, и код показывался системным SF Mono.
-4. Модули `03-page-header`, `06-profile`, `07-post-card`, `08-post-single`, `10-callouts`, `11-code`, `13-kbd`, `14-footnotes`, `15-tags`, `17-mermaid`, `30-related`, `35-post-endnote` заменить на `components.css`, а `04-header` и `05-footer` — на `components-shell.css`. Имена классов совпадают один-в-один, шаблоны править не нужно. Shell отделён именно ради темы: он идёт в инлайн-critical, `components.css` грузится асинхронно.
-5. `12-chroma.css` заменить на `dist/chroma/chroma.css`. Это вывод `hugo gen chromastyles` с вшитыми хексами — 14 КБ на два профиля, мимо системы и мимо AA: сырой catppuccin-latte порог на подложке кода не держит. Сгенерированная раскладка берёт цвет из `--syn-*`, поэтому профиль один: тему переключают сами токены.
-6. Сверять постранично, а не по главной: пост с кодом и врезками, список постов, проекты, облако тегов, 404.
+```bash
+git submodule update --init -- themes/mishka
+theme=themes/mishka
+vendor=$theme/assets/css/vendor/mishka-ds
+head -1 "$vendor/VERSION"
+bash scripts/cover-rasterize.sh
+hugo --config hugo.yaml --destination public-before --minify
 
-В теме остаются `09-toc`, `12-chroma`, `16-search`, `18-math`, `19-archive`, `20-404`, `31-post-actions`, `32-edit-post`, `33-translation`, `34-reading-mode`. Это Hugo-специфика и генерируемые файлы. `99-a11y` и `90-utilities` тоже удаляются: их вобрал `base.css`.
+ds=$(cd ../mishka-ds && pwd)
+(cd "$ds" && git switch --detach c713702 && make install && make build)
+"$theme/scripts/sync-ds.sh" "$ds"
+head -1 "$vendor/VERSION"
+cmp "$ds/dist/chroma/chroma.css" "$vendor/chroma.css"
+cmp "$ds/dist/styles/fonts-hugo.css" "$vendor/fonts.css"
+python3 scripts/mermaid-prerender.py --check
+hugo --config hugo.yaml --destination public-after --minify
+```
 
-`95-print.css` можно удалить: его роль берёт `print-web.css` пакета. `print-sheet.css` блогу не нужен — там лист A4 и визитка.
+Проверь SHA в `VERSION`, шесть ссылок меню, архив, поиск и статью с оглавлением, кодом, врезками и схемой в обеих темах. `--check` проверяет наличие пререндеров, а не свежесть палитры. Если изменились конфиги, перед сборкой выполни `python3 scripts/mermaid-prerender.py --force` (нужен Mermaid CLI через `npx`), просмотри и сохрани новые пререндеры вместе с обновлением блога.
 
-## jtprog.ru (контент блога)
+Чтобы передать изменения, сначала зафиксируй результат синхронизации в **теме**, затем обнови указатель `themes/mishka` в **блоге**. Один `git add themes/mishka` не переносит незакоммиченные правки темы.
 
-Заменить `scripts/mermaid-config.json` и `scripts/mermaid-config.dark.json` на сгенерированные `dist/mermaid/*`, затем перегенерить SVG в `assets/mermaid/`. Без перегенерации старые схемы останутся в тёплой палитре, новые появятся в холодной, и пост будет выглядеть собранным из двух блогов.
+**Откат пробной синхронизации** без смены коммита темы:
 
-## savinmi.ru (резюме, Astro)
+```bash
+git -C "$theme" restore --source=HEAD -- assets/css/vendor/mishka-ds static/fonts assets/mermaid
+git -C "$theme" status --short
+head -1 "$vendor/VERSION"
+hugo --config hugo.yaml --destination public-rollback --minify
+```
 
-1. `bun add @jtprogru/mishka-ds` (или путь к локальному пакету на время).
-2. В `src/styles/global.css` удалить весь блок `:root` / `[data-theme]` и вместо него импортировать `@jtprogru/mishka-ds/styles.css`. Локальные имена (`--fg`, `--rule`, `--link`, `--callout-*`, `--font-text`, `--font-code`) продолжают работать через `compat.css`.
-3. Убрать зависимости `@fontsource/pt-sans` и `@fontsource/jetbrains-mono` — шрифты приезжают из пакета теми же сабсетами.
-4. `--content-width: 740px` привести к общему `--content-width: 720px`. Расхождение историческое: 740 подбиралось под перенос меню, а не под читаемость. Если меню действительно ломается — чинить меню, а не ширину колонки.
-5. Заголовки сейчас заданы своими значениями (`1.85rem`, `1.4rem`, `1.15rem`) мимо шкалы. Перевести на `--fs-*`: ближайшие ступени — `--fs-2xl`, `--fs-xl`, `--fs-md`.
-6. Для печати резюме подключить `print-web.css`, а если нужен настоящий A4-макет, а не браузерная печать «как есть», — ещё и `print-sheet.css` с обёрткой страницы в `.sheet`.
+В `VERSION` снова `45acfe3`. Если синхронизация добавила новые файлы или ты перерисовал схемы, для чистого сравнения используй свежий клон блога с исходным подмодулем и пререндерами: `git restore` не убирает неотслеживаемые файлы.
+
+## Резюме: savinmi.ru → Astro
+
+[Makefile](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/Makefile) собирает DS через npm, сайт — через Bun. [Алиас Astro](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/astro.config.mjs) разрешает `@jtprogru/mishka-ds/styles.css` в `vendor/mishka-ds/dist/styles/index.css`. Установка DS из npm не нужна. [Page.astro](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/src/layouts/Page.astro) импортирует этот файл **до** [global.css](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/src/styles/global.css). Локальный `--page-width: 880px` не заменяет `--content-width: 720px` в DS. Для инверсного подвала нужны `--footer-bg` и `--footer-fg` из `compat.css`.
+
+```bash
+d=vendor/mishka-ds
+git submodule update --init -- "$d"
+bun install --frozen-lockfile
+make ds && bun run build
+
+# Обновление: меняется только указатель подмодуля.
+git -C "$d" fetch origin
+git -C "$d" switch --detach c713702
+make ds && bun run build
+test -s "$d/dist/styles/index.css"
+git add "$d"
+git diff --cached --submodule=short
+
+# Откат пробного обновления до коммита.
+git restore --staged -- "$d"
+git submodule update --init -- "$d"
+git -C "$d" rev-parse --short HEAD
+make ds && bun run build
+```
+
+После отката ожидается `efd11d5`. Сверь семь разделов, опыт, контакты, ширину на десктопе и отсутствие горизонтальной прокрутки на телефоне. Проверь печать из обеих тем: локальный `@media print` скрывает шапку и подвал. Для обычной сборки `make build` сам вызывает `make ds`.
 
 ## slidev-theme-bear (презентации)
 
-1. Добавить `@jtprogru/mishka-ds` в зависимости.
-2. `styles/vars.css` удалить целиком, вместо него импортировать `@jtprogru/mishka-ds/styles/tokens.css`, `themes-scoped.css` и `compat.css` в `styles/index.ts`. Slidev переключает тему классом `html.dark` — этот селектор есть в сгенерированном `themes-scoped.css`, отдельный мост не нужен.
-3. `uno.config.ts` свести к импорту готового пресета:
+[Тема v0.3.1](https://github.com/jtprogru/slidev-theme-bear/blob/9a4c3c5f7e14d45c8e0eaa21fc34c2dd94afef93/package.json) использует DS как `devDependency` ([lock темы](https://github.com/jtprogru/slidev-theme-bear/blob/9a4c3c5f7e14d45c8e0eaa21fc34c2dd94afef93/package-lock.json) → `efd11d5`). В клоне темы `npm ci` запускает `prepare` → [sync-brand.mjs](https://github.com/jtprogru/slidev-theme-bear/blob/9a4c3c5f7e14d45c8e0eaa21fc34c2dd94afef93/scripts/sync-brand.mjs): знак, логотип, маскот и два фавикона попадают в `public/brand/`, встроенные SVG — в `components/brandAssets.ts`. Для пробы с другой собранной DS: `MISHKA_DS=../mishka-ds npm run brand:sync` из каталога темы. Для возврата к зафиксированному источнику снова выполни `npm ci` без `MISHKA_DS`.
 
-   ```ts
-   import { defineConfig } from 'unocss'
-   import { theme, shortcuts } from '@jtprogru/mishka-ds/unocss'
+[Стили темы](https://github.com/jtprogru/slidev-theme-bear/blob/9a4c3c5f7e14d45c8e0eaa21fc34c2dd94afef93/styles/index.ts) импортируют собственные `vars.css`, `layout.css`, `code.css`, PT Sans и JetBrains Mono. [Конфигурация UnoCSS](https://github.com/jtprogru/slidev-theme-bear/blob/9a4c3c5f7e14d45c8e0eaa21fc34c2dd94afef93/uno.config.ts) тоже своя. `npm run contrast` в теме и `make contrast` в DS проверяют разные палитры. Изменение `main` в DS или теме не обновляет опубликованные доклады.
 
-   export default defineConfig({ theme, shortcuts })
-   ```
+**Выполни отдельно в каждом докладе.** Для смены бренда сначала подготовь новую версию темы, затем обнови тег и lock в каждом проекте. Соседний клон темы Slidev автоматически не подхватит.
 
-   Заодно в утилитах появляются `text-chart-1…8`, которых в теме не было.
-4. Импорты `@fontsource/*` убрать — шрифты в пакете.
-5. `scripts/check-contrast.mjs` удалить: его роль берёт `npm run contrast` пакета, и проверяет он теперь все поверхности разом, а не только слайды. Именно расширенная версия и нашла две дырки, описанные выше.
-6. Крупные кегли в `layout.css` (`text-6xl`, `text-8xl`) заменить на display-ступени: `var(--fs-display-sm)` и `var(--fs-display-lg)`.
-7. Плейсхолдеры `public/mark.svg`, `logo.svg`, `mascot.svg` заменить ссылками на `brand/*` пакета — иначе в презентациях останется янтарный медведь из палитры 0.1.
+```bash
+# Для статической сборки без экспорта можно пропустить загрузку браузера.
+export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+npm ci
+npm run build
+npm install 'github:jtprogru/slidev-theme-bear#v0.3.2'
+git diff -- package.json package-lock.json
+node -p "require('./package-lock.json').packages['node_modules/slidev-theme-bear'].resolved"
+npm run build
 
-## Признак, что миграция удалась
+# Откат пробного обновления до коммита.
+git restore --source=HEAD -- package.json package-lock.json
+npm ci
+node -p "require('./node_modules/slidev-theme-bear/package.json').version"
+npm run build
+```
 
-Контрасты зелёные во всех проектах одной командой. Изменение цвета в `tokens.css` доезжает до блога, резюме, слайдов и схем без ручного копирования. Ни в одном репозитории не осталось объявления `--accent-*`, `--bg`, `--fg` — только использование.
+После отката ожидаются `0.3.1` и SHA `9a4c3c5` в lock. В `cyber-model-infosys` сравни переносы обложки, маскота и подписи схем; в `pkbd` — разделы и финал. Для экспорта нужен браузер: не пропускай его установку. Сборка `dist/` сама по себе не проверяет экспорт и ничего не публикует.

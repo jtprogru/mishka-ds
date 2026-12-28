@@ -7,7 +7,7 @@
 [![palette: catppuccin](https://img.shields.io/badge/palette-catppuccin-df8e1d)](BRAND.md)
 [![contrast: WCAG AA](https://img.shields.io/badge/contrast-WCAG%20AA-589b4b)](#проверка-контрастов)
 [![last commit](https://img.shields.io/github/last-commit/jtprogru/mishka-ds?color=8a6ec6)](https://github.com/jtprogru/mishka-ds/commits/main)
-[![stars](https://img.shields.io/github/stars/jtprogru/mishka-ds?color=209fb5)](https://github.com/jtprogru/mishka-ds/stargazers)
+[![stars](https://img.shields.io/github/stars/jtprogru/mishka-ds?color=209fb5)](https://github.com/jtprogru/mishka-ds)
 
 <!-- markdownlint-disable MD033 -->
 <p align="center">
@@ -15,40 +15,44 @@
 </p>
 <!-- markdownlint-enable MD033 -->
 
-Дизайн-система «Мишка на сервере». Один источник цвета, шрифтов, ритма и правил для всего, что выходит под этим именем: блога [jtprog.ru](https://jtprog.ru), резюме [savinmi.ru](https://savinmi.ru), презентаций на `slidev-theme-bear`, схем в постах и печатной продукции.
+Дизайн-система «Мишка на сервере». Один источник цвета, шрифтов, ритма и правил для всего, что выходит под этим именем: блога [jtprog.ru](https://jtprog.ru/), резюме [savinmi.ru](https://savinmi.ru/), презентаций на `slidev-theme-bear`, схем в постах и печатной продукции.
 
 Система не придумана заново — она собрана из четырёх репозиториев, где одно и то же жило четырьмя копиями. Одна и та же роль называлась `--text` в теме блога, `--fg` в слайдах и резюме, `--rule` вместо `--border` в третьем месте; шрифты подключались тремя разными способами; контрасты проверялись только в презентациях. Копии успели разойтись: конфиги mermaid в блоге остались в палитре, от которой бренд ушёл год назад.
 
 Скиллы, которые опираются на систему (сборка докладов и прочее), — в [skills/](skills/README.md).
 
-Большая картинка — как работать с брендом во всех ипостасях, от favicon до конференц-слайда и визитки — в [BRAND.md](BRAND.md). Порядок перевода проектов — в [MIGRATION.md](MIGRATION.md).
+Большая картинка — как работать с брендом во всех ипостасях, от favicon до конференц-слайда и визитки — в [BRAND.md](BRAND.md). [Карта подключений](MIGRATION.md) показывает, какие ревизии используют четыре проекта, как обновить их и откатить. Блог забирает часть стилей через тему Hugo, резюме собирает подмодуль, обе презентации закрепляют тему Slidev. Публикация в npm для этих путей не нужна.
 
 ## Слои
 
-| Слой | Файл | Кто потребляет |
+| Слой | Файл | Назначение |
 |---|---|---|
-| Токены | `src/styles/tokens.css` | всё |
-| Темы для любого узла и для `html.dark` | `themes-scoped.css` (генерится) | превью, Slidev |
-| Старые имена токенов | `compat.css` | блог, резюме, слайды — до миграции |
-| Шрифты | `fonts.css` + `fonts/` | всё |
+| Токены | `src/styles/tokens.css` | общие значения и темы на `:root` |
+| Темы для вложенных узлов и `html.dark` / `html.light` | `themes-scoped.css` (генерится) | превью и переключение темы классом |
+| Совместимость | `compat.css` (генерится) | старые имена токенов и цвета подвала резюме |
+| Шрифты | `fonts.css` + `fonts/` | IBM Plex Sans и Iosevka |
 | База: reset, типографика, каркас, a11y | `base.css` | web-поверхности |
 | Обвязка сайта: шапка, подвал, тогглер | `components-shell.css` | блог и React |
 | Компоненты | `components.css` | блог и React |
 | Подсветка синтаксиса · highlight.js | `code.css` | React, где код красит `highlight.js` |
-| Подсветка синтаксиса · Chroma | `dist/chroma/chroma.css` (генерится) | блог на Hugo |
+| Слайды | `slides.css` | React-раскадровка, не CSS установленной темы Slidev |
 | Печать веб-страницы: `@media print` | `print-web.css` | блог, резюме |
-| Печатный документ: лист A4, визитка | `print-sheet.css` | резюме, визитки, раздатка |
+| Печатный документ: лист A4, визитка | `print-sheet.css` | `.sheet` и `.card` |
+
+Это порядок импортов в `styles.css`. Отдельно `scripts/gen-chroma.mjs` строит `dist/chroma/chroma.css` для Hugo на тех же ролях `--syn-*`, что и `code.css` для highlight.js.
 
 React-компоненты собственных стилей не имеют: они выводят те же классы, что и Go-шаблоны темы (`.callout--warn`, `.post-card__title`), поэтому одна таблица обслуживает и сайт, и превью, и дизайн-агента.
 
 ## Установка
 
+В клоне пакета нужны Make, Node.js (в CI — 24) и npm. Для локальной проверки:
+
 ```bash
 make install    # npm ci при наличии лока, иначе npm install
-make build      # dist/, tokens.json, mermaid, unocss + проверка контрастов
-make demo       # витрина на http://localhost:4321/demo/, следит за исходниками
+make build      # dist/, токены, знак, обложка, демо и проверки CSS и контраста
 make check      # css + typecheck + contrast, без сборки
 make help       # весь список
+make demo       # витрина на http://localhost:4321/demo/, следит за исходниками
 ```
 
 Makefile — обёртка над `scripts/*.mjs` для того, кто пакет разрабатывает. Npm-скрипты остались на месте и делают то же самое: `npm run build`, `npm run demo`, `npm run contrast`, `npm run typecheck`. Отдельными целями вынесено то, чего в npm-скриптах не было: `make css` — структурная проверка стилей, `make mark` — пересборка знака из артворка, `make fonts` — нарезка сабсетов (нужен `pyftsubset`, поэтому шаг ручной), `make skills-link` — симлинк `skills/*` в `~/.claude/skills`.
@@ -57,7 +61,22 @@ Makefile — обёртка над `scripts/*.mjs` для того, кто па�
 
 `make demo` не только собирает и поднимает сервер, но и следит за `src/`, `demo/`, `brand/`, `tokens/` и `scripts/`: правка исходника пересобирает пакет, открытая вкладка перезагружается сама. Без слежения — `make serve`.
 
+### Браузерные проверки
+
+После `make build` отдельно от `make check`:
+
+```bash
+npx playwright install chromium --only-shell
+npm run test:header  # меню, клавиатура, границы ширины, масштаб 200%
+npm run test:tag     # контраст и ссылки в React и разметке Hugo
+npm run test:cards   # статусы, фокус, наведение и перенос на 320 px
+```
+
+[На PR](https://github.com/jtprogru/mishka-ds/blob/main/.github/workflows/check.yml) Chromium устанавливается с `--with-deps`. Эти сценарии не сравнивают скриншоты и не собирают сайты или доклады.
+
 ## Что отдаёт пакет
+
+Примеры для сборщика, который разрешает `exports` собранного пакета. Выбери полный CSS или отдельные слои. В `savinmi.ru` настроен алиас только для полного CSS.
 
 ```js
 import '@jtprogru/mishka-ds/styles.css';          // всё
@@ -65,7 +84,7 @@ import '@jtprogru/mishka-ds/tokens.css';          // только перемен
 import '@jtprogru/mishka-ds/print-web.css';       // печать страницы из браузера
 import '@jtprogru/mishka-ds/print-sheet.css';     // лист A4 и визитка
 import { theme, shortcuts } from '@jtprogru/mishka-ds/unocss';   // Slidev
-import tokens from '@jtprogru/mishka-ds/tokens.json';            // инструменты
+import tokens from '@jtprogru/mishka-ds/tokens.json' with { type: 'json' };
 ```
 
 Плюс `dist/chroma/chroma.css` для подсветки кода в Hugo, `dist/mermaid/*.json` для схем, `dist/brand/*` для знака и маскота, `dist/styles/fonts-hugo.css` для Hugo с абсолютными путями к шрифтам.
@@ -84,23 +103,21 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 </ThemeProvider>
 ```
 
-Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
+Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon` и `iconPaths`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
 
 ### Категории Tag и PostCard
 
 `color` у `<Tag variant="category">`, `<Tag variant="cloud">` и категорий `PostCard` задаёт цвет круглого маркера. Шаблоны Hugo по-прежнему передают его через `style="--tag-bg: …"` на `.tag--cat`. Текст и фон берутся из `--tag-category-fg` и `--tag-category-bg`, а счётчик использует ту же пару, что и у обычного облака. Цвет можно не указывать.
 
-После `make build` и установки Chromium (`npx playwright install chromium --only-shell`) команда `npm run test:tag` проверяет контраст и переходы по ссылкам мышью и клавиатурой в обеих темах.
-
 ### Статусы проектов и закреплённые посты
 
 `ProjectCard` выводит язык как техническую подпись, а статус — отдельной меткой. Для `active` метки нет, у остальных статусов текст можно заменить через `statusLabel`. `<PostCard pinned>` показывает `<Badge variant="pinned" />` с подписью «Закреплено».
 
-`npm run test:cards` проверяет в Chromium контраст в обеих темах при наведении, клавиатурном фокусе и в обычном состоянии, а также перенос длинной подписи на ширине 320 px.
-
 ### Навигация SiteHeader
 
 ```tsx
+import { SiteHeader, ThemeProvider } from '@jtprogru/mishka-ds';
+
 const nav = [
   { label: 'Записи', href: '/posts/', active: true },
   { label: 'Проекты', href: '/projects/' },
@@ -122,34 +139,41 @@ const nav = [
 
 Пустой массив убирает навигацию. Пометьте один пункт `active: true`, чтобы он получил подчёркивание и `aria-current="page"`. Если `title` передан разметкой, имя ссылки на главную можно указать в `logoLabel`. Escape закрывает раскрытое меню и возвращает фокус на «Меню».
 
-Для **Hugo** сохраните оба списка из `site.Menus.main` и добавьте атрибут в существующий шаблон. В конфиге задайте `params.mobileNav` равным `inline` или `menu`. Без атрибута и при `auto` без измерения в JS работает `menu`.
+Для **Hugo** это пример адаптации после обновления CSS, а не готовая настройка текущей темы. Сохрани оба списка из `site.Menus.main` и добавь атрибут в существующий шаблон. В конфиге задай `params.mobileNav` равным `inline` или `menu`. Без атрибута и при `auto` без измерения в JS работает `menu`.
 
 ```go-html-template
 <header class="header" data-mobile-nav="{{ site.Params.mobileNav | default "menu" }}">
 ```
 
-Сравнить режимы можно в `make demo`. Для проверки в Chromium после `make build` выполните `npx playwright install chromium --only-shell` и `npm run test:header`.
+Сравнить режимы можно в `make demo`.
 
-## Всё, что генерится из токенов
+## Что генерирует сборка
 
-Токены разбираются в `tokens/tokens.json`, и из него выводится остальное: scoped-темы, пресет UnoCSS для Slidev, темы mermaid для светлой и тёмной схемы, раскладка классов Chroma на роли `--syn-*` для Hugo, вариант `fonts.css` с абсолютными путями. Руками эти файлы не править — перезапишутся на сборке.
+`make build` пересоздаёт `dist/` и `demo/demo.js`. Не правь производные вручную:
 
-Шрифты собираются отдельным ручным шагом: `node scripts/gen-fonts.mjs` режет `@fontsource/ibm-plex-sans` и `@fontsource/iosevka` на unicode-range сабсеты и пишет `fonts/` вместе с `fonts.css`. Нарезаются оба начертания: прямое в 400 и 700, курсив у основного шрифта в 400 и 700, у моноширинного в 400. Нужен `pyftsubset`; результат коммитится, поэтому обычная сборка его не требует.
+- `src/styles/tokens.css` → `tokens/tokens.json` → `src/styles/themes-scoped.css`, `dist/mermaid/*.json`, `dist/unocss/index.js`.
+- `scripts/gen-compat.mjs` → `src/styles/compat.css`; `scripts/gen-chroma.mjs` → `dist/chroma/chroma.css`. Оба генератора ссылаются на переменные CSS.
+- `src/styles/fonts.css` → `dist/styles/fonts-hugo.css` с путями `/fonts/…`. Плоский `dist/styles/mishka-ds.css` объединяет слои в порядке `src/styles/index.css`.
+- `scripts/gen-cover.mjs` → `assets/cover.svg` из токенов, знака и шрифтов. `make cover` дополнительно делает PNG, если есть `rsvg-convert`.
+
+Шрифты собираются отдельным ручным шагом: `node scripts/gen-fonts.mjs` режет `@fontsource/ibm-plex-sans` и `@fontsource/iosevka` на unicode-range сабсеты и пишет `fonts/` вместе с `fonts.css`. Обе гарнитуры поставляются с прямыми 400 и 700. Курсив IBM Plex Sans — 400 и 700, Iosevka — только 400. Запрос `font-weight: 600` в существующих стилях не означает, что есть отдельный файл 600. Нужен `pyftsubset`; результат коммитится, поэтому обычная сборка его не требует.
 
 По той же схеме собирается знак. Источник — артворк `brand/mishka-mark-source.svg`, из него `scripts/gen-mark-geometry.mjs` делает `src/components/markGeometry.ts`, а из геометрии — `brand/mark.svg`, `brand/logo.svg`, `brand/mascot.svg` и знак внутри `brand/card.html`. Менять надо артворк, а не производные.
 
-Смысл в том, что расхождение возможно только вместе с расхождением токенов. Именно ручное копирование mermaid-конфига в блог и привело к тому, что схемы там до сих пор рисуются в палитре 0.1 с оранжевым `#c2410c` и `fontFamily: Inter`.
-
 ## Проверка контрастов
 
-Перед этим сборка гоняет `scripts/check-css.mjs` — структурную проверку таблиц стилей: баланс комментариев и построчный разбор `tokens.css`. Она ловит то, чего не видит проверка контраста: `tokens.json` собирается регуляркой и битый синтаксис вокруг объявления игнорирует, а браузер по правилу восстановления теряет и мусорную строку, и соседнее с ней объявление. Ровно так однажды пропал `--chart-1` в светлой теме при зелёных проверках.
+До генерации JSON сборка запускает `scripts/check-css.mjs` — структурную проверку таблиц стилей: баланс комментариев и построчный разбор `tokens.css`. Она ловит то, чего не видит проверка контраста: `tokens.json` собирается регуляркой и битый синтаксис вокруг объявления игнорирует, а браузер по правилу восстановления теряет и мусорную строку, и соседнее с ней объявление. Ровно так однажды пропал `--chart-1` в светлой теме при зелёных проверках.
 
-`npm run contrast` считает WCAG-отношения для всех текстовых пар в обеих темах и падает, если хоть одна ниже порога. Раньше такая проверка существовала только в теме презентаций и покрывала только их палитру. Расширенная на общие токены, она сразу нашла две дырки, которые жили в проде:
+`make contrast` (`npm run contrast`) читает **готовый** `tokens/tokens.json`. `make check` его не обновляет. После правки токенов запускай `make build`, иначе можно проверить предыдущие значения.
+
+`scripts/check-contrast.mjs` проверяет перечисленные в нём пары в обеих темах: от 4.5:1 для обычного текста и от 3:1 для крупного `--accent-600`. Для ссылок используй `--accent` (Latte: `--accent-700`, Macchiato: `--accent-300`), а не декоративный `--accent-400`. Это не аудит всей страницы: например, проверка `--c-*-text` на `--bg-elev` не измеряет заголовок `Callout` с `--fg` на смешанном фоне.
+
+Две ошибки, которые выявила проверка:
 
 - `--accent-600` `#209fb5` на светлом фоне давал 2.78:1 и не проходил даже AA large, хотя брендбук разрешал набирать им крупный текст. Затемнён до `#1c8a9d` — 3.59:1 на фоне страницы и 3.34 на карточке.
 - `--fg-subtle` на тёмной теме давал 4.14:1 — ниже AA. Поднят до Macchiato overlay2 `#939ab7`, 5.29:1.
 
-Категориальная палитра проверяется отдельно, на яркостное разделение соседних серий. Порядок восьми цветов посчитан перебором всех перестановок и максимизирует минимальное расстояние сразу в обеих темах. Потолок задаёт сама палитра: акцентные тона catppuccin лежат в узкой полосе яркости, и в тёмной теме достижимый максимум — 1.15:1. Поэтому в системе жёсткое правило — цвет в графике всегда дублируется вторым различителем.
+Для соседних серий графиков действует отдельный порог яркостного разделения 1.14:1, не норматив WCAG для текста. Порядок восьми цветов посчитан перебором всех перестановок и максимизирует минимальное расстояние сразу в обеих темах. Потолок задаёт сама палитра: акцентные тона catppuccin лежат в узкой полосе яркости, и в тёмной теме достижимый максимум — 1.15:1. Поэтому в системе жёсткое правило — цвет в графике всегда дублируется вторым различителем.
 
 В светлой теме четыре серии пришлось успокоить отдельно. Latte отдаёт акценты в полную силу, и Red, Green, Mauve и Peach выбивались из ряда — рядом с приглушёнными Sapphire, Lavender, Yellow и Teal они резали глаз. Хрома сведена к средней по остальным сериям в OKLCH: тон сохранён, упала только насыщенность. Разделение соседей после правки — 1.21:1, выше прежнего.
 
