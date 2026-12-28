@@ -55,7 +55,8 @@
     "demo": "node scripts/build.mjs && node --run serve",
     "serve": "node scripts/serve.mjs",
     "contrast": "node scripts/check-contrast.mjs",
-    "test:header": "node scripts/test-header.mjs"
+    "test:header": "node scripts/test-header.mjs",
+    "test:tag": "node scripts/test-tag.mjs"
   },
   "peerDependencies": {
     "highlight.js": ">=11",

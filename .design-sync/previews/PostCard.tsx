@@ -24,6 +24,18 @@ export const Pinned = () => (
   />
 );
 
+export const CategoryLinks = () => (
+  <PostCard
+    title="Кто дежурит в выходные"
+    href="#post"
+    categories={[
+      { label: 'Дежурства', href: '#on-call' },
+      { label: 'SRE', href: '#sre', color: '#d20f39' },
+      { label: 'Команда', href: '#team', color: 'invalid' },
+    ]}
+  />
+);
+
 export const WithoutExcerpt = () => (
   <PostCard title="IndexNow за один вечер" href="#" date="11 декабря 2025 · 6 минут" />
 );

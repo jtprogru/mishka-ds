@@ -1370,24 +1370,15 @@ h6:hover .heading-anchor { opacity: 1; }
   text-decoration: none;
 }
 
-/* Категории — цвет из --tag-bg (data/category-colors.yaml). */
-.tag--cat {
-  background: var(--tag-bg, var(--bg-sunken));
-  color: var(--bg);
-  font-weight: 600;
-}
-
-.tag--cat:hover {
-  color: var(--bg);
-  opacity: 0.85;
-  text-decoration: none;
-}
-
-/* Tag cloud — облако на /tags/ и /categories/. */
+.tag--cat,
 .tag--cloud {
   display: inline-flex;
   align-items: center;
   gap: var(--gap-xs);
+}
+
+/* Tag cloud — облако на /tags/ и /categories/. */
+.tag--cloud {
   padding: 4px 12px;
   font-size: var(--fs-sm);
   border-radius: var(--radius-pill);
@@ -1401,7 +1392,6 @@ h6:hover .heading-anchor { opacity: 1; }
 
 .tag--cloud:hover {
   border-color: var(--accent);
-  color: var(--accent);
   transform: translateY(-1px);
   text-decoration: none;
 }
@@ -1418,22 +1408,19 @@ h6:hover .heading-anchor { opacity: 1; }
   text-align: center;
 }
 
-.tag--cloud.tag--cat {
-  background: var(--tag-bg, var(--bg-sunken));
-  color: var(--bg);
-  border-color: transparent;
+/* Произвольный --tag-bg из Hugo и Tag.color красит только маркер. */
+.tag--cat {
+  background: var(--tag-category-bg);
+  color: var(--tag-category-fg);
 }
 
-.tag--cloud.tag--cat:hover {
-  color: var(--bg);
-  opacity: 0.85;
-  transform: translateY(-1px);
-}
-
-.tag--cloud.tag--cat .tag__count {
-  background: rgba(255, 255, 255, 0.15);
-  color: inherit;
-  border-color: transparent;
+.tag--cat::before {
+  content: "";
+  flex: none;
+  width: var(--gap-sm);
+  height: var(--gap-sm);
+  border-radius: var(--radius-pill);
+  background-color: var(--tag-bg, var(--fg-muted));
 }
 
 /* Badge — маленький маркер (например, для pinned-поста). */
@@ -1493,8 +1480,7 @@ h6:hover .heading-anchor { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .tag,
   .tag--cloud,
-  .tag--cloud:hover,
-  .tag--cloud.tag--cat:hover { transition: none; transform: none; }
+  .tag--cloud:hover { transition: none; transform: none; }
 }
 
 /* ============ 17-mermaid ============ */

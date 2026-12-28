@@ -22,3 +22,4 @@ jobs:
       - run: make build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:header
+      - run: npm run test:tag

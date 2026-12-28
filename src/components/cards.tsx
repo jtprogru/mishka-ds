@@ -7,11 +7,11 @@ const cx = (...parts: Array<string | false | null | undefined>) =>
 
 export interface TagProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /**
-   * default — тег на карточке, category — цветная пилюля рубрики,
+   * default — тег на карточке, category — рубрика с маркером,
    * cloud — крупная пилюля для облака тегов со счётчиком.
    */
   variant?: 'default' | 'category' | 'cloud';
-  /** Цвет пилюли категории. Уходит в --tag-bg, как в data/category-colors.yaml. */
+  /** Цвет маркера категории. Уходит в --tag-bg, как в шаблонах Hugo. */
   color?: string;
   /** Счётчик — только для варианта cloud. */
   count?: number;
