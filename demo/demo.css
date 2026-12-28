@@ -1,0 +1,79 @@
+/* В dist относительные пути ../fonts/ ведут к собранным шрифтам. */
+@import '../dist/styles/index.css';
+
+/* Оболочка каталога */
+.demo-tools {
+  padding-block: var(--gap-lg);
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.demo-toolbar, .demo-modes, .demo-catalog label, .demo-states, .demo-tags, .demo-palette, .card-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm) var(--gap-md);
+}
+.demo-toolbar { justify-content: space-between; }
+.demo-toolbar strong { font-size: var(--fs-lg); }
+.demo-modes { gap: var(--gap-xs); }
+.demo-modes button {
+  padding: var(--gap-sm);
+  font-size: var(--fs-sm);
+  border-radius: var(--radius-md);
+}
+.demo-modes button:hover, .demo-catalog [aria-current] { text-decoration: underline; }
+.demo-modes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
+.demo-tools :is(button, input):focus-visible, .demo-notes summary:focus-visible, .showcase .section-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.demo-catalog { margin-top: var(--gap-md); font-size: var(--fs-sm); }
+.demo-catalog label { font-weight: 600; }
+.demo-catalog input {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: var(--gap-sm) var(--gap-md);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 400;
+}
+.demo-catalog input::placeholder { color: var(--fg-muted); }
+.demo-catalog [role="status"] { margin-top: var(--gap-md); }
+.demo-groups {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr 1fr;
+  gap: var(--gap-md);
+}
+.demo-groups h2 { font-size: var(--fs-base); margin-block: var(--gap-md) var(--gap-xs); }
+.demo-groups a { display: inline-block; margin-right: var(--gap-md); padding-block: var(--gap-xs); }
+@media (max-width: 767px) {
+  .demo-groups { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Полная ширина и независимые окна с настоящими media queries */
+.split { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 1100px) { .split { grid-template-columns: 1fr 1fr; } }
+.demo-frames { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-md); background: var(--bg-sunken); }
+.demo-viewport { max-width: 100%; overflow: auto; }
+.demo-viewport iframe { display: block; border: 0; height: 85dvh; }
+
+/* Примеры */
+.showcase { min-width: 0; min-height: 100vh; padding-block: var(--gap-lg); overflow-wrap: anywhere; }
+.showcase [id] { scroll-margin-top: calc(var(--header-height) + var(--gap-md)); }
+.showcase .section-title a { color: inherit; }
+.demo-states { font-size: var(--fs-sm); }
+.demo-notes { margin-block: var(--gap-sm) var(--gap-lg); font-size: var(--fs-sm); }
+.demo-notes summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.demo-notes > code { display: block; padding: var(--gap-sm); background: var(--code-bg); color: var(--code-fg); }
+.demo-notes > :not(summary) { margin-top: var(--gap-sm); }
+:is(.header-examples, .header-bilingual) { max-width: var(--content-width); margin-block: var(--gap-lg); }
+:is(.header-examples, .header-bilingual) h3 { margin-top: var(--gap-lg); font-size: var(--fs-base); }
+.showcase section .header { position: relative; z-index: auto; }
+.demo-tags { gap: var(--gap-xs); }
+.demo-palette span { flex: 1 1 auto; font-size: var(--fs-sm); text-align: center; }
+.demo-palette i { display: block; height: var(--gap-lg); border-radius: var(--radius-sm); }
+.demo-display { line-height: var(--lh-tight); font-weight: 700; }
+.demo-display p:first-child { font-size: var(--fs-display-sm); }
+.demo-display p:last-child { font-size: var(--fs-display-lg); color: var(--accent-600); }
+.card-examples { overflow: auto; }
