@@ -8,7 +8,7 @@ SHELL := /bin/bash
 NPM  := npm
 NODE := node
 
-.PHONY: help install build tokens mark cover fonts css contrast typecheck check demo serve pack clean distclean skills-link
+.PHONY: help install build tokens mark cover fonts css contrast typecheck check test-browser demo serve pack clean distclean skills-link
 
 help: ## Список команд
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -51,6 +51,11 @@ typecheck: ## tsc --noEmit
 # Три быстрые проверки без сборки dist/. Полная сборка гоняет css и contrast
 # сама, но перед коммитом дешевле прогнать только их.
 check: css typecheck contrast ## css + typecheck + contrast, без сборки
+
+test-browser: build ## Пересобрать пакет и проверить шапку, теги и карточки в Chromium
+	$(NPM) run test:header
+	$(NPM) run test:tag
+	$(NPM) run test:cards
 
 demo: ## Собрать и поднять витрину на http://localhost:4321/demo/ со слежением за исходниками
 	$(NPM) run demo

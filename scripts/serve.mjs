@@ -11,8 +11,8 @@ import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const port = Number(process.env.PORT ?? 4321);
-const watching = !process.argv.includes('--no-watch');
+const cli = process.argv[1] === fileURLToPath(import.meta.url);
+const watching = cli && !process.argv.includes('--no-watch');
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -111,7 +111,7 @@ if (watching) {
 
 /* ── сервер ──────────────────────────────────────────────────────────────── */
 
-createServer((req, res) => {
+export function serve(req, res) {
   const url = new URL(req.url ?? '/', 'http://localhost');
 
   if (watching && url.pathname === '/__reload') {
@@ -156,9 +156,14 @@ createServer((req, res) => {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     res.end('404');
   }
-}).listen(port, () => {
-  console.log(`витрина: http://localhost:${port}/demo/`);
-  if (watching) {
-    console.log(`слежу за ${WATCHED.map((d) => d + '/').join(', ')} — правь исходники, вкладка обновится сама`);
-  }
-});
+}
+
+if (cli) {
+  const server = createServer(serve);
+  server.listen(Number(process.env.PORT ?? 4321), () => {
+    console.log(`витрина: http://localhost:${server.address().port}/demo/`);
+    if (watching) {
+      console.log(`слежу за ${WATCHED.map((d) => d + '/').join(', ')} — правь исходники, вкладка обновится сама`);
+    }
+  });
+}
