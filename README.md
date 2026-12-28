@@ -92,6 +92,12 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 
 После `make build` и установки Chromium (`npx playwright install chromium --only-shell`) команда `npm run test:tag` проверяет контраст и переходы по ссылкам мышью и клавиатурой в обеих темах.
 
+### Статусы проектов и закреплённые посты
+
+`ProjectCard` выводит язык как техническую подпись, а статус — отдельной меткой. Для `active` метки нет, у остальных статусов текст можно заменить через `statusLabel`. `<PostCard pinned>` показывает `<Badge variant="pinned" />` с подписью «Закреплено».
+
+`npm run test:cards` проверяет в Chromium контраст в обеих темах при наведении, клавиатурном фокусе и в обычном состоянии, а также перенос длинной подписи на ширине 320 px.
+
 ### Навигация SiteHeader
 
 ```tsx

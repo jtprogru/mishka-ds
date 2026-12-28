@@ -135,7 +135,7 @@ function Showcase({ theme }: { theme: Theme }) {
           <Tag variant="cloud" href="#" count={14}>
             observability
           </Tag>
-          <Badge variant="pinned">★</Badge>
+          <Badge variant="pinned" />
         </p>
 
         <SectionTitle id={`${theme}-posts`}>Карточки постов</SectionTitle>
@@ -162,7 +162,7 @@ function Showcase({ theme }: { theme: Theme }) {
         <Grid>
           <ProjectCard name="srekit" href="#" lang="Go" status="featured" description="CLI для SRE-артефактов: постмортемы, runbook'и, SLO." />
           <ProjectCard name="hostsctl" href="#" lang="Rust" description="Управление /etc/hosts из терминала." />
-          <ProjectCard name="old-thing" href="#" lang="Python" status="maintenance" description="Живёт, но новых фич не будет." />
+          <ProjectCard name="old-thing" href="#" lang="Python" status="maintenance" statusLabel="Только исправления ошибок" description="Живёт, но новых фич не будет." />
           <ProjectCard name="dead-thing" href="#" lang="Perl" status="archived" description="Закрыт, оставлен для истории." />
         </Grid>
 

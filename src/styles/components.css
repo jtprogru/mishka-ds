@@ -210,6 +210,7 @@
   flex-direction: column;
   gap: var(--gap-xs);
   padding: var(--gap-md);
+  overflow-wrap: anywhere;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -224,6 +225,7 @@
 
 .proj-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-sm);
@@ -238,13 +240,9 @@
 }
 
 .proj-card__lang {
-  display: inline-block;
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-sunken);
   color: var(--fg-muted);
-  white-space: nowrap;
 }
 
 .proj-card__desc {
@@ -272,27 +270,22 @@
 .proj-card__badge {
   display: inline-block;
   font-size: var(--fs-xs);
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-sunken);
-  color: var(--fg-muted);
-  white-space: nowrap;
-  line-height: 1.6;
+  font-weight: 600;
+  padding: 1px var(--gap-sm);
+  border-radius: var(--radius-sm);
+  line-height: var(--lh-base);
 }
 .proj-card__badge--featured {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent);
+  background: var(--badge-featured-bg);
+  color: var(--badge-featured-fg);
 }
 .proj-card__badge--maintenance {
-  background: color-mix(in srgb, var(--c-warn, #fe640b) 14%, transparent);
-  color: color-mix(in srgb, var(--c-warn, #fe640b) 85%, var(--fg));
+  background: var(--badge-maintenance-bg);
+  color: var(--badge-maintenance-fg);
 }
 .proj-card__badge--archived {
-  background: var(--bg-sunken);
-  color: var(--fg-subtle);
-  text-decoration: line-through;
-  text-decoration-color: var(--fg-subtle);
-  text-decoration-thickness: 1px;
+  background: var(--badge-archived-bg);
+  color: var(--badge-archived-fg);
 }
 
 /* Featured — рамка по всему периметру в акценте, не полоска слева:
@@ -301,7 +294,7 @@
   border-color: var(--accent);
 }
 .proj-card--archived {
-  opacity: 0.78;
+  border-style: dashed;
 }
 
 /* «Все проекты →» под сеткой на главной */
@@ -1440,11 +1433,15 @@ h6:hover .heading-anchor { opacity: 1; }
 }
 
 .badge--pinned {
-  background: var(--accent-soft);
-  color: var(--accent-400);
+  background: var(--badge-pinned-bg);
+  color: var(--badge-pinned-fg);
+  border-radius: var(--radius-sm);
+  line-height: var(--lh-snug);
+  overflow-wrap: anywhere;
 }
 
-/* Pinned-карточка получает тонкую accent-полоску слева (для list). */
+.post-card__body > .badge--pinned { align-self: flex-start; }
+
 /* Закреплённый пост — рамка в акценте по периметру. Полоска слева была тем же
    приёмом, что во врезках и цитатах: три разные сущности выглядели одинаково. */
 .post-card--pinned {
