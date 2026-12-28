@@ -25,6 +25,11 @@ for (const width of [390, 1440]) {
     };
     await expect(columns).toHaveCount(2);
     await expect(columns.first()).toHaveCSS('width', `${width === 390 ? width : width / 2}px`);
+    for (const column of await columns.all()) {
+      const gap = await column.locator('.post-card').evaluateAll(([first, second]) =>
+        second.getBoundingClientRect().top - first.getBoundingClientRect().bottom);
+      expect(gap, 'Между карточками постов должен быть отступ').toBeGreaterThan(0);
+    }
     await expect(columns.locator('.theme-toggle')).toHaveCount(0);
     await expect(button('Сравнить')).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(() => { window.sameDocument = true; });
