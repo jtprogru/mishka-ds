@@ -1,6 +1,6 @@
 /** После make build и установки Chromium: npm run test:tag. */
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { fixture, withBrowser } from './browser.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { PostCard, Tag } from '../dist/index.js';
@@ -24,8 +24,7 @@ function rgb(value) {
 }
 
 async function measure(link, state) {
-  const pairs = await link.evaluate(async (el) => {
-    await Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished));
+  const pairs = await link.evaluate(el => {
     const count = el.querySelector('.tag__count');
     const label = el.querySelector('.tag__name') ?? el;
     return [label, count].filter(Boolean).map(node => {
@@ -42,14 +41,11 @@ async function measure(link, state) {
   }
 }
 
-const browser = await chromium.launch();
-try {
+await withBrowser(async newPage => {
   for (const theme of ['light', 'dark']) {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
-    page.setDefaultTimeout(4000);
-    await page.setContent(`<!doctype html><html data-theme="${theme}"><main class="container">
-      <p>${tags('category')}</p>${card}<p>${tags('cloud')}</p>${hugo}</main></html>`);
-    await page.addStyleTag({ path: 'dist/styles/mishka-ds.css' });
+    const page = await newPage();
+    await fixture(page, `<main class="container">
+      <p>${tags('category')}</p>${card}<p>${tags('cloud')}</p>${hugo}</main>`, theme);
     const counts = page.locator('.tag__count');
     assert.deepEqual(await counts.allTextContents(), Array(colors.length + 2).fill('0'));
     const links = await page.getByRole('link').all();
@@ -82,6 +78,4 @@ try {
     await page.close();
     console.log(`${theme}: контраст тегов и счётчиков, мышь и клавиатура ✓`);
   }
-} finally {
-  await browser.close();
-}
+});

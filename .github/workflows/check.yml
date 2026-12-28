@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -19,8 +19,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: make check
-      - run: make build
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run test:header
-      - run: npm run test:tag
-      - run: npm run test:cards
+      - run: make test-browser

@@ -8,6 +8,7 @@
 make install      # npm ci при наличии лока, иначе npm install
 make build        # полная сборка dist/ (= npm run build)
 make check        # css + typecheck + contrast, без сборки — дешёвая проверка перед коммитом
+make test-browser # сборка + проверки Playwright в Chromium, отдельно от make check
 make demo         # сборка + витрина на http://localhost:4321/demo/ с watch и live reload
 make serve        # витрина без пересборки и без watch
 make css          # scripts/check-css.mjs — структурная проверка таблиц стилей
@@ -23,7 +24,7 @@ make pack         # сборка + npm pack --dry-run + npm pack
 
 `make check` запускает проверку CSS, `tsc --noEmit` и проверку заданных пар в обеих темах. `make contrast` читает готовый `tokens/tokens.json`, не стили в браузере. После изменения токенов сначала `make build`: он обновляет JSON и производные, запускает проверки CSS и контраста, выпускает декларации TypeScript.
 
-Отдельно после сборки: `npx playwright install chromium --only-shell`, затем `npm run test:header`, `npm run test:tag`, `npm run test:cards`. Это проверки Playwright для навигации, тегов и карточек, не сборка потребителей. На PR их запускает `.github/workflows/check.yml`.
+После `make install` установи Chromium: `npx playwright install chromium --only-shell`. Локально и в `.github/workflows/check.yml` запускай `make test-browser`. Для одного сценария после `make build` — `npm run test:header`, `npm run test:tag` или `npm run test:cards`. `scripts/browser.mjs` обслуживает страницы через `scripts/serve.mjs` на свободном порту без watch, ждёт шрифты и закрывает сервер. Сборки потребителей не входят в эти проверки.
 
 ## Архитектура
 

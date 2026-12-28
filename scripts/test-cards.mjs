@@ -1,6 +1,6 @@
 /** После make build и установки Chromium: npm run test:cards. */
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { fixture, withBrowser } from './browser.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { Badge, Grid, PostCard, ProjectCard } from '../dist/index.js';
@@ -43,13 +43,10 @@ async function check(scope, state) {
   }
 }
 
-const browser = await chromium.launch();
-try {
+await withBrowser(async newPage => {
   for (const theme of ['light', 'dark']) {
-    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 320, height: 800 } });
-    await page.setContent(`<!doctype html><html data-theme="${theme}">${markup}</html>`);
-    await page.addStyleTag({ path: 'dist/styles/mishka-ds.css' });
-    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+    const page = await newPage(320);
+    await fixture(page, markup, theme);
     await check(page, `${theme} rest`);
     assert.deepEqual(await page.locator('.grid .proj-card__badge').allTextContents(), ['featured', 'maintenance', 'archived', longLabel]);
     assert.deepEqual(await page.locator('.post-card .badge--pinned').allTextContents(), ['Закреплено']);
@@ -70,6 +67,4 @@ try {
     await page.close();
     console.log(`${theme}: контраст карточек и статусов, перенос подписи, мышь и клавиатура ✓`);
   }
-} finally {
-  await browser.close();
-}
+});

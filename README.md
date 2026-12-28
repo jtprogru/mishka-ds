@@ -63,16 +63,25 @@ Makefile — обёртка над `scripts/*.mjs` для того, кто па�
 
 ### Браузерные проверки
 
-После `make build` отдельно от `make check`:
+В чистом клоне:
 
 ```bash
+make install
 npx playwright install chromium --only-shell
+make test-browser
+```
+
+`make test-browser` пересобирает пакет и последовательно запускает три проверки. Каждая поднимает локальный HTTP-сервер на свободном порту без watch и закрывает его при выходе, в том числе при ошибке. Запускать `make serve` отдельно не нужно. `make check` не требует браузера.
+
+После `make build` можно запустить один сценарий без пересборки:
+
+```bash
 npm run test:header  # меню, клавиатура, границы ширины, масштаб 200%
 npm run test:tag     # контраст и ссылки в React и разметке Hugo
 npm run test:cards   # статусы, фокус, наведение и перенос на 320 px
 ```
 
-[На PR](https://github.com/jtprogru/mishka-ds/blob/main/.github/workflows/check.yml) Chromium устанавливается с `--with-deps`. Эти сценарии не сравнивают скриншоты и не собирают сайты или доклады.
+[На PR](https://github.com/jtprogru/mishka-ds/blob/main/.github/workflows/check.yml) используется та же цель, Chromium устанавливается с `--with-deps`. Витрина и изолированные примеры загружают стили и шрифты из `dist/`. Проверки ждут IBM Plex Sans и Iosevka, используют `ru-RU`, UTC, масштаб 1 и отключают анимации. Сравнение скриншотов и сборки потребителей в эту цель пока не входят.
 
 ## Что отдаёт пакет
 

@@ -1,8 +1,7 @@
 /** После make build и установки Chromium: npm run test:header. */
 import assert from 'node:assert/strict';
-import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { chromium } from 'playwright';
+import { fixture, ready, withBrowser } from './browser.mjs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { SiteHeader } from '../dist/index.js';
@@ -29,40 +28,37 @@ const { outputFiles } = await build({
   bundle: true,
   write: false,
 });
-const browser = await chromium.launch();
-try {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
-  page.setDefaultTimeout(4000);
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+await withBrowser(async newPage => {
+  const page = await newPage(320);
   const resize = width => page.setViewportSize({ width, height: 800 });
   const settle = () => page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
   const noOverflow = async () => assert.equal(
-    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'page overflow',
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `page overflow: ${page.viewportSize().width}px`,
   );
   const summary = page.locator('summary');
   const current = page.locator('a[aria-current="page"]:visible');
   const list = page.locator('.header__nav');
   const menuOpen = () => page.locator('details').evaluate(el => el.open);
 
-  await resize(320);
-  await page.goto(pathToFileURL('demo/index.html').href);
+  await page.goto('/demo/');
   await page.waitForSelector('.header');
-  for (const width of [320, 390, 479, 480, 767, 768, 1440]) {
+  await ready(page);
+  for (const width of [320, 390, 479, 480, 767, 768, 1024, 1440]) {
     await resize(width);
     await settle();
-    console.log('demo', width);
     await noOverflow();
     for (const theme of ['light', 'dark']) {
+      console.log(`SiteHeader: demo ${theme} ${width}px`);
       const col = page.locator(`.showcase[data-theme="${theme}"]`);
       const main = col.locator(':scope > .header');
       assert.equal(await main.locator('.header__logo-text').isVisible(), width >= 480);
       assert.equal(await main.locator('.header__nav').isVisible(), width >= 767);
       const examples = col.locator('.header-examples');
-      assert.equal(await examples.locator('summary:visible').count(), 1);
+      assert.equal(await examples.locator('summary:visible').count(), 1,
+        `SiteHeader ${theme} ${width}px: в примере menu должна быть видна кнопка «Меню»`);
       const links = examples.getByRole('link');
       assert.equal(await links.count(), 8); // два лого и шесть разделов
       await examples.locator('summary:visible').evaluate(el => el.click());
@@ -79,8 +75,7 @@ try {
 
   // Серверная разметка работает до гидратации, в том числе в auto.
   await resize(390);
-  await page.setContent(`<!doctype html><div id="fixture">${render({ mobileNav: 'auto' })}</div>`);
-  await page.addStyleTag({ path: 'dist/styles/mishka-ds.css' });
+  await fixture(page, `<div id="fixture">${render({ mobileNav: 'auto' })}</div>`);
   // Состояние auto зависит от рендера React и следующего уведомления ResizeObserver.
   const expectLayout = async (mode) => {
     try {
@@ -190,8 +185,5 @@ try {
   await page.waitForFunction(() => window.scrollY > 0 && document.querySelector('#target').getBoundingClientRect().top < innerHeight);
   assert(await page.evaluate(() => document.querySelector('#target').getBoundingClientRect().top >=
     document.querySelector('.header').getBoundingClientRect().bottom));
-  assert.deepEqual(errors, []);
   console.log('SiteHeader OK');
-} finally {
-  await browser.close();
-}
+});
