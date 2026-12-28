@@ -17,6 +17,7 @@ const watching = cli && !process.argv.includes('--no-watch');
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.woff2': 'font/woff2',
@@ -111,7 +112,7 @@ if (watching) {
 
 /* ── сервер ──────────────────────────────────────────────────────────────── */
 
-export function serve(req, res) {
+export function serve(req, res, directory = root) {
   const url = new URL(req.url ?? '/', 'http://localhost');
 
   if (watching && url.pathname === '/__reload') {
@@ -126,7 +127,7 @@ export function serve(req, res) {
     return;
   }
 
-  let path = join(root, normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, ''));
+  let path = join(directory, normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, ''));
   try {
     if (statSync(path).isDirectory()) path = join(path, 'index.html');
     const type = types[extname(path)] ?? 'application/octet-stream';

@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { expect } from 'playwright/test';
+import { ready, withBrowser } from '../../scripts/browser.mjs';
+import tokens from '../../tokens/tokens.json' with { type: 'json' };
+
+const [consumer, directory] = process.argv.slice(2);
+const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(pair => parseInt(pair, 16)).join(', ')})`;
+
+async function hugo(page, colors) {
+  await expect(page.locator('.header__nav a')).toHaveCount(6);
+  await expect(page.locator('.codeblock .chroma .kn')).toHaveCSS('color', rgb(colors['syn-keyword']));
+  const pre = await page.locator('.codeblock pre').boundingBox();
+  for (const selector of ['.codeblock__lang', '.codeblock__copy']) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box.y + box.height, `${selector} перекрывает команду`).toBeLessThanOrEqual(pre.y);
+  }
+  const diagram = page.locator('pre.mermaid svg');
+  const nodes = diagram.locator('.node > rect.label-container');
+  await expect(nodes).toHaveCount(2);
+  for (const node of await nodes.all()) await expect(node).toHaveCSS('fill', rgb(colors['bg-elev']));
+  await expect(diagram.locator('.flowchart-link')).toHaveCSS('stroke', rgb(colors['fg-muted']));
+}
+
+async function astro(page, theme) {
+  await expect(page.locator('main')).toHaveCSS('width', '880px');
+  await expect(page.locator('main')).toHaveCSS('color', rgb(tokens.color[theme].fg));
+  const footer = page.locator('.site-footer');
+  await expect(footer).toHaveCSS('color', rgb(tokens.color.dark.fg));
+  const background = theme === 'light' ? 'bg-elev' : 'bg-sunken';
+  await expect(footer).toHaveCSS('background-color', rgb(tokens.color.dark[background]));
+  console.log(`astro · ${theme} · 390px и печать`);
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.emulateMedia({ media: 'print' });
+  await expect(footer).toBeHidden();
+  await expect(page.locator('.site-header')).toBeHidden();
+}
+
+async function slides(page) {
+  const mascot = page.locator('.slidev-layout.cover .bear-mascot-svg svg').first();
+  await expect(mascot).toBeVisible();
+  const source = readFileSync(new URL('../../brand/mascot.svg', import.meta.url), 'utf8');
+  const paths = await mascot.evaluate((svg, source) => {
+    const geometry = el => Array.from(el.querySelectorAll('path'), path => path.getAttribute('d'));
+    return [geometry(svg), geometry(new DOMParser().parseFromString(source, 'image/svg+xml'))];
+  }, source);
+  expect(paths[0].length).toBeGreaterThan(0);
+  expect(paths[0]).toEqual(paths[1]);
+}
+
+await withBrowser(async newPage => {
+  for (const theme of ['light', 'dark']) {
+    console.log(`${consumer} · ${theme} · 1280px`);
+    const page = await newPage();
+    // Не загружаем аналитику, CDN или ресурсы опубликованных сайтов.
+    await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+    await page.emulateMedia({ colorScheme: theme });
+    if (consumer === 'hugo' || consumer === 'astro') {
+      await page.goto(consumer === 'hugo' ? '/mishka-fixture/' : '/');
+      await ready(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      if (consumer === 'hugo') await hugo(page, tokens.color[theme]);
+      else await astro(page, theme);
+    } else {
+      await page.addInitScript(() => localStorage.setItem('slidev-wake-lock', 'false'));
+      await page.goto('/');
+      await expect(page.locator('html')).toContainClass(theme);
+      await slides(page);
+    }
+    await page.close();
+  }
+}, resolve(directory));

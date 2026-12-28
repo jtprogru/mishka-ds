@@ -15,8 +15,8 @@ export function watchErrors(page, errors) {
   });
 }
 
-export async function withServer(run) {
-  const server = createServer(serve);
+export async function withServer(run, directory) {
+  const server = createServer((req, res) => serve(req, res, directory));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   try {
@@ -26,7 +26,7 @@ export async function withServer(run) {
   }
 }
 
-export async function withBrowser(run) {
+export async function withBrowser(run, directory) {
   await withServer(async baseURL => {
     const browser = await chromium.launch();
     try {
@@ -41,7 +41,7 @@ export async function withBrowser(run) {
     } finally {
       await browser.close();
     }
-  });
+  }, directory);
 }
 
 export async function ready(page, { disableAnimations = true } = {}) {
