@@ -75,6 +75,7 @@
   --c-warn:      #fe640b;  /* Peach — тёплый тон остался в системе, но служебным */
   --c-danger:    #d20f39;  /* Red */
 
+  --callout-tint:     6%;
   --callout-link:     var(--accent-hover);
   --c-note-text:      #3d47c9;  /* 5.86:1 на mantle */
   --c-tip-text:       #2e7320;  /* 4.81:1 */
@@ -186,6 +187,7 @@
   --c-danger:    #ed8796;
 
   /* На тёмной теме тона проходят AA как текст — затемнённая ступень не нужна. */
+  --callout-tint:     10%;
   --callout-link:     var(--accent);
   --c-note-text:      #b7bdf8;
   --c-tip-text:       #a6da95;

@@ -59,6 +59,7 @@ const commonPairs = [
   ['tag-category-fg', 'tag-category-bg', 'категория / фон пилюли', AA_NORMAL],
   ['fg', 'accent-soft', 'тег при наведении / фон пилюли', AA_NORMAL],
   ['fg-subtle', 'bg', 'тихие подписи / фон', AA_NORMAL],
+  ['fg', 'code-inline-bg', 'встроенный код в прозе и врезках', AA_NORMAL],
   ['code-fg', 'code-bg', 'код / подложка кода', AA_NORMAL],
   ['code-toolbar-fg', 'code-toolbar-bg', 'язык и имя файла / панель кода', AA_NORMAL],
   ...['note', 'tip', 'important', 'warn', 'danger'].map(type =>

@@ -15,13 +15,13 @@ const cx = (...parts: Array<string | false | null | undefined>) =>
 
 export type CalloutType = 'note' | 'tip' | 'important' | 'warn' | 'danger';
 
-/** Тип → иконка. Тот же маппинг, что в data/callouts.yaml темы. */
-const calloutIcons: Record<CalloutType, IconName> = {
-  note: 'info',
-  tip: 'lightbulb',
-  important: 'zap',
-  warn: 'alert-triangle',
-  danger: 'alert-octagon',
+/** Иконки соответствуют data/callouts.yaml темы. */
+const callouts: Record<CalloutType, { icon: IconName; ru: string; en: string }> = {
+  note: { icon: 'info', ru: 'Заметка', en: 'Note' },
+  tip: { icon: 'lightbulb', ru: 'Совет', en: 'Tip' },
+  important: { icon: 'zap', ru: 'Важно', en: 'Important' },
+  warn: { icon: 'alert-triangle', ru: 'Предупреждение', en: 'Warning' },
+  danger: { icon: 'alert-octagon', ru: 'Осторожно', en: 'Caution' },
 };
 
 export interface CalloutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -37,14 +37,21 @@ export interface CalloutProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 /**
  * Врезка с семантическим цветом и иконкой.
  *
- * Смысл несут иконка и заголовок, а не только цвет: тона catppuccin
- * различаются слабее «продуктовых» палитр, опираться на один цвет нельзя.
+ * Без заголовка доступное имя даёт тип врезки (lang="en" или русский
+ * по умолчанию). Свой перевод можно передать через aria-label.
  */
 export function Callout({ type = 'note', title, className, children, ...rest }: CalloutProps) {
+  const { icon, ru, en } = callouts[type];
+  const label = /^en(?:-|$)/i.test(rest.lang ?? '') ? en : ru;
   return (
-    <aside className={cx('callout', `callout--${type}`, className)} role="note" {...rest}>
+    <aside
+      className={cx('callout', `callout--${type}`, className)}
+      role="note"
+      aria-label={title ? undefined : label}
+      {...rest}
+    >
       <div className="callout__icon" aria-hidden="true">
-        <Icon name={calloutIcons[type]} size={20} />
+        <Icon name={icon} size={20} />
       </div>
       <div className="callout__body">
         {title ? <p className="callout__title">{title}</p> : null}

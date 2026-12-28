@@ -1,4 +1,8 @@
-import { Callout } from '@jtprogru/mishka-ds';
+import { Callout, Collapse, Prose } from '@jtprogru/mishka-ds';
+
+export const Compact = () => (
+  <Callout className="callout--compact">Окно метрики — <code>1h</code>.</Callout>
+);
 
 export const Note = () => (
   <Callout type="note" title="Как это читать">
@@ -28,18 +32,17 @@ export const Important = () => (
 );
 
 export const Warn = () => (
-  <Callout type="warn" title="Осторожно">
-    <p>
-      Смена окна алерта задним числом переписывает историю срабатываний — постмортемы за прошлый
-      квартал перестанут сходиться.
-    </p>
-  </Callout>
+  <Prose>
+    <Callout type="warn" title="Перед обновлением">
+      <p>Убедитесь, что выбран нужный кластер.</p>
+      <p>Сверьте <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_config_current-context/">контекст</a>: <code>kubectl config current-context</code>.</p>
+    </Callout>
+  </Prose>
 );
 
 export const Danger = () => (
   <Callout type="danger" title="Можно сломать прод">
-    <p>
-      <code>kubectl delete pvc</code> не спрашивает подтверждения и не смотрит на reclaim policy.
-    </p>
+    <p>При политике <code>Delete</code> удаление PVC может уничтожить данные. Сначала проверьте резервную копию.</p>
+    <Collapse summary="Как проверить копию">Восстановите данные на отдельном томе и сверьте контрольные суммы.</Collapse>
   </Callout>
 );

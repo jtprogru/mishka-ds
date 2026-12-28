@@ -123,6 +123,54 @@ for (const theme of ['light', 'dark']) {
     });
   }
 
+  test(`Callout · тип, текст и раскрытие на 320 px · ${theme}`, async ({ page, browserName }) => {
+    await scene(page, 'callouts', theme, 320);
+    const notes = page.locator('#plain .callout, #prose .callout');
+    await expect(notes).toHaveCount(10);
+    for (const name of ['Заметка', 'Совет', 'Важно', 'Предупреждение', 'Осторожно']) {
+      await expect(page.getByRole('note', { name, exact: true })).toHaveCount(2);
+    }
+    const styles = await notes.evaluateAll(nodes => nodes.map(note => {
+      const [first, last] = note.querySelectorAll('p');
+      const code = getComputedStyle(note.querySelector('code'));
+      return {
+        overflow: note.scrollWidth - note.clientWidth,
+        start: getComputedStyle(first).marginTop, end: getComputedStyle(last).marginBottom,
+        gap: Math.round(last.getBoundingClientRect().top - first.getBoundingClientRect().bottom),
+        font: code.fontFamily, bg: code.backgroundColor, color: code.color,
+        link: getComputedStyle(note.querySelector('a')).textDecorationLine,
+      };
+    }));
+    for (const style of styles) {
+      expect(style).toMatchObject({ overflow: 0, start: '0px', end: '0px', gap: 8, link: 'underline' });
+      expect(style.font).toContain('Iosevka');
+      expect(style.bg).not.toBe('rgba(0, 0, 0, 0)');
+      expect(style).toEqual(styles[0]);
+    }
+    const help = page.getByRole('note', { name: 'Справка' });
+    for (const item of await help.locator('button code, pre code').all()) {
+      await expect(item).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+    for (const item of await help.locator('a').all()) await expect(item).toHaveCSS('text-decoration-line', 'none');
+    const warning = page.getByRole('note', { name: 'Warning' });
+    const summary = warning.locator('summary');
+    await expect(warning.getByText('Check the backup.')).toBeVisible();
+    await expect(warning.getByText('Check the latest restore.')).toBeHidden();
+    await notes.last().locator('a').focus();
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await expect(summary).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(warning.getByText('Check the latest restore.')).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(warning.getByText('Check the latest restore.')).toBeHidden();
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('body')).toHaveCSS('min-height', '0px');
+    for (const note of await notes.all()) {
+      await expect(note.locator('.callout__icon')).toHaveCSS('color', 'rgb(0, 0, 0)');
+      await expect(note.locator('a')).toHaveCSS('text-decoration-line', 'underline');
+    }
+  });
+
   test(`CodeBlock · панель, буфер и печать · ${theme}`, async ({ page, browserName }) => {
     await scene(page, 'code', theme, 320);
     const yaml = page.locator('#yaml');

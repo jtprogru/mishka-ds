@@ -96,6 +96,22 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('Врезки · компактная заметка и видимое предупреждение', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/demo/?theme=light#callout-note');
+  await ready(page);
+  const note = page.getByRole('note', { name: 'Заметка' });
+  await expect(note).toBeInViewport();
+  const danger = page.locator('#callout-danger');
+  const padding = el => parseFloat(getComputedStyle(el).paddingTop);
+  expect(await note.evaluate(padding)).toBeLessThan(await danger.evaluate(padding));
+  await expect(danger.locator('details')).not.toHaveAttribute('open');
+  await expect(danger.locator('.callout__content > p')).toContainText('проверьте резервную копию');
+  await expect(danger.locator('.callout__content > p')).toBeVisible();
+  await danger.locator('summary').press('Enter');
+  await expect(danger.locator('.collapse__content')).toBeVisible();
+});
+
 test('Указатель · клавиатура, фильтр, локальные цели и уникальные id', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/demo/');

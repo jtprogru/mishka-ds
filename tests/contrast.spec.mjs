@@ -53,7 +53,7 @@ const cases = [
   ['.codeblock', null, '.codeblock__lang', '.codeblock__filename'],
   ...['plain', 'prose'].flatMap(context => [
     ...['note', 'tip', 'important', 'warn', 'danger'].map(type => [
-      `#${context} .callout--${type}`, 'a', '.callout__title', '.callout__content p', 'a',
+      `#${context} .callout--${type}`, 'a', '.callout__title', '.callout__content p', 'a', 'code',
     ]),
     [`#${context} .telegram-cta`, 'a', '.telegram-cta__title', '.telegram-cta__text', '.telegram-cta__link'],
   ]),
