@@ -54,6 +54,18 @@ await withBrowser(async newPage => {
     assert.ok(await page.getByText(longLabel).evaluate(el =>
       el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) * 2 && el.scrollWidth <= el.clientWidth,
     ), `${theme}: длинная подпись должна переноситься внутри карточки`);
+    // В WebKit ширина первой метки после загрузки шрифта может округлиться вниз.
+    for (const badge of await page.locator('main > .proj-card .proj-card__badge').all()) {
+      const lines = await badge.evaluate(el => {
+        el.style.width = `${Math.floor(el.getBoundingClientRect().width)}px`;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const count = range.getClientRects().length;
+        el.style.removeProperty('width');
+        return count;
+      });
+      assert.equal(lines, 1, `${theme}: ${await badge.textContent()} не должен разрываться при округлении ширины`);
+    }
     await page.setViewportSize({ width: 1280, height: 900 });
     await check(page, `${theme} grid`);
     for (const card of await page.getByRole('article').all()) {

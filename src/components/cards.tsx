@@ -155,7 +155,11 @@ export function ProjectCard({
       {description ? <p className="proj-card__desc">{description}</p> : null}
       {decorated ? (
         <div className="proj-card__foot">
-          <span className={cx('proj-card__badge', `proj-card__badge--${status}`)}>
+          <span className={cx(
+            'proj-card__badge',
+            `proj-card__badge--${status}`,
+            statusLabel == null && 'proj-card__badge--default',
+          )}>
             {statusLabel ?? statusLabels[status]}
           </span>
         </div>
