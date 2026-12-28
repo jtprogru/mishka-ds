@@ -2,6 +2,7 @@ import { CtaCard, Icon } from '@jtprogru/mishka-ds';
 
 export const Telegram = () => (
   <CtaCard
+    variant="telegram"
     icon={<Icon name="send" size={20} />}
     title="Канал «Мишка на сервере»"
     text="Короткие заметки между постами: разборы инцидентов, находки, ворчание."

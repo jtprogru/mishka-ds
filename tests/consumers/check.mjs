@@ -15,7 +15,19 @@ async function hugo(page, colors) {
   await expect(warning.locator('a')).toHaveCSS('text-decoration-line', 'underline');
   await expect(warning.locator('code')).toHaveCSS('background-color', rgb(colors['code-inline-bg']));
   const block = page.locator('.codeblock');
-  await expect(block.locator('.codeblock__lang')).toHaveCSS('color', rgb(colors['code-fg']));
+  const lang = block.locator('.codeblock__lang');
+  await expect(lang).toHaveCSS('color', rgb(colors['code-toolbar-fg']));
+  await block.evaluate(el => {
+    el.style.setProperty('--code-toolbar-fg', 'var(--bg)');
+    el.style.setProperty('--code-toolbar-bg', 'var(--fg)');
+  });
+  await expect(lang).toHaveCSS('color', rgb(colors.bg));
+  await expect(block).toHaveCSS('background-color', rgb(colors.fg));
+  await expect(block.locator('pre.chroma')).toHaveCSS('background-color', rgb(colors['code-bg']));
+  await block.evaluate(el => {
+    el.style.removeProperty('--code-toolbar-fg');
+    el.style.removeProperty('--code-toolbar-bg');
+  });
   for (const width of [1280, 320, 390, 768]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await warning.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -42,6 +54,8 @@ async function hugo(page, colors) {
     const card = page.locator(selector).filter({ has: page.locator('a[href$="/mishka-fixture/"]') });
     const badge = card.locator('.badge--pinned');
     await expect(badge).toBeVisible();
+    await expect(badge).toHaveCSS('color', rgb(colors['card-pinned-fg']));
+    await expect(badge).toHaveCSS('background-color', rgb(colors['card-pinned-bg']));
     await expect(badge).toHaveAttribute('title', 'Закреплено');
     expect(await badge.evaluate(el => getComputedStyle(el, '::after').content)).toContain('Закреплено');
     if (path === '/posts/') await expect(card.locator('.tag--cat')).toHaveText('SRE');

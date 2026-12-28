@@ -1,9 +1,9 @@
 /* Сборка mishka-ds.
 
-   Порядок важен: tokens.json генерится первым — из него выводятся
-   scoped-темы и конфиги mermaid. */
+   CSS и JSON читают один источник, но только JSON раскрывает var(). */
 
 import { build } from 'esbuild';
+import { tokenSource } from './tokens.mjs';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -29,43 +29,32 @@ run(process.execPath, ['scripts/check-css.mjs']);
 
 /* 1. Токены в JSON — вход для всего остального. */
 run(process.execPath, ['scripts/gen-tokens-json.mjs']);
-const tokens = JSON.parse(readFileSync(r('tokens/tokens.json'), 'utf8'));
 
-/* 2. Scoped-темы.
-
-   tokens.css объявляет тёмную тему только на :root — так работает сайт с одним
-   переключателем. Но превью, демо и скриншоты для дизайн-агента показывают обе
-   темы на одной странице, а для этого data-theme должен работать на любом узле.
-   Файл генерится, а не пишется руками: дублировать 30 значений вручную —
-   гарантированное расхождение. */
-const declsFor = (scheme) =>
-  Object.entries(tokens.color[scheme])
-    .map(([name, value]) => `  --${name}: ${value};`)
-    .join('\n');
-
-/* Два разных потребителя, одни и те же значения:
-   - [data-theme]:not(:root) — превью, где светлая и тёмная стоят рядом;
-   - html.dark / .theme-dark — Slidev и всё, что переключает тему классом. */
-const scopedBlock = (scheme) =>
-  `[data-theme="${scheme}"]:not(:root) {\n${declsFor(scheme)}\n  background: var(--bg);\n  color: var(--fg);\n}`;
-
-const classBlock = (scheme) =>
-  `${scheme === 'dark' ? 'html.dark, .theme-dark' : 'html.light, .theme-light'} {\n${declsFor(scheme)}\n}`;
+/* 2. Вложенные темы и классы Slidev. Общие роли уже заданы в tokens.css. */
+const { themes, more } = tokenSource();
+const scopedBlocks = (values, indent = '') => ['light', 'dark'].map(scheme => [
+  `${indent}[data-theme="${scheme}"]:not(:root), html.${scheme}, .theme-${scheme} {`,
+  ...Object.entries(values[scheme]).map(([name, value]) => `${indent}  --${name}: ${value};`),
+  `${indent}}`,
+].join('\n')).join('\n\n');
 
 writeFileSync(
   r('src/styles/themes-scoped.css'),
   [
-    '/* СГЕНЕРИРОВАНО scripts/build.mjs из tokens.json. Руками не править.',
+    '/* СГЕНЕРИРОВАНО scripts/build.mjs из tokens.css. Руками не править.',
     '   Тема включается тремя способами: data-theme на :root (сайт), data-theme',
     '   на любом элементе (превью), класс dark/light на html (Slidev). */',
     '',
-    scopedBlock('light'),
+    scopedBlocks(themes),
     '',
-    scopedBlock('dark'),
+    '[data-theme="light"]:not(:root), [data-theme="dark"]:not(:root) {',
+    '  background: var(--bg);',
+    '  color: var(--fg);',
+    '}',
     '',
-    classBlock('light'),
-    '',
-    classBlock('dark'),
+    '@media (prefers-contrast: more) {',
+    scopedBlocks(more, '  '),
+    '}',
     '',
   ].join('\n'),
 );

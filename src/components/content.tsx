@@ -320,6 +320,8 @@ export function RefreshBanner({ label = 'актуализировано', classN
 }
 
 export interface CtaCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** Цвет Telegram только для декоративной иконки. */
+  variant?: 'default' | 'telegram';
   icon?: ReactNode;
   title: ReactNode;
   text?: ReactNode;
@@ -333,9 +335,9 @@ export interface CtaCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
  * Классы исторически называются telegram-cta — шаблон темы завязан на них.
  * Компонент общий: подписка, ссылка на репозиторий, контакт в резюме.
  */
-export function CtaCard({ icon, title, text, actionLabel, href, className, ...rest }: CtaCardProps) {
+export function CtaCard({ variant, icon, title, text, actionLabel, href, className, ...rest }: CtaCardProps) {
   return (
-    <div className={cx('telegram-cta', className)} {...rest}>
+    <div className={cx('telegram-cta', variant === 'telegram' && 'telegram-cta--branded', className)} {...rest}>
       {icon ? (
         <div className="telegram-cta__icon" aria-hidden="true">
           {icon}

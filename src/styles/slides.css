@@ -46,7 +46,7 @@
   transition-property: none;
   /* tan(atan2(a, b)) = a / b в движках без деления длин в calc(). */
   transform: scale(tan(atan2(100cqw, var(--slide-width))));
-  padding: 3rem var(--gap-2xl);
+  padding: var(--slide-pad-block) var(--slide-pad-inline);
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 1.05rem;

@@ -24,7 +24,7 @@
 .demo-modes button:hover, .demo-catalog [aria-current] { text-decoration: underline; }
 .demo-modes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
 .demo-tools :is(button, input):focus-visible, .demo-notes summary:focus-visible, .showcase .section-title:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .demo-catalog { margin-top: var(--gap-md); font-size: var(--fs-sm); }

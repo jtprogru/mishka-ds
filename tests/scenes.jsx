@@ -70,6 +70,9 @@ function Contrast() {
     <CtaCard title="Канал" text="Заметки дежурного" actionLabel="Подписаться" href="#channel" />
   </>;
   return <Container>
+    <div style={{ container: 'site-header / inline-size' }}>
+      <nav className="header__nav"><a href="#posts" aria-current="page">Статьи</a></nav>
+    </div>
     <Tag href="#tag">Тег</Tag>
     <Tag variant="category" href="#plain">Без цвета</Tag>
     <Tag variant="category" color="#d20f39" href="#sre">SRE</Tag>
