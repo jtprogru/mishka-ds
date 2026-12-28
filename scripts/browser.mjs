@@ -64,11 +64,17 @@ export async function ready(page, { disableAnimations = true } = {}) {
 export async function fixture(page, markup, theme = 'light', options) {
   console.log(`fixture: ${theme} ${page.viewportSize().width}px`);
   // Подменяем только HTML: CSS и относительные URL шрифтов остаются на одном origin.
-  await page.route('/fixture', route => route.fulfill({
+  const html = route => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html lang="ru" data-theme="${theme}">
       <link rel="stylesheet" href="/dist/styles/mishka-ds.css"><body>${markup}</body></html>`,
-  }), { times: 1 });
-  await page.goto('/fixture');
+  });
+  // С times: 1 перехват снимается во время загрузки CSS, и Chromium иногда зависает.
+  await page.route('/fixture', html);
+  try {
+    await page.goto('/fixture');
+  } finally {
+    await page.unroute('/fixture', html);
+  }
   await ready(page, options);
 }
