@@ -57,7 +57,7 @@
      читателя дальше по сайту: на распечатке они ведут в никуда. */
   .header, .footer, .toc, .search, .post-actions, .theme-toggle,
   .skip-link, .pagination, .breadcrumbs, .telegram-cta, nav,
-  .related, .post-nav, .post-endnote {
+  .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
     display: none !important;
   }
 
