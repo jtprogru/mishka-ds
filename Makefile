@@ -8,7 +8,7 @@ SHELL := /bin/bash
 NPM  := npm
 NODE := node
 
-.PHONY: help install build tokens mark cover fonts css contrast typecheck check test-fixtures test-browser test-visual update-visual demo serve pack clean distclean skills-link
+.PHONY: help install build tokens mark cover fonts css contrast typecheck check test-fixtures test-browser test-visual update-visual test-consumers demo serve pack clean distclean skills-link
 
 help: ## Список команд
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -75,6 +75,9 @@ test-visual update-visual:
 		-e PLAYWRIGHT_HTML_OPEN=never -e PLAYWRIGHT_HTML_OUTPUT_DIR=test-results/report \
 		$(PLAYWRIGHT_IMAGE) node node_modules/playwright/cli.js test tests/visual.spec.mjs \
 		--reporter=list,html --output=test-results/visual --update-snapshots=$(if $(filter update-visual,$@),changed,none)
+
+test-consumers: build ## Собрать потребителей в чистых клонах и проверить их в Chromium
+	bash scripts/test-consumers.sh
 
 demo: ## Собрать и поднять витрину на http://localhost:4321/demo/ со слежением за исходниками
 	$(NPM) run demo

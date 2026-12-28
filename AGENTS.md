@@ -11,6 +11,7 @@ make check        # css + typecheck + contrast, без сборки — дешё
 make test-browser # сборка + проверки поведения в Chromium, отдельно от make check
 make test-visual  # скриншоты в Docker linux/amd64, эталоны только для чтения
 make update-visual # обновить PNG после просмотра расхождений
+make test-consumers # собрать четыре потребителя из MIGRATION.md во временных клонах
 make demo         # сборка + витрина на http://localhost:4321/demo/ с watch и live reload
 make serve        # витрина без пересборки и без watch
 make css          # scripts/check-css.mjs — структурная проверка таблиц стилей
@@ -26,7 +27,7 @@ make pack         # сборка + npm pack --dry-run + npm pack
 
 `make check` запускает проверку CSS, `tsc --noEmit` и проверку заданных пар в обеих темах. `make contrast` читает готовый `tokens/tokens.json`, не стили в браузере. После изменения токенов сначала `make build`: он обновляет JSON и производные, запускает проверки CSS и контраста, выпускает декларации TypeScript.
 
-После `make install` установи Chromium: `npx playwright install chromium --only-shell`. Локально и в `.github/workflows/check.yml` запускай `make -k test-browser test-visual`. Для одной проверки после `make test-fixtures` — `npm run test:header`, `npm run test:tag`, `npm run test:cards` или `npm run test:behavior`. `scripts/browser.mjs` обслуживает страницы через `scripts/serve.mjs` на свободном порту без watch, ждёт шрифты и закрывает сервер. Эталоны `tests/visual.spec.mjs-snapshots/` обновляй только после просмотра `npx playwright show-report test-results/report`. При обновлении Playwright синхронизируй версию и digest образа в `Makefile`. Сборки потребителей не входят в эти проверки.
+После `make install` установи Chromium: `npx playwright install chromium --only-shell`. Локально и в `.github/workflows/check.yml` запускай `make -k test-browser test-visual`. Для одной проверки после `make test-fixtures` — `npm run test:header`, `npm run test:tag`, `npm run test:cards` или `npm run test:behavior`. `scripts/browser.mjs` обслуживает страницы через `scripts/serve.mjs` на свободном порту без watch, ждёт шрифты и закрывает сервер. Эталоны `tests/visual.spec.mjs-snapshots/` обновляй только после просмотра `npx playwright show-report test-results/report`. При обновлении Playwright синхронизируй версию и digest образа в `Makefile`. Отдельная цель `make test-consumers` требует сети, Hugo, Bun, Python 3 и `rsvg-convert`. Ревизии в `scripts/test-consumers.sh` сверяй с `MIGRATION.md`; не запускай синхронизацию в рабочих каталогах потребителей.
 
 ## Архитектура
 
