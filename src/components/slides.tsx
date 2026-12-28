@@ -1,4 +1,7 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import {
+  createContext, useContext, useEffect, useRef, useState,
+  type HTMLAttributes, type ReactNode, type RefObject,
+} from 'react';
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ');
@@ -20,8 +23,12 @@ export type SlideVariant =
   | 'quote'
   | 'outro';
 
+const InspectDeck = createContext(false);
+
 export interface SlideProps extends HTMLAttributes<HTMLElement> {
   variant?: SlideVariant;
+  /** Показывать выход за поля и пересечения. По умолчанию наследуется от Deck. */
+  inspect?: boolean;
   /** Подпись в подвале слайда: название доклада, площадка, дата. */
   footer?: ReactNode;
   /** Номер слайда. Ставить на всех, кроме обложки. */
@@ -34,6 +41,7 @@ export interface SlideProps extends HTMLAttributes<HTMLElement> {
 /** Холст 16:9. Всё остальное в этом файле — обёртки над ним. */
 export function Slide({
   variant = 'default',
+  inspect,
   footer,
   page,
   mascot,
@@ -41,31 +49,101 @@ export function Slide({
   children,
   ...rest
 }: SlideProps) {
+  const inspectDeck = useContext(InspectDeck);
+  const canvas = useRef<HTMLDivElement>(null);
   return (
     <section className={cx('slide', variant !== 'default' && `slide--${variant}`, className)} {...rest}>
-      <div className="slide__body">{children}</div>
-      {footer || page !== undefined ? (
-        <div className="slide__footer">
-          <span>{footer}</span>
-          {page !== undefined ? <span className="slide__page">{page}</span> : null}
-        </div>
-      ) : null}
-      {mascot ? <div className="slide__mascot">{mascot}</div> : null}
+      <div className="slide__canvas" ref={canvas}>
+        <div className="slide__body">{children}</div>
+        {footer || page !== undefined ? (
+          <div className="slide__footer">
+            <span>{footer}</span>
+            {page !== undefined ? <span className="slide__page">{page}</span> : null}
+          </div>
+        ) : null}
+        {mascot ? <div className="slide__mascot">{mascot}</div> : null}
+      </div>
+      {(inspect ?? inspectDeck) && <SlideWarning canvas={canvas} />}
     </section>
   );
 }
 
+const zones = ':is(.slide__body, .slide__col, .slide__footer, .slide__mascot)';
+
+function inspectCanvas(canvas: HTMLElement) {
+  const box = canvas.getBoundingClientRect();
+  if (!box.width) return '';
+  const scale = box.width / canvas.offsetWidth;
+  const style = getComputedStyle(canvas);
+  const safe = {
+    left: box.left + parseFloat(style.paddingLeft) * scale,
+    right: box.right - parseFloat(style.paddingRight) * scale,
+    top: box.top + parseFloat(style.paddingTop) * scale,
+    bottom: box.bottom - parseFloat(style.paddingBottom) * scale,
+  };
+  const warnings = new Set<string>();
+  const measured = new Map<Element, DOMRect>();
+  for (const el of canvas.querySelectorAll(`${zones}, ${zones} > *`)) {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) continue;
+    // Допуск — один пиксель исходника, а не округлённый пиксель миниатюры.
+    const limit = measured.get(el.parentElement!) ?? safe;
+    if (rect.left < limit.left - scale || rect.top < limit.top - scale ||
+        rect.right > limit.right + scale || rect.bottom > limit.bottom + scale ||
+        (el.matches(zones) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))) {
+      warnings.add('За полями');
+    }
+    for (const [other, b] of measured) {
+      if (other.contains(el)) continue;
+      if (rect.left < b.right - scale && rect.right > b.left + scale &&
+          rect.top < b.bottom - scale && rect.bottom > b.top + scale) {
+        warnings.add('Пересечение');
+      }
+    }
+    measured.set(el, rect);
+  }
+  return [...warnings].join(' · ');
+}
+
+function SlideWarning({ canvas }: { canvas: RefObject<HTMLDivElement | null> }) {
+  const [message, setMessage] = useState('');
+  useEffect(() => {
+    const el = canvas.current!;
+    const check = () => setMessage(inspectCanvas(el));
+    const resize = new ResizeObserver(check);
+    const observe = () => {
+      resize.disconnect();
+      for (const part of el.querySelectorAll(`${zones}, ${zones} > *`)) {
+        resize.observe(part);
+      }
+      check();
+    };
+    const edits = new MutationObserver(observe);
+    edits.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+    el.addEventListener('transitionend', check);
+    observe();
+    return () => {
+      resize.disconnect();
+      edits.disconnect();
+      el.removeEventListener('transitionend', check);
+    };
+  }, [canvas]);
+  return message ? <output className="slide__warning">{message}</output> : null;
+}
+
 export interface DeckProps extends HTMLAttributes<HTMLDivElement> {
+  /** Проверять безопасные области всех слайдов при редактировании. */
+  inspect?: boolean;
   /** storyboard — раскадровка сеткой; column — один слайд под другим. */
   layout?: 'column' | 'storyboard';
   children?: ReactNode;
 }
 
 /** Стопка слайдов: раскадровка доклада целиком. */
-export function Deck({ layout = 'column', className, children, ...rest }: DeckProps) {
+export function Deck({ layout = 'column', inspect = false, className, children, ...rest }: DeckProps) {
   return (
     <div className={cx('deck', layout === 'storyboard' && 'deck--storyboard', className)} {...rest}>
-      {children}
+      <InspectDeck.Provider value={inspect}>{children}</InspectDeck.Provider>
     </div>
   );
 }

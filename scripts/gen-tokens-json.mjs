@@ -108,7 +108,7 @@ const tokens = {
   lineHeight: group(scaleResolved, ['lh-']),
   space: group(scaleResolved, ['gap-']),
   radius: group(scaleResolved, ['radius-']),
-  size: group(scaleResolved, ['content-width', 'container-width', 'header-height']),
+  size: group(scaleResolved, ['content-width', 'container-width', 'header-height', 'slide-width', 'slide-height']),
   motion: group(scaleResolved, ['transition']),
 };
 

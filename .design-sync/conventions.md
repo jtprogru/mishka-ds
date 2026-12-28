@@ -63,7 +63,7 @@
 
 ### Что где брать
 
-Слайды — `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`, обёртка `Deck`. Холст 16:9, одно акцентное пятно на слайд.
+Слайды — `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`, обёртка `Deck`. Холст 16:9 масштабируется целиком, одно акцентное пятно на слайд. При редактировании включи `inspect` на `Deck` или `Slide`: предупреждения о переполнении и пересечениях относятся к исходному холсту, а не к ширине миниатюры.
 
 Печать — `Sheet` (лист A4 с полями 18 мм) и `BusinessCard` (90×50 мм с вылетами). Визитка печатается из документа, объявляющего свой `@page`.
 

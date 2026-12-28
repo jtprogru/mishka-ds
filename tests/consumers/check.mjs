@@ -38,7 +38,10 @@ async function astro(page, theme) {
 }
 
 async function slides(page) {
-  const mascot = page.locator('.slidev-layout.cover .bear-mascot-svg svg').first();
+  const canvas = page.locator('#slide-content');
+  await expect(canvas).toHaveCSS('width', tokens.size['slide-width']);
+  await expect(canvas).toHaveCSS('height', tokens.size['slide-height']);
+  const mascot = canvas.locator('.slidev-layout.cover .bear-mascot-svg svg').first();
   await expect(mascot).toBeVisible();
   const source = readFileSync(new URL('../../brand/mascot.svg', import.meta.url), 'utf8');
   const paths = await mascot.evaluate((svg, source) => {
