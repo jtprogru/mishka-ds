@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { compositions, EngineeringSlides } from './engineering';
+import { Resume } from './resume';
 import {
   Badge, BusinessCard, Callout, CodeBlock, Collapse, CompactCard, CtaCard, Deck, Grid, Icon,
   Kbd, PostCard, ProjectCard, Prose, Quote, SiteHeader, SlideBullets, SlideCover, SlideFact,
@@ -32,6 +33,12 @@ spec:
       image: ghcr.io/jtprogru/mishka:0.1.0`;
 
 const callouts = ['note', 'tip', 'important', 'warn', 'danger'] as const;
+const post = { title: 'Burn-rate — что тут не так', date: '2026-03-14 · 9 минут' };
+const burnRate = `budget = 0.001  # SLO 99.9%
+errors = 0.0144
+rate = errors / budget
+print(f"{rate:.1f}×")`;
+const mascot = <img src="../brand/mascot.svg" alt="" width={170} />;
 
 export const examples: Example[] = [
   {
@@ -110,12 +117,11 @@ export const examples: Example[] = [
   {
     group: 'Сценарии', key: 'posts', title: 'Карточки постов', name: 'PostCard', nav: 'Записи',
     states: { 'burn-rate': 'Закреплённая', maturity: 'Обычная' }, roles: '--bg-elev, --fg-muted, --accent, --gap-md',
-    jsx: '<div className="post-list"><PostCard pinned title="Burn-rate" href="#slides" /><PostCard title="Зрелость DIS" href="#quotes" /></div>',
-    note: 'Отступ между карточками задаёт список post-list. Заголовок и категории — разные ссылки.',
+    jsx: '<div className="post-list"><PostCard pinned title="Burn-rate" href="#article" /><PostCard title="Зрелость DIS" href="#quotes" /></div>',
+    note: 'Отступ между карточками задаёт список post-list. Первая карточка ведёт к статье с кодом, категории — к пилюлям.',
     render: ({ id, href }) => <div className="post-list">
-      <PostCard id={id('burn-rate')} pinned title="Burn-rate — что тут не так" href={href('slides')}
-        date="2026-03-14 · 9 минут"
-        excerpt="Скорость сгорания бюджета ошибок — не скорость. Разбираем размерность и почему 14.4× это не «в 14 раз быстрее»."
+      <PostCard id={id('burn-rate')} pinned {...post} href={href('article')}
+        excerpt="Алерт показывает 14,4×. С чем мы сравниваем долю ошибок и можно ли по одному числу понять, когда закончится бюджет?"
         categories={[
           { label: 'SRE', href: href('sre'), color: 'var(--chart-1)' },
           { label: 'Дежурства', href: href('on-call') },
@@ -125,6 +131,25 @@ export const examples: Example[] = [
         excerpt="Модель зрелости полезна ровно до того момента, когда её начинают защищать вместо того, чтобы применять."
         categories={[{ label: 'DevOps', href: href('devops'), color: 'var(--chart-2)' }]} />
     </div>,
+  },
+  {
+    group: 'Сценарии', key: 'article', title: 'Статья и код', name: 'Prose · CodeBlock',
+    states: { 'burn-rate-code': 'Расчёт burn-rate · Python' }, roles: '--content-width, --fg, --accent, --code-bg, --code-fg',
+    jsx: '<article><Prose><p>Бюджет ошибок</p></Prose><CodeBlock lang="python" code={example} /></article>',
+    note: 'Фрагмент закреплённой статьи. Колонка текста ограничена шириной прозы даже в полноэкранном режиме.',
+    render: ({ id, href }) => <article className="demo-article">
+      <header className="post__header">
+        <h3 className="post__title">{post.title}</h3>
+        <p className="post__meta">{post.date}</p>
+      </header>
+      <Prose>
+        <p>При SLO 99,9 % на ошибки остаётся 0,1 % запросов. За последний час доля ошибок составила 1,44 %. Делим её на допустимую и получаем 14,4×.</p>
+        <p>Это отношение двух долей. Чтобы оценить, на сколько часов хватит бюджета, нужно знать его остаток и сколько запросов придёт за час.</p>
+        <p><a href={href('burn-rate-code')}>Посмотреть расчёт на Python</a></p>
+      </Prose>
+      <CodeBlock id={id('burn-rate-code')} lang="python" code={burnRate} />
+      <p><a href={href('fact')}>К слайду с результатом</a> · <a href={href('burn-rate')}>Назад к карточке</a></p>
+    </article>,
   },
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',
@@ -144,19 +169,30 @@ export const examples: Example[] = [
     jsx: '<CompactCard title="Error budget" href="#posts" />',
     note: 'Grid с variant="two" переключается на две колонки от 768 px ширины окна, а не контейнера.',
     render: ({ id, href }) => <Grid variant="two">
-      <CompactCard id={id('recent-ru')} title="Как я перестал бояться и полюбил error budget" href={href('burn-rate')} meta="2026-01-20" />
+      <CompactCard id={id('recent-ru')} title={post.title} href={href('article')} meta={post.date} />
       <CompactCard id={id('recent-en')} lang="en" title="IndexNow in one evening" href={href('maturity')} meta="2025-12-11" />
     </Grid>,
+  },
+  {
+    group: 'Сценарии', key: 'resume', title: 'Резюме', name: 'PageHeader · SectionTitle · Prose · Sheet',
+    states: { profile: 'Профиль', experience: 'Опыт работы', 'resume-print': 'Печать · A4' },
+    roles: '--fg, --fg-muted, --print-page-width, --print-page-height, --print-margin',
+    jsx: '<Sheet><PageHeader title="Анна Орлова" /><SectionTitle>Опыт работы</SectionTitle></Sheet>',
+    note: 'Учебные данные. Лист сохраняет физический размер и прокручивается отдельно. Кнопка печатает только резюме на светлой бумаге.',
+    render: ({ id, href }) => <Resume id={id} href={href} />,
   },
   {
     group: 'Основы', key: 'palette', title: 'Палитра графиков', name: 'Chart',
     states: { 'chart-series': 'Восемь серий' }, roles: '--chart-1 … --chart-8', jsx: '<span style={{ background: "var(--chart-1)" }} />',
     note: 'Порядок подобран для различимости соседних серий. Подписывайте каждую линию: одного цвета недостаточно.',
-    render: ({ id }) => <div id={id('chart-series')} className="demo-palette">
-      {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <span key={i}>
-        <i style={{ background: `var(--chart-${i})` }} />Серия {i}
-      </span>)}
-    </div>,
+    render: ({ id, href }) => <>
+      <div id={id('chart-series')} className="demo-palette">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map(i => <span key={i}>
+          <i style={{ background: `var(--chart-${i})` }} />Серия {i}
+        </span>)}
+      </div>
+      <p><a href={href('latency-chart')}>График с подписями: p95 и цель</a></p>
+    </>,
   },
   {
     group: 'Основы', key: 'display', title: 'Шкала для слайдов', name: 'Display',
@@ -173,9 +209,9 @@ export const examples: Example[] = [
     jsx: '<Deck layout="storyboard" inspect><SlideCover title="Burn-rate" /></Deck>',
     note: 'Холст 16:9 масштабируется целиком. inspect отмечает переполнение и пересечения. Шрифты и переносы проверяйте и в сборке доклада.',
     render: ({ id }) => <Deck layout="storyboard" inspect>
-      <SlideCover id={id('cover')} title="Burn-rate — что тут не так" subtitle="SRE-митап, 20 минут" />
+      <SlideCover id={id('cover')} title={post.title} subtitle="SRE-митап, 20 минут" />
       <SlideSection kicker="акт первый" title="Как было устроено" page="2" />
-      <SlideFact id={id('fact')} value="14.4×" caption="скорость сгорания бюджета за час" page="3" />
+      <SlideFact id={id('fact')} value="14.4×" caption="отношение доли ошибок за час к допустимой" page="3" />
       <SlideBullets title="Что ломается" items={['Размерность метрики теряется', 'Алерт срабатывает поздно', 'Дежурный не понимает порог']} page="4" />
       <SlideQuote author="из постмортема" page="5"><p>Митигируй раньше, чем чинишь.</p></SlideQuote>
       <SlideTwoCols id={id('comparison')} title="Было и стало"
@@ -184,6 +220,37 @@ export const examples: Example[] = [
       <SlideStatement page="7">Надёжность — это фича, а не отдел</SlideStatement>
       <SlideOutro title="Куда дальше" links={['jtprog.ru/burn-rate', 't.me/jtprogru']} page="8" />
     </Deck>,
+  },
+  {
+    group: 'Сценарии', key: 'talks', title: 'Раскадровки докладов', name: 'Deck · SlideCover · SlideSection · SlideBullets · SlideStatement',
+    states: { 'cyber-model-infosys': 'Обратная связь', 'cyber-retry': 'Ретрай-шторм', pkbd: 'Личная база знаний', 'pkbd-questions': 'Вопросики?' },
+    roles: '--slide-width, --slide-height, --fs-display-sm, --fg-muted',
+    jsx: '<Deck layout="storyboard" inspect><SlideCover title="Личная база знаний" /><SlideSection title="Какие инструменты бывают?" /></Deck>',
+    note: 'Выбранные кадры из cyber-model-infosys (03297d6) и pkbd (a9a298c). Номера исходные. Это адаптация для DS: вместо LoopChain — список, вместо questions — тезис. Шрифты и переносы в Slidev отличаются.',
+    render: ({ id }) => <>
+      <h3 id={id('cyber-model-infosys')} className="demo-talk">Обратная связь · 2026</h3>
+      <Deck layout="storyboard" inspect role="group" aria-labelledby={id('cyber-model-infosys')}>
+        <SlideCover title={<>Обратная связь,<br />которая держит сервис в норме —<br />и которая его роняет</>}
+          footer="Москва, 2026" mascot={mascot} />
+        <SlideSection title="Положительная обратная связь" page={12} mascot={mascot} />
+        <SlideBullets id={id('cyber-retry')} title="Ретрай-шторм: как замыкается петля" page={13} items={[
+          'При 200 запросах в секунду база недоступна 5 секунд.',
+          'На каждый отказ клиент делает ещё две попытки.',
+          'Нагрузка утраивается. База снова доступна, а сервер всё ещё перегружен.',
+        ]} />
+        <SlideStatement page={20}>Триггеры будут всегда. Надёжной систему делает то, что её собственные петли не могут их усилить.</SlideStatement>
+      </Deck>
+      <h3 id={id('pkbd')} className="demo-talk">Личная база знаний · 2025</h3>
+      <Deck layout="storyboard" inspect role="group" aria-labelledby={id('pkbd')}>
+        <SlideCover title="Личная база знаний" subtitle="Что это за зверь такой…" footer="Михаил Савин · 2025" mascot={mascot} />
+        <SlideSection title="Что это такое и зачем оно надо?" page={4} mascot={mascot} />
+        <SlideSection title="Какие инструменты бывают?" page={13} mascot={mascot} />
+        <SlideSection title="Как её вести и почему будет больно?" page={19} mascot={mascot} />
+        <SlideSection title="Почему её стоит начать вести сейчас?" page={25} mascot={mascot} />
+        <SlideBullets title="Итоги" page={27} items={['Структурирует знания', 'Страдать всё равно придётся', 'Чем раньше начнёшь — тем проще будет потом']} />
+        <SlideStatement id={id('pkbd-questions')} page={29} mascot={mascot}>Вопросики?</SlideStatement>
+      </Deck>
+    </>,
   },
   {
     group: 'Сценарии', key: 'engineering', title: 'Инженерный доклад', name: 'Slide · SlideTwoCols',

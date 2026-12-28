@@ -198,6 +198,64 @@ test('Сравнение · один раздел в двух окнах, нез
   expect(Math.abs(await top(light.locator('#light-maintenance')) - await top(dark.locator('#dark-maintenance')))).toBeLessThan(2);
 });
 
+test('Витрина · карточка → статья → код и возврат по истории', async ({ page }) => {
+  await page.goto('/demo/?theme=dark#burn-rate');
+  await ready(page);
+  const card = page.locator('#burn-rate .post-card__title a');
+  await expect(page.locator('#recent-ru a')).toHaveAttribute('href', '#article');
+  await card.press('Enter');
+  await expect(page).toHaveURL(/#article$/);
+  const article = page.locator('.demo-article');
+  await expect(article.locator('.post__title')).toHaveText(await card.innerText());
+  await expect(article).toHaveCSS('max-width', tokens.size['content-width']);
+  await article.getByRole('link', { name: /расчёт на Python/ }).click();
+  await expect(page).toHaveURL(/#burn-rate-code$/);
+  await page.reload();
+  await expect(page.locator('#burn-rate-code')).toBeInViewport();
+  await expect(page.locator('#burn-rate-code code')).toContainText('rate = errors / budget');
+  await page.goBack();
+  await expect(page.locator('#article')).toBeInViewport();
+});
+
+test('Витрина · профиль → опыт → печать только резюме в двух темах', async ({ page }) => {
+  await page.goto('/demo/?width=320#dark-profile');
+  const dark = page.frameLocator('iframe[title^="Тёмная"]');
+  await dark.getByRole('link', { name: 'К опыту работы' }).click();
+  await expect(dark.locator('#dark-experience')).toBeFocused();
+  await dark.getByRole('link', { name: 'К печатной версии' }).click();
+  await expect(page).toHaveURL(/\?width=320#dark-resume-print$/);
+  for (const [theme, label] of [['light', 'Светлая'], ['dark', 'Тёмная']]) {
+    const frame = page.frameLocator(`iframe[title^="${label}"]`);
+    await expect(frame.locator(`#${theme}-resume-print`)).toBeInViewport();
+    const preview = frame.locator('.demo-paper');
+    expect(await preview.evaluate(el => el.scrollWidth > el.clientWidth && el.ownerDocument.documentElement.scrollWidth === 320)).toBe(true);
+    const paper = frame.frameLocator('.demo-paper iframe');
+    const sheet = paper.locator('.sheet');
+    await expect(sheet.locator('h1')).toHaveText('Анна Орлова');
+    await expect(sheet.locator('table')).toHaveText(await frame.locator(`#${theme}-experience + .md-content table`).textContent());
+    await expect(paper.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(sheet.locator('a, button')).toHaveCount(0);
+    expect(await sheet.evaluate(el => [el.offsetWidth, el.offsetHeight])).toEqual([794, 1123]);
+    await sheet.evaluate(el => { el.ownerDocument.defaultView.print = () => { el.dataset.printed = 'yes'; }; });
+    await frame.getByRole('button', { name: 'Распечатать резюме' }).click();
+    await expect(sheet).toHaveAttribute('data-printed', 'yes');
+  }
+  await page.emulateMedia({ media: 'print' });
+  await expect(dark.frameLocator('.demo-paper iframe').locator('.sheet')).toHaveCSS('padding-top', '0px');
+});
+
+test('Витрина · подписи палитры и переход к графику', async ({ page }) => {
+  await page.goto('/demo/#dark-palette');
+  for (const theme of ['light', 'dark']) {
+    const swatches = page.locator(`#${theme}-chart-series i`);
+    await expect(swatches).toHaveCount(8);
+    await expect(swatches).toHaveText(Array(8).fill(''));
+    await expect(page.locator(`#${theme}-chart-series span`)).toHaveText(Array.from({ length: 8 }, (_, i) => `Серия ${i + 1}`));
+  }
+  await page.locator('#dark-chart-series + p a').click();
+  await expect(page.locator('#dark-latency-chart svg')).toBeInViewport();
+});
+
 test('ThemeProvider · независимые scoped-темы и контролируемое значение', async ({ page }) => {
   await scene(page, 'providers', 'light', 1024);
   const toggles = page.getByRole('button', { name: 'Переключить тему' });

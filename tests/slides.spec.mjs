@@ -100,11 +100,29 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
-test('Витрина · в окне 320 px обе раскадровки помещаются в колонку 288 px', async ({ page }) => {
+test('Витрина · раскадровки докладов сохраняют номера и прямые ссылки', async ({ page }) => {
+  await page.goto('/demo/?theme=light#cyber-model-infosys');
+  await ready(page);
+  const cyber = page.getByRole('group', { name: /Обратная связь · 2026/ });
+  const pkbd = page.getByRole('group', { name: /Личная база знаний · 2025/ });
+  await expect(cyber.locator('.slide__page')).toHaveText(['12', '13', '20']);
+  await expect(pkbd.locator('.slide__page')).toHaveText(['4', '13', '19', '25', '27', '29']);
+  await expect(page.locator('.demo-talk + .deck .slide__warning')).toHaveCount(0);
+  await page.getByRole('searchbox').fill('Ретрай-шторм');
+  await page.locator('.demo-catalog a').click();
+  await expect(cyber.locator('#cyber-retry')).toBeInViewport();
+  await page.getByRole('link', { name: 'Вопросики?', exact: true }).click();
+  await expect(page).toHaveURL(/#pkbd-questions$/);
+  await page.getByRole('button', { name: 'Сравнить' }).click();
+  await expect(page.locator('#light-pkbd-questions')).toBeInViewport();
+  await expect(page.locator('#dark-pkbd-questions')).toContainText('Вопросики?');
+});
+
+test('Витрина · в окне 320 px все раскадровки помещаются в колонку 288 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/demo/#light-slides');
   const slides = page.locator('.deck--storyboard .slide');
-  await expect(slides).toHaveCount(30);
+  await expect(slides).toHaveCount(52);
   await page.evaluate(() => document.fonts.ready);
   expect(await slides.evaluateAll(els => els.every(el => el.clientWidth === 288 && el.clientHeight === 162))).toBe(true);
   await expect(page.locator('.slide__warning')).toHaveCount(0);
