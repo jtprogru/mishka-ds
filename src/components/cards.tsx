@@ -41,7 +41,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 export function Badge({ variant = 'default', className, children, ...rest }: BadgeProps) {
   return (
     <span className={cx('badge', variant === 'pinned' && 'badge--pinned', className)} {...rest}>
-      {children}
+      {children ?? (variant === 'pinned' ? 'Закреплено' : null)}
     </span>
   );
 }
@@ -56,7 +56,7 @@ export interface PostCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'
   excerpt?: ReactNode;
   cover?: { src: string; alt?: string };
   categories?: Array<{ label: ReactNode; href: string; color?: string }>;
-  /** Закреплённый пост получает акцентную полоску слева. */
+  /** Закреплённый пост получает подпись и акцентную рамку. */
   pinned?: boolean;
 }
 
@@ -83,6 +83,7 @@ export function PostCard({
         </a>
       ) : null}
       <div className="post-card__body">
+        {pinned ? <Badge variant="pinned" /> : null}
         <h2 className="post-card__title">
           <a href={href}>{title}</a>
         </h2>
@@ -118,7 +119,7 @@ export interface ProjectCardProps extends Omit<HTMLAttributes<HTMLElement>, 'lan
   name: ReactNode;
   href: string;
   description?: ReactNode;
-  /** Язык или стек — пилюля справа от имени. */
+  /** Язык или стек — техническая подпись рядом с именем. */
   lang?: ReactNode;
   status?: ProjectStatus;
   /** Своя подпись статуса вместо стандартной. */

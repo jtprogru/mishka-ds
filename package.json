@@ -56,7 +56,8 @@
     "serve": "node scripts/serve.mjs",
     "contrast": "node scripts/check-contrast.mjs",
     "test:header": "node scripts/test-header.mjs",
-    "test:tag": "node scripts/test-tag.mjs"
+    "test:tag": "node scripts/test-tag.mjs",
+    "test:cards": "node scripts/test-cards.mjs"
   },
   "peerDependencies": {
     "highlight.js": ">=11",

@@ -77,6 +77,16 @@
   --c-warn-text:      #9a3f0a;  /* 5.58:1 */
   --c-danger-text:    #bd0d33;  /* 5.28:1 */
 
+  /* Непрозрачная подложка maintenance — 14% --c-warn на --bg-elev в sRGB. */
+  --badge-featured-fg:    var(--fg);
+  --badge-featured-bg:    var(--accent-soft);
+  --badge-maintenance-fg: var(--c-warn-text);
+  --badge-maintenance-bg: #e9d6cf;
+  --badge-archived-fg:    var(--fg-muted);
+  --badge-archived-bg:    var(--bg-sunken);
+  --badge-pinned-fg:      var(--fg);
+  --badge-pinned-bg:      var(--accent-soft);
+
   /* Категориальная палитра для графиков и схем.
 
      Порядок посчитан перебором всех 40320 перестановок: он максимизирует
@@ -173,6 +183,15 @@
   --c-important-text: #c6a0f6;
   --c-warn-text:      #f5a97f;
   --c-danger-text:    #ed8796;
+
+  --badge-featured-fg:    var(--fg);
+  --badge-featured-bg:    var(--accent-soft);
+  --badge-maintenance-fg: var(--c-warn-text);
+  --badge-maintenance-bg: #3c333b;
+  --badge-archived-fg:    var(--fg-muted);
+  --badge-archived-bg:    var(--bg-sunken);
+  --badge-pinned-fg:      var(--fg);
+  --badge-pinned-bg:      var(--accent-soft);
 
   --chart-1: #7dc4e4;
   --chart-2: #ed8796;

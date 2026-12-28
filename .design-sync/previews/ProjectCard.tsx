@@ -13,7 +13,7 @@ export const Featured = () => (
 export const Statuses = () => (
   <Grid>
     <ProjectCard name="hostsctl" href="#" lang="Rust" description="Управление /etc/hosts из терминала." />
-    <ProjectCard name="old-thing" href="#" lang="Python" status="maintenance" description="Живёт, но новых фич не будет." />
+    <ProjectCard name="old-thing" href="#" lang="Python" status="maintenance" statusLabel="Только исправления ошибок" description="Живёт, но новых фич не будет." />
     <ProjectCard name="dead-thing" href="#" lang="Perl" status="archived" description="Закрыт, оставлен для истории." />
   </Grid>
 );
