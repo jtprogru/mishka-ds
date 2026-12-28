@@ -35,8 +35,8 @@ make pack         # сборка + npm pack --dry-run + npm pack
 
 ```
 src/styles/tokens.css
-  └─ tokens/tokens.json (tokens.mjs → gen-tokens-json.mjs)
-       ├─ src/styles/themes-scoped.css (build.mjs)
+  ├─ src/styles/themes-scoped.css (tokens.mjs → build.mjs, сохраняет var() и prefers-contrast)
+  └─ tokens/tokens.json (tokens.mjs → gen-tokens-json.mjs, раскрывает var())
        ├─ dist/mermaid/*.json (gen-mermaid-theme.mjs)
        ├─ dist/unocss/index.js (gen-unocss-preset.mjs)
        └─ assets/cover.svg (+ знак и шрифты, gen-cover.mjs)
@@ -44,6 +44,8 @@ scripts/gen-chroma.mjs → dist/chroma/chroma.css — классы Chroma → va
 scripts/gen-compat.mjs → src/styles/compat.css — алиасы, включая старые имена цветов подвала
 src/styles/fonts.css → dist/styles/fonts-hugo.css (build.mjs) — абсолютные пути
 ```
+
+Общие роли компонентов объявляй в блоке `:root, [data-theme], …, .sheet` в `tokens.css`. Используй прямые ссылки `var(--имя)`: отсутствующие токены и циклы останавливают генерацию. Hugo не подключает `compat.css` и `themes-scoped.css`. Проверка тем, плоской сборки и независимости навигации: `make test-fixtures`, затем `npm run test:behavior -- -g 'Роли ·'`.
 
 `scripts/build.mjs` — единственный оркестратор, порядок шагов в нём существенный: знак → `check-css` → `tokens.json` → производные от токенов → копирование стилей → esbuild (ESM + CJS) → `.d.ts` → mermaid/chroma/unocss/cover/contrast → бандл витрины. `check-css` стоит до генерации именно потому, что `tokens.json` собирается регуляркой и битого синтаксиса не замечает, а браузер по правилу восстановления теряет объявление молча.
 

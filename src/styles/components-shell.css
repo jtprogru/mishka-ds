@@ -115,7 +115,7 @@
 .header__menu summary:hover,
 .header__menu[open] summary { background: var(--bg-sunken); }
 .header__menu summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .header__menu-panel {
@@ -142,9 +142,12 @@
 }
 .header__menu-panel a:hover { background: var(--bg-sunken); text-decoration: none; }
 :is(.header__nav, .header__menu-panel) a:is(.is-active, [aria-current="page"]) {
-  color: var(--accent);
+  color: var(--nav-current-fg);
   text-decoration: underline;
   text-underline-offset: var(--gap-xs);
+}
+:is(.header__nav, .header__menu-panel) a:is(.is-active, [aria-current="page"]):hover {
+  background: var(--nav-current-hover-bg);
 }
 
 @container site-header (min-width: 768px) {
@@ -211,7 +214,7 @@
   border-color: var(--border);
 }
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .theme-toggle__icon {

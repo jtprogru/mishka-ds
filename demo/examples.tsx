@@ -48,7 +48,7 @@ export const examples: Example[] = [
   {
     group: 'Компоненты', key: 'header', title: 'Мобильная навигация', name: 'SiteHeader',
     states: { 'header-auto': 'auto · RU / EN', 'header-inline': 'inline', 'header-menu': 'menu' },
-    roles: '--header-height, --fg, --accent',
+    roles: '--header-height, --nav-current-fg, --nav-current-hover-bg, --focus-ring',
     jsx: '<SiteHeader mobileNav="auto" nav={[{ label: "Код", href: "#code" }]} />',
     note: 'В auto шапка измеряет подписи и доступную ширину. Пройдите по ссылкам клавишей Tab, откройте меню через Enter и закройте через Escape.',
     render: ({ id, href, header }) => <>
@@ -180,7 +180,7 @@ export const examples: Example[] = [
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',
     states: { featured: 'featured', active: 'active', maintenance: 'maintenance', archived: 'archived' },
-    roles: '--bg-elev, --border, --accent', jsx: '<ProjectCard name="srekit" href="#code" status="featured" />',
+    roles: '--bg-elev, --status-featured-*, --status-maintenance-*, --status-archived-*', jsx: '<ProjectCard name="srekit" href="#code" status="featured" />',
     note: 'Вся карточка — одна ссылка. Для длинного статуса используйте statusLabel: он переносится на узком экране.',
     render: ({ id, href }) => <Grid>
       <ProjectCard id={id('featured')} name="srekit" href={href('posts')} lang="Go" status="featured" description="CLI для SRE-артефактов: постмортемы, runbook’и, SLO." />
@@ -202,7 +202,7 @@ export const examples: Example[] = [
   {
     group: 'Компоненты', key: 'post-formats', title: 'Форматы публикации', name: 'PostCard · CompactCard',
     states: { 'post-featured': 'Рекомендация · featured', 'post-standard': 'Лента · standard', 'post-compact': 'Архив · compact' },
-    roles: '--content-width, --bg-elev, --fg-subtle, --badge-pinned-fg, --badge-pinned-bg, --border',
+    roles: '--content-width, --fg-subtle, --card-pinned-fg, --card-pinned-bg, --card-pinned-border',
     jsx: '<PostCard {...post} variant="standard" headingAs="h3" pinned excerptLines={2} />',
     note: 'Один материал в трёх форматах. Рекомендация не закреплена. В ленте анонс ограничен двумя строками, в архиве заголовок виден целиком.',
     render: ({ id, href }) => <div className="post-list demo-formats">
@@ -245,7 +245,7 @@ export const examples: Example[] = [
   },
   {
     group: 'Поверхности', key: 'slides', title: 'Слайды', name: 'Deck · Slide', nav: 'Слайды',
-    states: { cover: 'Обложка', fact: 'Факт', comparison: 'Две колонки' }, roles: '--slide-width, --slide-height, --fs-display-*, --accent',
+    states: { cover: 'Обложка', fact: 'Факт', comparison: 'Две колонки' }, roles: '--slide-width, --slide-height, --slide-pad-block, --slide-pad-inline, --fs-display-*, --accent',
     jsx: '<Deck layout="storyboard" inspect><SlideCover title="Burn-rate" /></Deck>',
     note: 'Холст 16:9 масштабируется целиком. inspect отмечает переполнение и пересечения. Шрифты и переносы проверяйте и в сборке доклада.',
     render: ({ id }) => <Deck layout="storyboard" inspect>
@@ -311,10 +311,14 @@ export const examples: Example[] = [
   },
   {
     group: 'Компоненты', key: 'cta', title: 'Призыв к действию', name: 'CtaCard',
-    states: { subscribe: 'С иконкой' }, roles: '--accent, --bg-elev',
-    jsx: '<CtaCard title="Канал" actionLabel="Подписаться" href="#footer" />',
-    note: 'В витрине кнопка ведёт к контактам в подвале, а не на внешний сайт.',
-    render: ({ id, href }) => <CtaCard id={id('subscribe')} icon={<Icon name="send" size={20} />}
-      title="Канал «Мишка на сервере»" text="Короткие заметки между постами." actionLabel="Подписаться" href={href('footer')} />,
+    states: { 'cta-example': 'Обычная', subscribe: 'Telegram' }, roles: '--cta-fg, --cta-bg, --cta-hover-bg, --cta-icon-fg, --cta-telegram-icon',
+    jsx: '<CtaCard variant="telegram" icon={<Icon name="send" />} title="Канал" actionLabel="Подписаться" href="#footer" />',
+    note: 'Telegram меняет только цвет иконки. Кнопка ведёт к контактам в подвале витрины.',
+    render: ({ id, href }) => <>
+      <CtaCard id={id('cta-example')} icon={<Icon name="link" size={20} />}
+        title="Расчёт burn-rate" actionLabel="К примеру" href={href('burn-rate-code')} />
+      <CtaCard id={id('subscribe')} variant="telegram" icon={<Icon name="send" size={20} />}
+        title="Канал «Мишка на сервере»" text="Короткие заметки между постами." actionLabel="Подписаться" href={href('footer')} />
+    </>,
   },
 ];

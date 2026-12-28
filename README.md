@@ -277,11 +277,39 @@ const nav = [
 
 `--paper-bg`, `--paper-fg`, `--paper-muted`, `--paper-meta`, `--paper-link` и `--paper-border` не зависят от темы. На экране `.sheet` подставляет их в привычные `--bg`, `--fg`, `--fg-muted`, `--fg-subtle`, `--accent` и `--border`. При печати то же происходит на каждой границе темы, в том числе внутри `[data-theme]` и `html.dark`.
 
+## Роли компонентов
+
+Если нужно выделить текущий раздел, меняй `--nav-current-fg`, а не `--accent`. Например, `.header { --nav-current-fg: var(--fg); }` оставляет подчёркивание и не перекрашивает ссылки статьи. Общие значения меняй в `src/styles/tokens.css`, локальные — на самом компоненте внутри нужной темы: `var()` подставляется там, где объявлена роль.
+
+| Основа | Роль и состояние | Компонент и потребитель |
+|---|---|---|
+| `--accent` на `--bg` или `--bg-elev` | `--nav-current-fg`, при наведении в шапке — `--nav-current-hover-bg` | `SiteHeader`, меню Hugo и текущий раздел `.resume__nav`. Текущий пункт подчёркнут |
+| `--accent` | `--focus-ring` для `:focus-visible` | Ссылки, меню, переключатель, фильтры, копирование. На инверсном подвале — `currentColor` |
+| `--fg` на `--accent-soft`, рамка `--accent` | `--card-pinned-fg/bg`, `--card-pinned-border` | `Badge` и закреплённый `PostCard` в ленте. В архиве остаются звезда и текст без рамки |
+| `--fg` на `--bg-sunken` | `--tag-category-fg/bg` | Рубрики блога. `--tag-bg` красит только маркер, при наведении текст использует `--fg` на `--accent-soft` |
+| `--fg` на `--accent-soft`, `--c-warn-text` на непрозрачной подложке темы, `--fg-muted` на `--bg-sunken` | Пары `--status-featured-fg/bg`, `--status-maintenance-fg/bg`, `--status-archived-fg/bg` соответственно | Метки `ProjectCard`. Подпись и пара сохраняются при наведении на карточку и фокусе |
+| `--code-fg` на `--code-bg` | `--code-toolbar-fg/bg` | Язык, путь и действие `CodeBlock`, язык и кнопка Hugo. Подсветка кода использует `--syn-*` |
+| `--bg` на `--accent`, при наведении на `--accent-hover` | `--cta-fg`, `--cta-bg`, `--cta-hover-bg` | Кнопка `CtaCard`. `--cta-icon-fg` по умолчанию Sapphire, `variant="telegram"` включает `--cta-telegram-icon` только для декоративной иконки |
+
+`-fg/bg` в таблице обозначает две переменные с окончаниями `-fg` и `-bg`. У статьи своя колонка `--content-width` (720 px), у профиля и контактов — `--resume-width` (880 px). Текст профиля использует `--fg`, ссылки контактов — `--accent` и `--accent-hover`. Подвал получает инверсную пару `--resume-footer-fg/bg`. На листе и в печати действуют `--paper-*`.
+
+Для `Deck` размеры холста задают `--slide-width` и `--slide-height`, поля — `--slide-pad-block` (3rem) и `--slide-pad-inline` (`--gap-2xl`). `--fs-display-*` остаются только на слайдах. У подписей — `--fg-muted`, у номера и подвала — `--fg-subtle`. Серии `--chart-1`…`--chart-8` различай также подписью, маркером или штрихом.
+
+| Формат | Что получает потребитель |
+|---|---|
+| `dist/styles/index.css` и `mishka-ds.css` | Одни и те же слои через импорты или плоским файлом. В CSS остаются `var()`, вложенные темы, `prefers-contrast: more` и печать. Hugo выбирает [часть слоёв](MIGRATION.md#блог-jtprogru--hugo-mishka) |
+| `tokens/tokens.json` | Раскрытые `color.light`, `color.dark` и шкалы для инструментов без CSS. Медиазапросы не входят в JSON |
+| `dist/chroma/chroma.css` | Один набор классов на обе темы: `--code-*` и `--syn-*` для кода, `--c-danger-text` и `--c-tip-text` для удаления и добавления строк |
+| `dist/mermaid/*.json` | Отдельный конфиг на тему: `--fg` для текста узлов, `--fg-muted` для линий, `--bg-elev`, `--bg-sunken`, `--accent-soft` для подложек. Различие маршрутов обозначай также подписью или пунктиром в самой схеме |
+| `dist/unocss/index.js` | Ссылки на палитру, включая серии, и значения шкал. Без ролей шапки, статусов и CTA. Тема `bear v0.3.1` не подключает пресет автоматически |
+
+[Как переходить по одному потребителю](MIGRATION.md#переход-на-роли-компонентов). Для проверки обеих сборок CSS после `make test-fixtures` запусти `npm run test:behavior -- -g 'Роли ·'`.
+
 ## Что генерирует сборка
 
 `make build` пересоздаёт `dist/` и `demo/demo.js`. Не правь производные вручную:
 
-- `src/styles/tokens.css` → `tokens/tokens.json` → `src/styles/themes-scoped.css`, `dist/mermaid/*.json`, `dist/unocss/index.js`.
+- `src/styles/tokens.css` → `src/styles/themes-scoped.css` с исходными ссылками и отдельно → `tokens/tokens.json` → `dist/mermaid/*.json`, `dist/unocss/index.js`. В исходнике токенов используй прямые ссылки `var(--имя)`. Цикл или отсутствующая ссылка останавливают сборку с цепочкой имён.
 - `scripts/gen-compat.mjs` → `src/styles/compat.css`; `scripts/gen-chroma.mjs` → `dist/chroma/chroma.css`. Оба генератора ссылаются на переменные CSS.
 - `src/styles/fonts.css` → `dist/styles/fonts-hugo.css` с путями `/fonts/…`. Плоский `dist/styles/mishka-ds.css` объединяет слои в порядке `src/styles/index.css`.
 - `scripts/gen-cover.mjs` → `assets/cover.svg` из токенов, знака и шрифтов. `make cover` дополнительно делает PNG, если есть `rsvg-convert`.
@@ -302,6 +330,7 @@ const nav = [
 
 | Пример | Что измеряем |
 |---|---|
+| Навигация | Текущий пункт на однородном фоне, включая наведение и фокус |
 | Теги | Обычный, рубрика с цветом и без, облако и его счётчик |
 | Карточки | `featured`, `maintenance`, `archived`, язык проекта, закрепление, заголовок и метаданные публикации, дата в архиве |
 | Код | Язык и имя файла на фоне панели |

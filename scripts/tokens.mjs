@@ -3,14 +3,14 @@
    JSON генерится из него и нужен инструментам, которые CSS не умеют —
    генератору темы mermaid, скриптам обложек, дизайн-агенту.
 
-   @media-блоки (prefers-contrast, min-width) сознательно пропускаются:
-   в JSON едут только базовые light/dark и безусловные шкалы. */
+   В JSON едут только базовые light/dark и безусловные шкалы.
+   Scoped CSS сохраняет ссылки var() и системный режим повышенного контраста. */
 
 import { readFileSync } from 'node:fs';
 
 export const tokenFile = new URL('../tokens/tokens.json', import.meta.url);
 
-/** Верхнеуровневые блоки `селектор { … }`; @media и комментарии пропускаем. */
+/** Верхнеуровневые блоки `селектор { … }`, включая @media. */
 function topLevelBlocks(source) {
   const blocks = [];
   let i = 0;
@@ -32,7 +32,7 @@ function topLevelBlocks(source) {
         else if (source[j] === '}') depth--;
         j++;
       }
-      if (!selector.startsWith('@')) blocks.push({ selector, body: source.slice(i + 1, j - 1) });
+      blocks.push({ selector, body: source.slice(i + 1, j - 1) });
       i = j;
       selectorStart = i;
       continue;
@@ -53,33 +53,55 @@ function declarations(body) {
   return out;
 }
 
-/** Разворачивает var(--x) внутри карты (с падением в шкалу). */
-function resolveMap(map, fallback = {}) {
-  const resolveValue = (value, depth = 0) => {
-    if (depth > 10) return value;
-    return value.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)/g, (_, name, def) => {
-      const key = name.slice(2);
-      const next = map[key] ?? fallback[key] ?? def;
-      if (next === undefined) return _;
-      return resolveValue(next.trim(), depth + 1);
-    });
-  };
-  return Object.fromEntries(Object.entries(map).map(([key, value]) => [key, resolveValue(value)]));
+/** В источнике токенов разрешены прямые ссылки var(--name), без CSS-фолбэков. */
+function resolveMap(map, scale = {}) {
+  const values = { __proto__: null, ...scale, ...map };
+  function resolveKey(key, path = []) {
+    const chain = [...path, key];
+    const value = values[key];
+    if (path.includes(key) || value === undefined) {
+      throw new Error(`${value === undefined ? 'Нет токена' : 'Цикл'}: --${chain.join(' → --')}`);
+    }
+    const result = value.replace(/var\(\s*--([\w-]+)\s*\)/g, (_, ref) => resolveKey(ref, chain));
+    if (result.includes('var(')) throw new Error(`Не удалось раскрыть --${key}: ${value}`);
+    return result;
+  }
+  return Object.fromEntries(Object.keys(map).map(key => [key, resolveKey(key)]));
 }
 
 const group = (map, prefixes) =>
   Object.fromEntries(Object.entries(map).filter(([k]) => prefixes.some((p) => k.startsWith(p))));
 
-export function readTokens() {
+export function tokenSource() {
   const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
-  const light = {}, dark = {}, scale = {};
-  for (const { selector, body } of topLevelBlocks(css)) {
-    const decls = declarations(body);
-    if (selector.includes('data-theme="dark"')) Object.assign(dark, decls);
-    else if (selector.includes('data-theme="light"')) Object.assign(light, decls);
-    else if (selector === ':root') Object.assign(scale, decls);
+  const themes = { light: {}, dark: {} }, more = { light: {}, dark: {} };
+  const scale = {}, roles = {}, wide = {};
+  function collect(source, target) {
+    for (const { selector, body } of topLevelBlocks(source)) {
+      if (selector === '@media (prefers-contrast: more)') collect(body, more);
+      else if (selector.startsWith('@media (min-width:')) {
+        for (const block of topLevelBlocks(body)) Object.assign(wide, declarations(block.body));
+      }
+      else if (selector.includes('data-theme="dark"')) Object.assign(target.dark, declarations(body));
+      else if (selector.includes('data-theme="light"')) Object.assign(target.light, declarations(body));
+      else if (selector.includes('[data-theme]')) Object.assign(roles, declarations(body));
+      else if (selector === ':root') Object.assign(scale, declarations(body));
+    }
   }
+  collect(css, themes);
+  return { themes, more, scale, roles, wide };
+}
+
+export function readTokens() {
+  const { themes, more, scale, roles, wide } = tokenSource();
   const resolved = resolveMap(scale);
+  resolveMap({ ...scale, ...wide });
+  const color = {};
+  for (const scheme of ['light', 'dark']) {
+    const base = { ...themes[scheme], ...roles };
+    color[scheme] = resolveMap(base, resolved);
+    resolveMap({ ...base, ...more[scheme] }, resolved);
+  }
   return {
     $meta: {
       name: 'mishka-ds',
@@ -87,14 +109,14 @@ export function readTokens() {
       source: 'src/styles/tokens.css',
       note: 'Файл сгенерирован scripts/gen-tokens-json.mjs. Руками не править.',
     },
-    color: { light: resolveMap(light, resolved), dark: resolveMap(dark, resolved) },
+    color,
     font: group(resolved, ['font-']),
     fontSize: group(resolved, ['fs-']),
     lineHeight: group(resolved, ['lh-']),
     space: group(resolved, ['gap-']),
     radius: group(resolved, ['radius-']),
     paper: group(resolved, ['paper-']),
-    size: group(resolved, ['content-width', 'resume-width', 'container-width', 'header-height', 'slide-width', 'slide-height']),
+    size: group(resolved, ['content-width', 'resume-width', 'container-width', 'header-height', 'slide-width', 'slide-height', 'slide-pad-']),
     motion: group(resolved, ['transition']),
   };
 }

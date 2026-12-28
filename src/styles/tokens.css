@@ -37,9 +37,6 @@
   --fg-muted:  #5c5f77;  /* subtext1 — 5.53:1 */
   --fg-subtle: #64677d;  /* затемнённый subtext0 — 4.92:1 */
 
-  --tag-category-fg: var(--fg);
-  --tag-category-bg: var(--bg-sunken);
-
   /* Акцентная шкала — Sapphire. Один холодный тон, четыре роли (BRANDING §2).
      Для обычных ссылок используй --accent: 700 на светлом, 300 на тёмном. */
   --accent-300: #7dc4e4;  /* Macchiato Sapphire — текст-ссылка на тёмной теме */
@@ -62,8 +59,6 @@
      несовпадение читается не как «другой слой», а как сбой оттенка. */
   --code-bg:        #e6e9ef;
   --code-fg:        #4c4f69;
-  --code-toolbar-bg: var(--code-bg);
-  --code-toolbar-fg: var(--code-fg);
   --code-inline-bg: #dce0e8;
 
   /* Во врезках --c-* задаёт цвет иконки, примесь к фону и рамке. Заголовок
@@ -84,14 +79,7 @@
   --c-danger-text:    #bd0d33;  /* 5.28:1 */
 
   /* Непрозрачная подложка maintenance — 14% --c-warn на --bg-elev в sRGB. */
-  --badge-featured-fg:    var(--fg);
-  --badge-featured-bg:    var(--accent-soft);
-  --badge-maintenance-fg: var(--c-warn-text);
-  --badge-maintenance-bg: #e9d6cf;
-  --badge-archived-fg:    var(--fg-muted);
-  --badge-archived-bg:    var(--bg-sunken);
-  --badge-pinned-fg:      var(--fg);
-  --badge-pinned-bg:      var(--accent-soft);
+  --status-maintenance-bg: #e9d6cf;
 
   /* Категориальная палитра для графиков и схем.
 
@@ -157,9 +145,6 @@
   --fg-subtle: #939ab7;  /* overlay2 — 5.29:1. Было overlay1 #8087a2 (4.14) — единственная
                             пара системы, которая никогда не проверялась и валила AA */
 
-  --tag-category-fg: var(--fg);
-  --tag-category-bg: var(--bg-sunken);
-
   /* Шкала та же, роли меняются местами: на тёмном текстом работает светлая
      ступень, а тёмная уходит в декор. */
   --accent-300: #7dc4e4;
@@ -176,8 +161,6 @@
 
   --code-bg:        #1e2030;
   --code-fg:        #cad3f5;
-  --code-toolbar-bg: var(--code-bg);
-  --code-toolbar-fg: var(--code-fg);
   --code-inline-bg: #181926;
 
   --c-note:      #b7bdf8;
@@ -195,14 +178,7 @@
   --c-warn-text:      #f5a97f;
   --c-danger-text:    #ed8796;
 
-  --badge-featured-fg:    var(--fg);
-  --badge-featured-bg:    var(--accent-soft);
-  --badge-maintenance-fg: var(--c-warn-text);
-  --badge-maintenance-bg: #3c333b;
-  --badge-archived-fg:    var(--fg-muted);
-  --badge-archived-bg:    var(--bg-sunken);
-  --badge-pinned-fg:      var(--fg);
-  --badge-pinned-bg:      var(--accent-soft);
+  --status-maintenance-bg: #3c333b;
 
   --chart-1: #7dc4e4;
   --chart-2: #ed8796;
@@ -228,6 +204,45 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, .35);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+/* Общие роли вычисляются на каждой границе темы и на бумаге, а не только
+   на корне. Hugo использует tokens.css без themes-scoped.css и compat.css. */
+:root, [data-theme], html.light, html.dark, .theme-light, .theme-dark, .sheet {
+  --nav-current-fg: var(--accent);
+  --nav-current-hover-bg: var(--bg-elev);
+  --focus-ring: var(--accent);
+
+  --card-pinned-border: var(--accent);
+  --card-pinned-fg: var(--fg);
+  --card-pinned-bg: var(--accent-soft);
+  --tag-category-fg: var(--fg);
+  --tag-category-bg: var(--bg-sunken);
+
+  --status-featured-fg: var(--fg);
+  --status-featured-bg: var(--accent-soft);
+  --status-maintenance-fg: var(--c-warn-text);
+  --status-archived-fg: var(--fg-muted);
+  --status-archived-bg: var(--bg-sunken);
+
+  --code-toolbar-bg: var(--code-bg);
+  --code-toolbar-fg: var(--code-fg);
+
+  --cta-fg: var(--bg);
+  --cta-bg: var(--accent);
+  --cta-hover-bg: var(--accent-hover);
+  --cta-icon-fg: var(--accent);
+  --cta-telegram-icon: #0088cc;
+
+  /* Старые имена остаются и в tokens.json. */
+  --badge-featured-fg: var(--status-featured-fg);
+  --badge-featured-bg: var(--status-featured-bg);
+  --badge-maintenance-fg: var(--status-maintenance-fg);
+  --badge-maintenance-bg: var(--status-maintenance-bg);
+  --badge-archived-fg: var(--status-archived-fg);
+  --badge-archived-bg: var(--status-archived-bg);
+  --badge-pinned-fg: var(--card-pinned-fg);
+  --badge-pinned-bg: var(--card-pinned-bg);
 }
 
 /* ─────────────────────── 2. prefers-contrast: more ─────────────────────── */
@@ -259,8 +274,6 @@
     --code-bg:        #000000;
     --code-fg:        #ffffff;
     --code-inline-bg: #e8e8e8;
-    --code-toolbar-bg: var(--code-bg);
-    --code-toolbar-fg: var(--code-fg);
   }
 
   :root[data-theme="dark"] {
@@ -286,8 +299,6 @@
     --code-bg:        #000000;
     --code-fg:        #ffffff;
     --code-inline-bg: #1a1a1a;
-    --code-toolbar-bg: var(--code-bg);
-    --code-toolbar-fg: var(--code-fg);
   }
 }
 
@@ -351,6 +362,8 @@
   /* Slidev в обоих докладах с bear v0.3.1 округляет высоту 16:9 вверх. */
   --slide-width:     980px;
   --slide-height:    552px;
+  --slide-pad-block: 3rem;
+  --slide-pad-inline: var(--gap-2xl);
 
   --page-title-size: var(--fs-3xl);
 

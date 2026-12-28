@@ -30,6 +30,10 @@
     --border-strong: var(--paper-border-strong);
     --accent:       var(--paper-link);
     --accent-hover: var(--paper-link);
+    --accent-soft: var(--paper-bg);
+    --nav-current-fg: var(--paper-link);
+    --status-maintenance-bg: var(--paper-bg);
+    --status-maintenance-fg: var(--paper-fg);
     --callout-link: var(--paper-link);
     --accent-400:   var(--paper-link);
     --accent-700:   var(--paper-link);
