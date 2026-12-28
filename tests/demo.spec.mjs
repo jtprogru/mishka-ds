@@ -65,6 +65,7 @@ for (const width of [390, 1440]) {
     }
     await page.goto('/demo/?theme=dark#code-block');
     await ready(page);
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
     await expect(column).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#code-block')).toBeInViewport();
     await page.evaluate(() => { window.sameDocument = true; });

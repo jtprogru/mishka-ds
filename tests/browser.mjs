@@ -2,6 +2,8 @@ import { test as base, expect } from 'playwright/test';
 import { fixture, pageOptions, watchErrors, withServer } from '../scripts/browser.mjs';
 
 export const test = base.extend({
+  // test.use() в общем модуле действует только на первый файл в воркере.
+  contextOptions: pageOptions,
   baseURL: async ({}, use) => withServer(use),
   page: async ({ page }, use) => {
     const errors = [];
@@ -10,7 +12,6 @@ export const test = base.extend({
     expect(errors).toEqual([]);
   },
 });
-test.use({ contextOptions: pageOptions });
 
 export async function scene(page, name, theme, width) {
   await page.setViewportSize({ width, height: 800 });
