@@ -391,6 +391,8 @@
 
 .lp-card {
   position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: var(--gap-md);
@@ -429,11 +431,6 @@
   margin: 0;
   color: var(--fg);
   line-height: var(--lh-snug);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  overflow: hidden;
 }
 
 .lp-card__date {
@@ -441,12 +438,32 @@
   color: var(--fg-subtle);
 }
 
-.lp-card__link {
+/* В latest_posts.html Hugo ссылка лежит рядом с заголовком. */
+.lp-card > .lp-card__link {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-md);
 }
 .lp-card__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Архив: одна строка, пока помещается. Заголовок не обрезаем. */
+.lp-card--compact {
+  min-height: 0;
+  padding: var(--gap-sm) 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.lp-card--compact:hover { transform: none; box-shadow: none; }
+.lp-card--compact .lp-card__meta {
+  flex: 1;
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: var(--gap-xs) var(--gap-md);
+}
+.lp-card--compact .lp-card__title { flex: 1 1 18ch; }
+.lp-card--compact .post-card__cats { flex-basis: 100%; }
 
 /* === Home info (альтернатива profile-mode) === */
 
@@ -480,6 +497,8 @@
 
 .post-card {
   position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: var(--gap-md);
@@ -527,8 +546,9 @@
   margin: 0;
   letter-spacing: -0.01em;
 }
-.post-card__title a { color: var(--fg); }
-.post-card__title a:hover { color: var(--accent); text-decoration: none; }
+.post-card--featured .post-card__title { font-size: var(--fs-2xl); }
+.post-card__title a, .lp-card__title a { color: var(--fg); }
+.post-card__title a:hover, .lp-card__title a:hover { color: var(--accent); text-decoration: none; }
 
 .post-card__meta {
   font-size: var(--fs-sm);
@@ -542,6 +562,14 @@
   margin: 0;
 }
 
+.post-card__excerpt--limited {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--post-excerpt-lines);
+  line-clamp: var(--post-excerpt-lines);
+  overflow: hidden;
+}
+
 .post-card__cats {
   display: flex;
   flex-wrap: wrap;
@@ -553,25 +581,28 @@
 
 /* .tag и .tag--cat переехали в 15-tags.css */
 
-/* Десктоп: cover слева, текст справа */
+/* В узкой колонке даже на десктопе текст должен уходить под обложку. */
 @media (min-width: 768px) {
-  .post-card { flex-direction: row; }
-  .post-card__cover-wrap {
-    width: 280px;
+  .post-card:not(.post-card--featured) { flex-flow: row wrap; }
+  .post-card:not(.post-card--featured) .post-card__body { flex: 1 1 30ch; }
+  .post-card:not(.post-card--featured) .post-card__cover-wrap {
+    width: min(100%, 280px);
     flex-shrink: 0;
+    align-self: flex-start;
     aspect-ratio: 16/10;
   }
   .post-card:not(:has(.post-card__cover-wrap)) .post-card__body { padding: var(--gap-sm) 0; }
 }
 
 /* Stretched-link: вся карточка кликается на ссылку заголовка */
-.post-card__title a::after {
+.post-card__title a::after,
+.lp-card__title a::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
 }
-.post-card a:not(.post-card__title a) { position: relative; z-index: 2; }
+.post-card a:not(.post-card__title a), .lp-card .post-card__cats a { position: relative; z-index: 2; }
 .post-card__cover-wrap { position: relative; z-index: 2; }
 
 /* === Taxonomy: облако тегов / категорий === */
@@ -1426,6 +1457,8 @@ h6:hover .heading-anchor { opacity: 1; }
 }
 
 .badge--pinned {
+  gap: var(--gap-xs);
+  max-width: 100%;
   background: var(--badge-pinned-bg);
   color: var(--badge-pinned-fg);
   border-radius: var(--radius-sm);
@@ -1433,7 +1466,12 @@ h6:hover .heading-anchor { opacity: 1; }
   overflow-wrap: anywhere;
 }
 
+.badge--pinned svg { flex: none; }
 .post-card__body > .badge--pinned { align-self: flex-start; }
+
+/* Старые шаблоны Hugo выводят ★, а перевод оставляют в title. */
+.post-card__title .badge--pinned[title]::after,
+.lp-card__date .badge--pinned[title]::after { content: attr(title); }
 
 /* Закреплённый пост — рамка в акценте по периметру. Полоска слева была тем же
    приёмом, что во врезках и цитатах: три разные сущности выглядели одинаково. */

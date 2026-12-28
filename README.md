@@ -178,13 +178,31 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 
 Для ручной HTML-разметки: внутри `.slide` оберните `.slide__body`, `.slide__footer` и `.slide__mascot` в один `.slide__canvas`. В React это делает `Slide`.
 
+### Карточки публикаций
+
+В `/demo/?theme=light#post-formats` одна запись показана тремя способами. Передайте в `post` заголовок `title`, ссылку `href` и, если есть, `date`, `readingTime`, `excerpt` и `categories`.
+
+```tsx
+<div className="post-list">
+  <PostCard {...post} variant="featured" cover={{ src: '/cover.svg' }} />
+  <PostCard {...post} pinned excerptLines={2} />
+  <PostCard {...post} variant="compact" headingAs="h3" />
+</div>
+```
+
+- `featured` — крупный заголовок, обложка над текстом. Без обложки пустого места не остаётся.
+- `standard` — прежний `PostCard` по умолчанию. Если хватает места, обложка слева. Без `excerptLines` анонс виден целиком, положительное целое число задаёт предел в строках.
+- `compact` — строка с разделителем, без анонса. Заголовок переносится целиком. `CompactCard` остаётся адаптером: `meta` передаётся как `date`, заголовок по умолчанию `h3` вместо `h2`.
+
+`headingAs` принимает `h2`, `h3` или `h4`. Дату и время чтения форматирует вызывающий код. Старую строку `date="14 марта · 9 минут"` можно оставить. Если передать `readingTime` отдельно, карточка сама поставит разделитель. Во всех форматах `pinned` добавляет звезду и подпись «Закреплено» (`pinnedLabel="Pinned"` для английского текста). Рубрики ведут по своим ссылкам.
+
 ### Категории Tag и PostCard
 
 `color` у `<Tag variant="category">`, `<Tag variant="cloud">` и категорий `PostCard` задаёт цвет круглого маркера. Шаблоны Hugo по-прежнему передают его через `style="--tag-bg: …"` на `.tag--cat`. Текст и фон берутся из `--tag-category-fg` и `--tag-category-bg`, а счётчик использует ту же пару, что и у обычного облака. Цвет можно не указывать.
 
-### Статусы проектов и закреплённые посты
+### Статусы проектов
 
-`ProjectCard` выводит язык как техническую подпись, а статус — отдельной меткой. Для `active` метки нет, у остальных статусов текст можно заменить через `statusLabel`. `<PostCard pinned>` показывает `<Badge variant="pinned" />` с подписью «Закреплено».
+`ProjectCard` выводит язык как техническую подпись, а статус — отдельной меткой. Для `active` метки нет, у остальных статусов текст можно заменить через `statusLabel`.
 
 ### Навигация SiteHeader
 

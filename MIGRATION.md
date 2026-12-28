@@ -23,6 +23,8 @@
 
 - В HTML: `tokens.css` → `fonts.css` (из `dist/styles/fonts-hugo.css`, пути `/fonts/…`) → `base.css` → `components-shell.css`. Файлы IBM Plex Sans, Iosevka и лицензии — в `static/fonts/`.
 - Во внешнем CSS: `components.css`, `chroma.css`, `print-web.css` и модули темы. Разметку кода строит Hugo, классы Chroma ссылаются на `--syn-*`. Шаблоны и поведение оглавления, поиска и архива остаются в Hugo.
+
+Карточки в `post_card.html` и `latest_posts.html` не требуют смены разметки. В обоих шаблонах рядом со звездой CSS показывает перевод из `title` метки. Если перенесёте подпись в текст метки, уберите `title`, чтобы она не повторялась. В сетке «Свежие посты» длинные заголовки теперь видны целиком. Новые форматы React не переключают шаблоны Hugo автоматически.
 - `assets/mermaid/mermaid-config.json` и `mermaid-config.dark.json` в теме — настройки схем. Не путай их с готовыми SVG и PNG в `assets/mermaid/` блога.
 
 Тема не копирует `compat.css`, `themes-scoped.css`, `code.css`, `slides.css`, `print-sheet.css`, React или `brand/`.

@@ -39,6 +39,26 @@ function Web() {
   </>;
 }
 
+function Posts() {
+  const post = {
+    title: 'Как дежурный отличает кратковременный всплеск ошибок от исчерпания бюджета за месяц',
+    href: '#post', date: '14 марта 2026', readingTime: '9 минут',
+    excerpt: 'При SLO 99,9 % на ошибки остаётся 0,1 % запросов. '.repeat(10),
+    categories: [{ label: 'Дежурства', href: '#on-call' }, { label: 'SRE', href: '#sre' }],
+  };
+  const cover = { src: '/assets/cover.svg' };
+  return <Container className="post-list">
+    <PostCard {...post} variant="featured" cover={cover} />
+    <PostCard {...post} pinned headingAs="h3" excerptLines={2} />
+    <PostCard {...post} variant="compact" headingAs="h4" pinned pinnedLabel="Pinned" />
+    <PostCard variant="featured" title="Без обложки" href="#minimal" pinned />
+    <div style={{ maxWidth: 288 }}>
+      <PostCard {...post} cover={cover} />
+      <CompactCard title={<span>{post.title}</span>} href="#archive" meta={post.date} cover={cover} />
+    </div>
+  </Container>;
+}
+
 function Resume() {
   return <>
     <PageHeader title="Анна Орлова" lede="Инженер по надёжности" />
@@ -71,6 +91,7 @@ const scenes = {
     <p>Короткий текст</p>
   </Slide>,
   web: <Web />,
+  posts: <Posts />,
   providers: <>
     <ThemeProvider mode="scoped" defaultTheme="light">Внутреннее состояние <ThemeToggle /></ThemeProvider>
     <ThemeProvider mode="scoped" theme="light">Фиксированная тема <ThemeToggle /></ThemeProvider>
