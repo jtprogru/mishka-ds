@@ -66,7 +66,11 @@ hugo --config hugo.yaml --destination public-rollback --minify
 
 ## Резюме: savinmi.ru → Astro
 
-[Makefile](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/Makefile) собирает DS через npm, сайт — через Bun. [Алиас Astro](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/astro.config.mjs) разрешает `@jtprogru/mishka-ds/styles.css` в `vendor/mishka-ds/dist/styles/index.css`. Установка DS из npm не нужна. [Page.astro](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/src/layouts/Page.astro) импортирует этот файл **до** [global.css](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/src/styles/global.css). Локальный `--page-width: 880px` не заменяет `--content-width: 720px` в DS. Для инверсного подвала нужны `--footer-bg` и `--footer-fg` из `compat.css`.
+[Makefile](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/Makefile) собирает DS через npm, сайт — через Bun. [Алиас Astro](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/astro.config.mjs) разрешает `@jtprogru/mishka-ds/styles.css` в `vendor/mishka-ds/dist/styles/index.css`. Установка DS из npm не нужна. [Page.astro](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/src/layouts/Page.astro) импортирует этот файл **до** [global.css](https://github.com/jtprogru/savinmi.ru/blob/409af27ec61a95c96b6b4e8929083ba7905e4d8d/src/styles/global.css). В этой ревизии шапка, `main` и подвал используют локальный `--page-width: 880px`.
+
+При переходе на DS с `--resume-width` можно оставить локальное имя: `:root { --page-width: var(--resume-width, 880px); }`. Запасное значение нужно для отката на старый подмодуль. `--content-width` остаётся 720 px для статей. Для инверсного подвала новые имена — `--resume-footer-bg` и `--resume-footer-fg`, прежние `--footer-bg` и `--footer-fg` работают через `compat.css`. Не удаляй этот слой: `global.css` также читает `--rule`, `--link` и `--primary`.
+
+`Header.astro` сам задаёт `aria-current="page"` одной из семи ссылок. Оставь профиль `.hero`, навигацию `.site-nav`, раздел «Связаться» в `main` и `.site-footer` в Astro. Подключать React и оборачивать веб-страницу в `Sheet` не нужно.
 
 ```bash
 d=vendor/mishka-ds
@@ -89,7 +93,7 @@ git -C "$d" rev-parse --short HEAD
 make ds && bun run build
 ```
 
-После отката ожидается `efd11d5`. Сверь семь разделов, опыт, контакты, ширину на десктопе и отсутствие горизонтальной прокрутки на телефоне. Проверь печать из обеих тем: локальный `@media print` скрывает шапку и подвал. Для обычной сборки `make build` сам вызывает `make ds`.
+После отката ожидается `efd11d5`. Для полной сборки `make build` сам вызывает `make ds`. На `/` и `/experience/` проверь обе темы при 320, 880 и 1440 px: нет горизонтальной прокрутки страницы, полоса не шире 880 px, на странице опыта отмечен «Опыт». В предпросмотре печати местный `@media print` скрывает шапку и подвал, но на главной остаётся контакт с адресом Telegram.
 
 ## slidev-theme-bear (презентации)
 

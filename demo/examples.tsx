@@ -20,7 +20,7 @@ interface Example {
   roles: string;
   jsx: string;
   note: string;
-  render: (context: { id: (key: string) => string; href: (key: string) => string; header: SiteHeaderProps }) => ReactNode;
+  render: (context: { id: (key: string) => string; href: (key: string) => string; header: SiteHeaderProps; anchor: string }) => ReactNode;
 }
 
 const sample = `apiVersion: v1
@@ -194,11 +194,11 @@ export const examples: Example[] = [
   },
   {
     group: 'Сценарии', key: 'resume', title: 'Резюме', name: 'PageHeader · SectionTitle · Prose · Sheet',
-    states: { profile: 'Профиль', experience: 'Опыт работы', 'resume-print': 'Печать · A4' },
-    roles: '--fg, --fg-muted, --print-page-width, --print-page-height, --print-margin',
+    states: { profile: 'Профиль', experience: 'Опыт работы', 'resume-contacts': 'Контакты', 'resume-print': 'Печать · A4' },
+    roles: '--resume-width, --resume-footer-bg, --resume-footer-fg, --paper-fg, --paper-bg, --print-margin',
     jsx: '<Sheet><PageHeader title="Анна Орлова" /><SectionTitle>Опыт работы</SectionTitle></Sheet>',
-    note: 'Учебные данные. Лист сохраняет физический размер и прокручивается отдельно. Кнопка печатает только резюме на светлой бумаге.',
-    render: ({ id, href }) => <Resume id={id} href={href} />,
+    note: 'Учебные данные. Семь разделов на одной странице, у Astro — на отдельных. Контакты остаются на бумаге, меню и подвал — только на экране. Лист A4 прокручивается отдельно.',
+    render: ({ id, href, anchor }) => <Resume id={id} href={href} anchor={anchor} />,
   },
   {
     group: 'Основы', key: 'palette', title: 'Палитра графиков', name: 'Chart',

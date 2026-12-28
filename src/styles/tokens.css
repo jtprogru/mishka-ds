@@ -26,6 +26,10 @@
   --bg-elev:   #e6e9ef;  /* mantle — карточки, подложки callout, код */
   --bg-sunken: #dce0e8;  /* crust — утопленные блоки, пилюли, подвал */
 
+  /* Инверсный подвал резюме: Macchiato mantle и text. */
+  --resume-footer-bg: #1e2030;
+  --resume-footer-fg: #cad3f5;
+
   /* Текст. muted/subtle затемнены до AA ≥ 4.5:1 на --bg: catppuccin subtext0
      #6c6f85 даёт 4.37, overlay2 #8c8fa1 — 2.83. Обе ступени валили контраст
      в шапке, подписи и футере, поэтому сдвинуты внутри той же палитры. */
@@ -141,6 +145,8 @@
   --bg:        #24273a;
   --bg-elev:   #1e2030;
   --bg-sunken: #181926;
+  --resume-footer-bg: var(--bg-sunken);
+  --resume-footer-fg: var(--fg);
 
   --fg:        #cad3f5;  /* 9.91:1 */
   --fg-muted:  #a5adcb;  /* 6.62:1 */
@@ -326,6 +332,7 @@
   /* Контейнеры. 720px — ширина колонки для длинного текста; менять её значит
      менять читаемость, а не «подгонять макет». */
   --content-width:   720px;
+  --resume-width:    880px;
   --container-width: 1200px;
   --header-height:   64px;
 
@@ -349,6 +356,16 @@
    не значат ничего: кегль задаётся в пунктах, поля и форматы — в миллиметрах. */
 
 :root {
+  /* Одна палитра для экранного листа и печати из любой темы. */
+  --paper-bg:            #ffffff;
+  --paper-fg:            #000000;
+  --paper-muted:         #333333;
+  --paper-meta:          #555555;
+  --paper-link:          #0b5566;
+  --paper-border:        #999999;
+  --paper-border-strong: #666666;
+  --paper-code-bg:       #f2f2f2;
+
   /* Резюме и документы — A4 */
   --print-page-width:  210mm;
   --print-page-height: 297mm;

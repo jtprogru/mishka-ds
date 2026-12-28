@@ -149,6 +149,59 @@ for (const theme of ['light', 'dark']) {
     }
   });
 
+  test(`A4 · палитра листа, вложенные темы и ссылки · ${theme}`, async ({ page }) => {
+    await scene(page, 'paper', theme, 390);
+    const preview = page.locator('.sheet-preview');
+    const sheets = preview.locator('.sheet');
+    const first = sheets.first();
+    const last = sheets.last();
+    const white = 'rgb(255, 255, 255)';
+    const black = 'rgb(0, 0, 0)';
+    const palette = () => sheets.locator('h1, .section-title, .page-header__lede, p, a, th, td, caption')
+      .evaluateAll(nodes => nodes.map(el => getComputedStyle(el).color));
+    const screen = await palette();
+    for (const color of screen) expect(contrast(color.match(/\d+/g).map(Number), [255, 255, 255])).toBeGreaterThanOrEqual(4.5);
+    await expect(first.locator('h1')).toHaveCSS('color', black);
+    await expect(last.locator('p')).toHaveCSS('color', black);
+    await expect(last.locator('.md-content')).toHaveCSS('background-color', white);
+    await expect(last.locator('table')).toHaveCSS('display', 'table');
+    await expect(first).toHaveCSS('background-color', white);
+    expect(await preview.evaluate(el => el.clientWidth === 390 && el.scrollWidth === 794)).toBe(true);
+    expect(await sheets.evaluateAll(nodes => nodes.map(el => [el.offsetWidth, el.offsetHeight]))).toEqual([[794, 1123], [794, 1123]]);
+    expect(await first.evaluate(el => parseFloat(getComputedStyle(el).paddingTop))).toBeCloseTo(18 * 96 / 25.4, 1);
+    const card = page.locator('.card').first();
+    const face = await card.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(await card.evaluate(el => [el.offsetWidth, el.offsetHeight])).toEqual([363, 212]);
+
+    await preview.evaluate(el => { el.dataset.theme = 'dark'; });
+    await expect(preview).not.toHaveCSS('background-color', white);
+    expect(await palette()).toEqual(screen);
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-theme');
+      document.documentElement.className = 'dark';
+    });
+    expect(await palette()).toEqual(screen);
+    await page.emulateMedia({ media: 'print' });
+    expect(await palette()).toEqual(screen);
+    await expect(page.locator('body')).toHaveCSS('background-color', white);
+    await expect(preview).toHaveCSS('background-color', white);
+    await expect(preview).toHaveCSS('overflow', 'visible');
+    await expect(last).toHaveCSS('margin-top', '0px');
+    await expect(last).toHaveCSS('break-after', 'auto');
+    await expect(last.locator('nav')).toBeHidden();
+    await expect(last.locator('tbody tr')).toHaveCSS('break-inside', 'avoid');
+    await expect(last.locator('.section-title')).toHaveCSS('break-after', 'avoid');
+    await expect(card).toHaveCSS('background-color', face);
+    const links = last.locator('a[href^="https"]:not([aria-hidden])');
+    await expect(links).toHaveCount(4);
+    for (const link of await links.all()) {
+      await expect(link).not.toHaveCSS('position', 'absolute');
+      expect(await link.evaluate(el => getComputedStyle(el, '::after').position)).toBe('static');
+      expect(await link.evaluate(el => getComputedStyle(el, '::after').content)).not.toMatch(/^(none|"")$/);
+    }
+    expect(await last.locator('.post-card__cover-wrap').evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');
+  });
+
   test(`Печать · ${theme} · 1024px`, async ({ page }) => {
     await scene(page, 'web', theme, 1024);
     await page.emulateMedia({ media: 'print' });

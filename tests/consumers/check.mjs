@@ -33,18 +33,37 @@ async function hugo(page, colors) {
 }
 
 async function astro(page, theme) {
-  await expect(page.locator('main')).toHaveCSS('width', '880px');
-  await expect(page.locator('main')).toHaveCSS('color', rgb(tokens.color[theme].fg));
+  const main = page.locator('main');
   const footer = page.locator('.site-footer');
-  await expect(footer).toHaveCSS('color', rgb(tokens.color.dark.fg));
-  const background = theme === 'light' ? 'bg-elev' : 'bg-sunken';
-  await expect(footer).toHaveCSS('background-color', rgb(tokens.color.dark[background]));
-  console.log(`astro · ${theme} · 390px и печать`);
-  await page.setViewportSize({ width: 390, height: 800 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.emulateMedia({ media: 'print' });
-  await expect(footer).toBeHidden();
-  await expect(page.locator('.site-header')).toBeHidden();
+  const colors = tokens.color[theme];
+  const contact = main.locator('a[href="https://t.me/jtprogru"]');
+  for (const path of ['/', '/experience/']) {
+    if (path !== '/') {
+      await page.emulateMedia({ media: 'screen' });
+      await page.goto(path);
+      await ready(page);
+    }
+    await expect(main).toHaveCSS('max-width', tokens.size['resume-width']);
+    await expect(main).toHaveCSS('color', rgb(colors.fg));
+    await expect(footer).toHaveCSS('color', rgb(colors['resume-footer-fg']));
+    await expect(footer).toHaveCSS('background-color', rgb(colors['resume-footer-bg']));
+    await expect(page.locator('.site-nav a')).toHaveCount(7);
+    if (path === '/') await expect(main.locator('.hero h1')).toBeVisible();
+    else await expect(page.locator('.site-nav [aria-current="page"]')).toHaveText('Опыт');
+    for (const width of [320, 390, 880, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(main).toHaveCSS('width', `${Math.min(width, 880)}px`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.emulateMedia({ media: 'print' });
+    await expect(footer).toBeHidden();
+    await expect(page.locator('.site-header')).toBeHidden();
+    await expect(main.locator('h1')).toHaveCSS('color', rgb(tokens.paper['paper-fg']));
+    if (path === '/') {
+      await expect(contact).toBeVisible();
+      expect(await contact.evaluate(el => getComputedStyle(el, '::after').content)).toContain('https://t.me/jtprogru');
+    }
+  }
 }
 
 async function engineering(page, theme) {

@@ -78,7 +78,7 @@
 .demo-display p:last-child { font-size: var(--fs-display-lg); color: var(--accent-600); }
 .demo-article, .demo-formats { max-width: var(--content-width); }
 .demo-talk { margin-block: var(--gap-lg) var(--gap-md); }
-.card-examples, .demo-paper { overflow: auto; }
+.card-examples { overflow: auto; }
 .demo-paper { margin-top: var(--gap-md); padding: var(--gap-md); background: var(--bg-sunken); }
 .demo-paper iframe { display: block; width: var(--print-page-width); height: var(--print-page-height); margin-inline: auto; border: 0; }
 .demo-print button { color: var(--accent); border: 1px solid currentColor; }
