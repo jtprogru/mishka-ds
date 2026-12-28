@@ -108,10 +108,10 @@ export const examples: Example[] = [
   },
   {
     group: 'Сценарии', key: 'posts', title: 'Карточки постов', name: 'PostCard', nav: 'Записи',
-    states: { 'burn-rate': 'Закреплённая', maturity: 'Обычная' }, roles: '--bg-elev, --fg-muted, --accent',
-    jsx: '<PostCard pinned title="Burn-rate" href="#slides" />',
-    note: 'Заголовок и категории — разные ссылки. В примере заголовки ведут к слайдам и цитатам.',
-    render: ({ id, href }) => <>
+    states: { 'burn-rate': 'Закреплённая', maturity: 'Обычная' }, roles: '--bg-elev, --fg-muted, --accent, --gap-md',
+    jsx: '<div className="post-list"><PostCard pinned title="Burn-rate" href="#slides" /><PostCard title="Зрелость DIS" href="#quotes" /></div>',
+    note: 'Отступ между карточками задаёт список post-list. Заголовок и категории — разные ссылки.',
+    render: ({ id, href }) => <div className="post-list">
       <PostCard id={id('burn-rate')} pinned title="Burn-rate — что тут не так" href={href('slides')}
         date="2026-03-14 · 9 минут"
         excerpt="Скорость сгорания бюджета ошибок — не скорость. Разбираем размерность и почему 14.4× это не «в 14 раз быстрее»."
@@ -123,7 +123,7 @@ export const examples: Example[] = [
         date="2026-02-02 · 12 минут"
         excerpt="Модель зрелости полезна ровно до того момента, когда её начинают защищать вместо того, чтобы применять."
         categories={[{ label: 'DevOps', href: href('devops'), color: 'var(--chart-2)' }]} />
-    </>,
+    </div>,
   },
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',
