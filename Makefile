@@ -8,7 +8,7 @@ SHELL := /bin/bash
 NPM  := npm
 NODE := node
 
-.PHONY: help install build tokens mark cover fonts css contrast typecheck check test-browser demo serve pack clean distclean skills-link
+.PHONY: help install build tokens mark cover fonts css contrast typecheck check test-fixtures test-browser test-visual update-visual demo serve pack clean distclean skills-link
 
 help: ## Список команд
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -52,10 +52,29 @@ typecheck: ## tsc --noEmit
 # сама, но перед коммитом дешевле прогнать только их.
 check: css typecheck contrast ## css + typecheck + contrast, без сборки
 
-test-browser: build ## Пересобрать пакет и проверить шапку, теги и карточки в Chromium
+test-fixtures: build
+	$(NPM) run test:fixtures
+
+test-browser: test-fixtures ## Пересобрать пакет и проверить поведение компонентов в Chromium
 	$(NPM) run test:header
 	$(NPM) run test:tag
 	$(NPM) run test:cards
+	$(NPM) run test:behavior
+
+# Один рендерер на CI и Apple Silicon. При сравнении эталоны доступны только для чтения.
+PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+
+test-visual: test-fixtures ## Сравнить скриншоты в Docker
+update-visual: test-fixtures ## Перезаписать эталоны после просмотра отчёта
+update-visual: SNAPSHOTS := tests/visual.spec.mjs-snapshots
+test-visual update-visual:
+	docker run --rm --platform linux/amd64 --network none --shm-size=1g \
+		--user "$$(id -u):$$(id -g)" -e HOME=/tmp -w /repo \
+		-v "$(CURDIR):/repo:ro" -v "$(CURDIR)/test-results:/repo/test-results" \
+		$(if $(SNAPSHOTS),-v "$(CURDIR)/$(SNAPSHOTS):/repo/$(SNAPSHOTS)") \
+		-e PLAYWRIGHT_HTML_OPEN=never -e PLAYWRIGHT_HTML_OUTPUT_DIR=test-results/report \
+		$(PLAYWRIGHT_IMAGE) node node_modules/playwright/cli.js test tests/visual.spec.mjs \
+		--reporter=list,html --output=test-results/visual --update-snapshots=$(if $(filter update-visual,$@),changed,none)
 
 demo: ## Собрать и поднять витрину на http://localhost:4321/demo/ со слежением за исходниками
 	$(NPM) run demo

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 demo/demo.js
+test-results/
 
 # Растр обложки. Нужен ровно один раз и вручную — GitHub принимает в соцпревью
 # только PNG/JPG. README и всё остальное живут на assets/cover.svg, который

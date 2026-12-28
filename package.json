@@ -57,7 +57,9 @@
     "contrast": "node scripts/check-contrast.mjs",
     "test:header": "node scripts/test-header.mjs",
     "test:tag": "node scripts/test-tag.mjs",
-    "test:cards": "node scripts/test-cards.mjs"
+    "test:cards": "node scripts/test-cards.mjs",
+    "test:fixtures": "esbuild tests/scenes.jsx --bundle --jsx=automatic --outfile=test-results/scenes.js",
+    "test:behavior": "playwright test tests/behavior.spec.mjs --output=test-results/behavior"
   },
   "peerDependencies": {
     "highlight.js": ">=11",
