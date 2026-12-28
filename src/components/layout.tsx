@@ -64,7 +64,7 @@ export interface SectionTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   children?: ReactNode;
 }
 
-/** Заголовок секции с акцентной засечкой слева. */
+/** Заголовок секции с тонкой линией под строкой. */
 export function SectionTitle({ as: Tag = 'h2', className, children, ...rest }: SectionTitleProps) {
   return (
     <Tag className={cx('section-title', className)} {...rest}>

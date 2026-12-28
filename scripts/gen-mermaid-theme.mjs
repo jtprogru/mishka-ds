@@ -1,10 +1,7 @@
 /* Генерит темы mermaid из токенов дизайн-системы.
 
-   Зачем скрипт, а не два JSON руками: ровно этот файл в jtprog.ru
-   (scripts/mermaid-config*.json) отстал от BRANDING 0.2 и до сих пор рисует
-   схемы в старой тёплой палитре (#c2410c / #fb923c / Inter). Пока конфиг
-   копируется руками, он будет отставать снова. Теперь он выводится из
-   tokens.json, и расхождение возможно только вместе с расхождением темы. */
+   В hugo-mishka оба JSON переносит scripts/sync-ds.sh. Готовые схемы
+   в jtprog.ru нужно перерисовать отдельно, см. MIGRATION.md. */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
