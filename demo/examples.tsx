@@ -82,11 +82,12 @@ export const examples: Example[] = [
   },
   {
     group: 'Компоненты', key: 'code', title: 'Код и клавиши', name: 'CodeBlock · Kbd · Collapse', nav: 'Код',
-    states: { 'code-block': 'YAML с копированием', 'code-collapse': 'Bash без кнопки' },
-    roles: '--code-bg, --code-fg, --syn-*', jsx: '<CodeBlock lang="bash" code="hugo --gc --minify" />',
-    note: 'Для копирования нужен доступ к буферу обмена. Длинные строки прокручиваются внутри блока.',
+    states: { 'code-block': 'YAML с именем файла', 'code-collapse': 'Bash без кнопки' },
+    roles: '--code-bg, --code-fg, --code-toolbar-bg, --code-toolbar-fg, --syn-*',
+    jsx: '<CodeBlock lang="yaml" filename="deploy/Production/mishka.yaml" code={sample} />',
+    note: 'Путь переносится, длинные строки кода прокручиваются. В буфер попадает только исходный YAML. Для копирования нужны HTTPS или localhost.',
     render: ({ id }) => <>
-      <CodeBlock id={id('code-block')} lang="yaml" code={sample} />
+      <CodeBlock id={id('code-block')} lang="yaml" filename="deploy/Production/mishka.yaml" code={sample} />
       <Prose><p>Свернуть панель — <Kbd keys="Cmd+Shift+P" />, режим чтения — <Kbd keys={['f']} />.</p></Prose>
       <Collapse id={id('code-collapse')} summary="Длинный вывод команды">
         <CodeBlock lang="bash" code="$ hugo --gc --minify\nStart building sites …\nTotal in 842 ms" copyable={false} />

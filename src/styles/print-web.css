@@ -36,6 +36,8 @@
     --code-bg:        var(--paper-code-bg);
     --code-inline-bg: var(--paper-code-bg);
     --code-fg:        var(--paper-fg);
+    --code-toolbar-bg: var(--code-bg);
+    --code-toolbar-fg: var(--code-fg);
     --resume-footer-bg: var(--paper-bg);
     --resume-footer-fg: var(--paper-fg);
 
@@ -61,6 +63,12 @@
   .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
     display: none !important;
   }
+
+  /* На бумаге нельзя прокрутить строку вправо. */
+  .codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Светлые классы Chroma и highlight.js из тёмной темы теряются на бумаге. */
+  .codeblock pre, .codeblock pre * { color: var(--paper-fg) !important; }
+  .codeblock__toolbar { break-after: avoid; }
 
   /* Колонка на бумаге не нужна: ширину задаёт @page с полями, а --content-width
      оставил бы на листе пустое поле справа. */

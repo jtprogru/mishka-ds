@@ -1,6 +1,30 @@
 import { expect } from 'playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { CodeBlock } from '../dist/index.js';
 import { contrast } from '../scripts/contrast.mjs';
 import { scene, test } from './browser.mjs';
+
+async function checkCodeLayout(page) {
+  for (const block of await page.locator('.codeblock').all()) {
+    const pre = await block.locator('pre').boundingBox();
+    expect(await block.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    for (const item of await block.locator('.codeblock__lang, .codeblock__filename, button').all()) {
+      const box = await item.boundingBox();
+      expect(box.y + box.height).toBeLessThanOrEqual(pre.y);
+    }
+  }
+}
+
+test('CodeBlock · серверная подсветка без браузера', () => {
+  const html = renderToStaticMarkup(createElement(CodeBlock, {
+    code: 'return', lang: 'js', filename: 'A&B.js', copyable: false,
+    highlight: (code, lang) => `<span class="hljs-keyword ${lang}">${code}</span>`,
+  }));
+  expect(html).toContain('<span class="codeblock__filename">A&amp;B.js</span>');
+  expect(html).toContain('<span class="hljs-keyword js">return</span>');
+  expect(html).not.toContain('<button');
+});
 
 for (const theme of ['light', 'dark']) {
   for (const width of [320, 390, 768, 1024, 1440]) {
@@ -81,13 +105,7 @@ for (const theme of ['light', 'dark']) {
           .map(el => `${el.tagName}.${el.className} +${el.scrollWidth - el.clientWidth}px`));
         expect(overflow).toEqual([]);
         await expect(page.locator('.codeblock__lang')).toHaveCount(2);
-        for (const block of await page.locator('.codeblock').all()) {
-          const pre = await block.locator('pre').boundingBox();
-          for (const control of await block.locator('.codeblock__lang, button').all()) {
-            const box = await control.boundingBox();
-            expect(box.y + box.height).toBeLessThanOrEqual(pre.y);
-          }
-        }
+        await checkCodeLayout(page);
         const scrollers = [page.locator('pre').first()];
         if (width < 768) scrollers.push(page.locator('table'));
         for (const el of scrollers) {
@@ -104,6 +122,55 @@ for (const theme of ['light', 'dark']) {
       });
     });
   }
+
+  test(`CodeBlock · панель, буфер и печать · ${theme}`, async ({ page, browserName }) => {
+    await scene(page, 'code', theme, 320);
+    const yaml = page.locator('#yaml');
+    const filename = yaml.locator('.codeblock__filename');
+    const copy = yaml.getByRole('button', { name: 'Скопировать YAML' });
+    const status = yaml.getByRole('status');
+    const source = `metadata:\n  name: ${'api-'.repeat(32)}worker\n  description: '<api> & worker'  \n`;
+    await expect(filename).toHaveText('clusters/Production/monitoring/PrometheusRule-ErrorBudgetBurn.yaml');
+    await expect(filename).toHaveCSS('text-transform', 'none');
+    await expect(yaml.locator('.hljs-attr').first()).toHaveText('metadata:');
+    expect(await yaml.locator('code').textContent()).toBe(source);
+    await expect(page.locator('#log .codeblock__filename')).toHaveText('logs/API.log');
+    await expect(page.locator('#log code')).toHaveText('<api> & worker');
+    await expect(page.locator('#log code *, #log button, #plain > :not(pre)')).toHaveCount(0);
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(copy).toBeVisible();
+      const lines = el => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+      expect(await yaml.locator('.codeblock__lang').evaluate(lines)).toBe(1);
+      if (width === 320) expect(await filename.evaluate(lines)).toBeGreaterThan(1);
+      await checkCodeLayout(page);
+      expect(await yaml.locator('pre').evaluate(el => { el.scrollLeft = 80; return el.scrollLeft; })).toBeGreaterThan(0);
+    }
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: text => new Promise(resolve => {
+        (window.writes ??= []).push(text);
+        window.finishCopy = resolve;
+      }),
+    } }));
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await expect(copy).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(copy).toHaveAttribute('aria-disabled', 'true');
+    await expect(status).toHaveText('Копирование…');
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => window.writes)).toEqual([source]);
+    await page.evaluate(() => window.finishCopy());
+    await expect(status).toHaveText('Скопировано');
+    await expect(copy).toBeFocused();
+    await expect(status).toBeEmpty();
+    await page.emulateMedia({ media: 'print' });
+    await expect(filename).toBeVisible();
+    await expect(filename).toHaveCSS('color', 'rgb(0, 0, 0)');
+    await expect(yaml.locator('.hljs-attr').first()).toHaveCSS('color', 'rgb(0, 0, 0)');
+    await expect(yaml.locator('.codeblock__lang')).toBeVisible();
+    await expect(page.locator('.codeblock__copy:visible, .codeblock__status:visible')).toHaveCount(0);
+    expect(await yaml.locator('pre').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
 
   test(`Публикации · три формата и старые вызовы · ${theme}`, async ({ page }) => {
     await scene(page, 'posts', theme, 320);

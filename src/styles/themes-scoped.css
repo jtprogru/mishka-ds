@@ -24,6 +24,8 @@
   --border-strong: #bcc0cc;
   --code-bg: #e6e9ef;
   --code-fg: #4c4f69;
+  --code-toolbar-bg: #e6e9ef;
+  --code-toolbar-fg: #4c4f69;
   --code-inline-bg: #dce0e8;
   --c-note: #7287fd;
   --c-tip: #40a02b;
@@ -91,6 +93,8 @@
   --border-strong: #494d64;
   --code-bg: #1e2030;
   --code-fg: #cad3f5;
+  --code-toolbar-bg: #1e2030;
+  --code-toolbar-fg: #cad3f5;
   --code-inline-bg: #181926;
   --c-note: #b7bdf8;
   --c-tip: #a6da95;
@@ -158,6 +162,8 @@ html.light, .theme-light {
   --border-strong: #bcc0cc;
   --code-bg: #e6e9ef;
   --code-fg: #4c4f69;
+  --code-toolbar-bg: #e6e9ef;
+  --code-toolbar-fg: #4c4f69;
   --code-inline-bg: #dce0e8;
   --c-note: #7287fd;
   --c-tip: #40a02b;
@@ -223,6 +229,8 @@ html.dark, .theme-dark {
   --border-strong: #494d64;
   --code-bg: #1e2030;
   --code-fg: #cad3f5;
+  --code-toolbar-bg: #1e2030;
+  --code-toolbar-fg: #cad3f5;
   --code-inline-bg: #181926;
   --c-note: #b7bdf8;
   --c-tip: #a6da95;

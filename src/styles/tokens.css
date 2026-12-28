@@ -62,6 +62,8 @@
      несовпадение читается не как «другой слой», а как сбой оттенка. */
   --code-bg:        #e6e9ef;
   --code-fg:        #4c4f69;
+  --code-toolbar-bg: var(--code-bg);
+  --code-toolbar-fg: var(--code-fg);
   --code-inline-bg: #dce0e8;
 
   /* Во врезках --c-* задаёт цвет иконки, примесь к фону и рамке. Заголовок
@@ -173,6 +175,8 @@
 
   --code-bg:        #1e2030;
   --code-fg:        #cad3f5;
+  --code-toolbar-bg: var(--code-bg);
+  --code-toolbar-fg: var(--code-fg);
   --code-inline-bg: #181926;
 
   --c-note:      #b7bdf8;
@@ -253,6 +257,8 @@
     --code-bg:        #000000;
     --code-fg:        #ffffff;
     --code-inline-bg: #e8e8e8;
+    --code-toolbar-bg: var(--code-bg);
+    --code-toolbar-fg: var(--code-fg);
   }
 
   :root[data-theme="dark"] {
@@ -278,6 +284,8 @@
     --code-bg:        #000000;
     --code-fg:        #ffffff;
     --code-inline-bg: #1a1a1a;
+    --code-toolbar-bg: var(--code-bg);
+    --code-toolbar-fg: var(--code-fg);
   }
 }
 

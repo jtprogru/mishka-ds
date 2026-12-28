@@ -10,11 +10,22 @@ const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(pair => parseInt(pair, 1
 async function hugo(page, colors) {
   await expect(page.locator('.header__nav a')).toHaveCount(6);
   await expect(page.locator('.codeblock .chroma .kn')).toHaveCSS('color', rgb(colors['syn-keyword']));
-  const pre = await page.locator('.codeblock pre').boundingBox();
-  for (const selector of ['.codeblock__lang', '.codeblock__copy']) {
-    const box = await page.locator(selector).boundingBox();
-    expect(box.y + box.height, `${selector} перекрывает команду`).toBeLessThanOrEqual(pre.y);
+  const block = page.locator('.codeblock');
+  await expect(block.locator('.codeblock__lang')).toHaveCSS('color', rgb(colors['code-fg']));
+  for (const width of [1280, 320, 390, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    const pre = await block.locator('pre').boundingBox();
+    for (const selector of ['.codeblock__lang', '.codeblock__copy']) {
+      const box = await block.locator(selector).boundingBox();
+      expect(box.y + box.height, `${selector} перекрывает команду`).toBeLessThanOrEqual(pre.y);
+    }
   }
+  await page.emulateMedia({ media: 'print' });
+  await expect(block.locator('.codeblock__copy')).toBeHidden();
+  await expect(block.locator('.codeblock__lang')).toBeVisible();
+  await expect(block.locator('.chroma .kn')).toHaveCSS('color', rgb(tokens.paper['paper-fg']));
+  await page.emulateMedia({ media: 'screen' });
+  await page.setViewportSize({ width: 1280, height: 800 });
   const diagram = page.locator('pre.mermaid svg');
   const nodes = diagram.locator('.node > rect.label-container');
   await expect(nodes).toHaveCount(2);

@@ -51,7 +51,7 @@ function Contrast() {
     <Tag variant="category" href="#plain">Без цвета</Tag>
     <Tag variant="category" color="#d20f39" href="#sre">SRE</Tag>
     <Tag variant="cloud" count={0} href="#cloud">Облако</Tag>
-    <CodeBlock code={command} lang="bash" />
+    <CodeBlock code={command} lang="bash" filename="Rollback.sh" />
     {['featured', 'maintenance', 'archived'].map(status =>
       <ProjectCard key={status} name={status} status={status} lang="Go" href={`#${status}`} />)}
     <PostCard title="Дежурства" pinned date="14 марта" href="#post" />
@@ -113,6 +113,16 @@ const scenes = {
     <p>Короткий текст</p>
   </Slide>,
   web: <Web />,
+  code: <Container>
+    <CodeBlock id="yaml" lang="yaml" filename="clusters/Production/monitoring/PrometheusRule-ErrorBudgetBurn.yaml"
+      code={`metadata:\n  name: ${'api-'.repeat(32)}worker\n  description: '<api> & worker'  \n`}
+      copyLabel="Скопировать YAML" />
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 288px)' }}>
+      <CodeBlock id="command" code={command} lang="bash" />
+      <CodeBlock id="log" filename="logs/API.log" copyable={false} code="<api> & worker" highlight={() => null} />
+      <CodeBlock id="plain" copyable={false} code="Total in 842 ms" highlight={() => null} />
+    </div>
+  </Container>,
   posts: <Posts />,
   contrast: <Contrast />,
   providers: <>

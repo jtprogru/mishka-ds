@@ -86,6 +86,8 @@ export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   code: string;
   /** Подпись над кодом, она же язык для подсветки. */
   lang?: string;
+  /** Имя файла или путь для чтения и печати. Не входит в копируемый текст. */
+  filename?: string;
   /** Кнопка копирования. Требует secure context (https/localhost). */
   copyable?: boolean;
   copyLabel?: string;
@@ -109,6 +111,7 @@ export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
 export function CodeBlock({
   code,
   lang,
+  filename,
   copyable = true,
   copyLabel = 'Скопировать код',
   highlight,
@@ -116,6 +119,7 @@ export function CodeBlock({
   ...rest
 }: CodeBlockProps) {
   const [copyState, setCopyState] = useState<'idle' | 'pending' | 'done' | 'error'>('idle');
+  const pending = copyState === 'pending';
   const done = copyState === 'done';
   const [lazyHljs, setLazyHljs] = useState<unknown>(null);
 
@@ -148,7 +152,7 @@ export function CodeBlock({
   }, [done]);
 
   async function copy() {
-    if (copyState === 'pending') return;
+    if (pending) return;
     setCopyState('pending');
     try {
       await navigator.clipboard.writeText(code);
@@ -160,24 +164,30 @@ export function CodeBlock({
 
   return (
     <div className={cx('codeblock', className)} {...rest}>
-      {lang ? <span className="codeblock__lang">{lang}</span> : null}
-      {copyable ? (
-        <>
-          <button
-            type="button"
-            className={cx('codeblock__copy', done && 'is-done')}
-            onClick={copy}
-            aria-label={copyLabel}
-            aria-disabled={copyState === 'pending'}
-          >
-            <Icon name={done ? 'check' : 'copy'} size={16} />
-          </button>
-          <span className="codeblock__status" role="status">
-            {done && <span className="sr-only">Скопировано</span>}
-            {copyState === 'error' && 'Не удалось скопировать. Выделите текст и скопируйте вручную.'}
-          </span>
-        </>
-      ) : null}
+      {(lang || filename || copyable) && (
+        <div className="codeblock__toolbar">
+          {lang && <span className="codeblock__lang">{lang}</span>}
+          {filename && <span className="codeblock__filename">{filename}</span>}
+          {copyable && (
+            <button
+              type="button"
+              className={cx('codeblock__copy', done && 'is-done')}
+              onClick={copy}
+              aria-label={copyLabel}
+              aria-disabled={pending}
+            >
+              <Icon name={done ? 'check' : 'copy'} size={16} />
+            </button>
+          )}
+        </div>
+      )}
+      {copyable && (
+        <span className="codeblock__status" role="status">
+          {pending && <span className="sr-only">Копирование…</span>}
+          {done && <span className="sr-only">Скопировано</span>}
+          {copyState === 'error' && 'Не удалось скопировать. Выделите текст и скопируйте вручную.'}
+        </span>
+      )}
       <pre>
         {html ? (
           <code
