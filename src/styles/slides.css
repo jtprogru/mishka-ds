@@ -28,30 +28,43 @@
 
 .slide {
   position: relative;
-  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 16 / 9;
   container-type: inline-size;
-  padding: 3rem 4rem;
+  overflow: clip;
   background: var(--bg);
+}
+
+/* Верстаем один раз в координатах Slidev. Масштаб применяется и к SVG, и к ссылкам. */
+.slide__canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--slide-width);
+  height: var(--slide-height);
+  transform-origin: top left;
+  transition-property: none;
+  /* tan(atan2(a, b)) = a / b в движках без деления длин в calc(). */
+  transform: scale(tan(atan2(100cqw, var(--slide-width))));
+  padding: 3rem var(--gap-2xl);
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 1.05rem;
   line-height: var(--lh-base);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
-/* Превью и раскадровка: слайд как объект на столе, а не как кусок страницы. */
+/* Рамка не должна отнимать ширину у холста. */
 .deck .slide {
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm);
 }
 
 .slide__body {
-  flex: 1 1 auto;
+  grid-area: 1 / 1;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -118,6 +131,7 @@
 /* ── Подвал слайда ─────────────────────────────────────────────────────── */
 
 .slide__footer {
+  grid-area: 2 / 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -128,6 +142,8 @@
 }
 
 .slide__page {
+  flex: none;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
 }
@@ -272,31 +288,26 @@
 /* Только тёплые зоны — обложка, разделы, финал (BRANDING §1). */
 
 .slide__mascot {
-  position: absolute;
-  right: 3rem;
-  bottom: 2.5rem;
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: end;
+  margin-left: var(--gap-md);
   pointer-events: none;
   user-select: none;
 }
 
-/* ── Уменьшенный слайд ─────────────────────────────────────────────────── */
-/* Раскадровка: несколько слайдов рядом. Кегль внутри масштабируется от
-   ширины холста, поэтому пропорции не врут — так же выглядит и на экране. */
+/* Сообщение редактора читается в размере интерфейса, не миниатюры. */
+.slide__warning {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: var(--gap-xs) var(--gap-sm);
+  background: var(--bg-elev);
+  color: var(--c-danger-text);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
 
 .deck--storyboard {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: var(--gap-md);
-}
-
-@container (max-width: 700px) {
-  .slide { padding: 2rem 2.5rem; font-size: 0.9rem; }
-  .slide__title { font-size: var(--fs-xl); }
-  .slide--cover .slide__title,
-  .slide--statement .slide__title,
-  .slide--section .slide__title { font-size: var(--fs-2xl); }
-  .slide--fact .slide__title,
-  .slide--metric .slide__title { font-size: var(--fs-4xl); }
-  .slide__quote { font-size: var(--fs-md); }
-  .slide__links { font-size: var(--fs-sm); }
 }

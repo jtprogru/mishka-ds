@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import hljs from 'highlight.js/lib/common';
 import {
   BusinessCard, Callout, CodeBlock, CompactCard, Container, Deck, Grid, PageHeader, PostCard,
-  ProjectCard, Prose, SectionTitle, Sheet, SiteHeader, SlideCover, SlideFact, ThemeProvider, ThemeToggle,
+  ProjectCard, Prose, SectionTitle, Sheet, SiteHeader, Slide, SlideBullets, SlideCover, SlideFact,
+  SlideOutro, SlideQuote, SlideSection, SlideStatement, SlideTwoCols, ThemeProvider, ThemeToggle,
 } from '../dist/index.js';
 
 const nav = [{ label: 'Статьи', href: '#article', active: true }, { label: 'Проекты', href: '#cards' }];
@@ -47,7 +48,28 @@ function Resume() {
   </>;
 }
 
+const mascot = <img src="/brand/mascot.svg" alt="" width={170} />;
+function Slides({ layout }) {
+  return <Deck layout={layout} inspect>
+    <SlideCover title={<>Обратная связь,<br />которая держит сервис в норме —<br />и которая его роняет</>}
+      footer="Москва, 2026" mascot={mascot} />
+    <SlideSection title="Как её вести и почему будет больно?" mascot={mascot} page={2} footer="Личная база знаний" />
+    <SlideFact value="14.4×" caption="Порог, за которым бюджет горит слишком быстро" page={3} />
+    <SlideBullets title="Что ломается" items={['Алерт срабатывает поздно', 'Дежурный не понимает порог']} page={4} />
+    <SlideQuote author="из постмортема" page={5}><p>Митигируй раньше, чем чинишь.</p></SlideQuote>
+    <SlideTwoCols title="Было и стало" left={<p>Порог на абсолютном числе ошибок.</p>}
+      right={<p>Порог на скорости сгорания бюджета.</p>} page={6} />
+    <SlideStatement page={7}>Надёжность — это фича, а не отдел</SlideStatement>
+    <SlideOutro title="Куда дальше" links={[<a href="#contact">jtprog.ru/burn-rate</a>, 't.me/jtprogru']} page={8} />
+  </Deck>;
+}
+
 const scenes = {
+  column: <Slides layout="column" />,
+  storyboard: <Slides layout="storyboard" />,
+  overflow: <Slide inspect page={9} footer="Подвал" mascot={mascot}>
+    <p>Короткий текст</p>
+  </Slide>,
   web: <Web />,
   providers: <>
     <ThemeProvider mode="scoped" defaultTheme="light">Внутреннее состояние <ThemeToggle /></ThemeProvider>

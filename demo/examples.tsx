@@ -168,10 +168,10 @@ export const examples: Example[] = [
   },
   {
     group: 'Поверхности', key: 'slides', title: 'Слайды', name: 'Deck · Slide', nav: 'Слайды',
-    states: { cover: 'Обложка', fact: 'Факт', comparison: 'Две колонки' }, roles: '--fs-display-*, --accent',
-    jsx: '<Deck layout="storyboard"><SlideCover title="Burn-rate" /></Deck>',
-    note: 'Раскадровка 16:9. Шрифты и переносы проверяйте в самом докладе на Slidev.',
-    render: ({ id }) => <Deck layout="storyboard">
+    states: { cover: 'Обложка', fact: 'Факт', comparison: 'Две колонки' }, roles: '--slide-width, --slide-height, --fs-display-*, --accent',
+    jsx: '<Deck layout="storyboard" inspect><SlideCover title="Burn-rate" /></Deck>',
+    note: 'Холст 16:9 масштабируется целиком. inspect отмечает переполнение и пересечения. Шрифты и переносы проверяйте и в сборке доклада.',
+    render: ({ id }) => <Deck layout="storyboard" inspect>
       <SlideCover id={id('cover')} title="Burn-rate — что тут не так" subtitle="SRE-митап, 20 минут" />
       <SlideSection kicker="акт первый" title="Как было устроено" page="2" />
       <SlideFact id={id('fact')} value="14.4×" caption="скорость сгорания бюджета за час" page="3" />
