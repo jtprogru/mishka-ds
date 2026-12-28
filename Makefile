@@ -42,7 +42,7 @@ fonts: ## Пересобрать сабсеты шрифтов в fonts/ (нуж
 css: ## Структурная проверка таблиц стилей (баланс комментариев, разбор tokens.css)
 	$(NODE) scripts/check-css.mjs
 
-contrast: ## Проверить заданные пары из tokens/tokens.json в обеих темах
+contrast: ## Сверить JSON с tokens.css и проверить пары токенов без записи
 	$(NPM) run contrast
 
 typecheck: ## tsc --noEmit
