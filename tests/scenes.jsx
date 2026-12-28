@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import hljs from 'highlight.js/lib/common';
 import {
   BusinessCard, Callout, CodeBlock, CompactCard, Container, Deck, Grid, PageHeader, PostCard,
-  ProjectCard, Prose, SectionTitle, Sheet, SiteHeader, SlideCover, SlideFact, ThemeProvider,
+  ProjectCard, Prose, SectionTitle, Sheet, SiteHeader, SlideCover, SlideFact, ThemeProvider, ThemeToggle,
 } from '../dist/index.js';
 
 const nav = [{ label: 'Статьи', href: '#article', active: true }, { label: 'Проекты', href: '#cards' }];
@@ -49,6 +49,10 @@ function Resume() {
 
 const scenes = {
   web: <Web />,
+  providers: <>
+    <ThemeProvider mode="scoped" defaultTheme="light">Внутреннее состояние <ThemeToggle /></ThemeProvider>
+    <ThemeProvider mode="scoped" theme="light">Фиксированная тема <ThemeToggle /></ThemeProvider>
+  </>,
   resume: <Container width="narrow"><Resume /></Container>,
   paper: <><Sheet><Resume /></Sheet><Sheet>Приложение</Sheet>
     <BusinessCard name="Анна Орлова" role="SRE" guides />

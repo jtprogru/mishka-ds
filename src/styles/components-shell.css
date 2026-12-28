@@ -59,9 +59,17 @@
    Цена — оба файла лежат в разметке и оба грузятся. Для логотипа в пару
    килобайт это дешевле, чем <picture> с media; если файл весит заметно больше,
    это уже не логотип, а картинка, и её место не в шапке. */
-.header__logo-icon--dark { display: none; }
-:root[data-theme="dark"] .header__logo-icon--light { display: none; }
-:root[data-theme="dark"] .header__logo-icon--dark { display: block; }
+/* Наследование выбирает ближайшую тему, даже внутри тёмного корня. */
+[data-theme="light"], :where(html.light, .theme-light) {
+  --header-logo-light: block;
+  --header-logo-dark: none;
+}
+[data-theme="dark"], :where(html.dark, .theme-dark) {
+  --header-logo-light: none;
+  --header-logo-dark: block;
+}
+.header__logo-icon--light { display: var(--header-logo-light, block); }
+.header__logo-icon--dark { display: var(--header-logo-dark, none); }
 
 .header__logo-text { display: none; }
 @container site-header (min-width: 480px) {
