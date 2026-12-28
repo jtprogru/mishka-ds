@@ -90,6 +90,109 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('Указатель · клавиатура, фильтр, локальные цели и уникальные id', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/demo/');
+  await ready(page);
+  const nav = page.getByRole('navigation', { name: 'Указатель витрины' });
+  await expect(nav.getByRole('heading')).toHaveText(['Основы', 'Компоненты', 'Сценарии', 'Поверхности']);
+  const search = nav.getByRole('searchbox');
+  await search.fill('неизвестный компонент');
+  await expect(nav.getByRole('status')).toContainText('Ничего не найдено');
+  await expect(nav.getByRole('link')).toHaveCount(0);
+  await search.fill('  pRoJeCtCaRd ');
+  await expect(nav.getByRole('link')).toHaveText('Проекты');
+  await search.press('Tab');
+  await expect(nav.getByRole('link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#light-projects')).toBeFocused();
+  const section = page.getByRole('region', { name: 'Проекты' }).first();
+  await section.locator('summary').click();
+  await expect(section.locator('details')).toContainText('<ProjectCard');
+  await expect(section.locator('details')).toContainText('--bg-elev');
+  await search.fill('maintenance');
+  await nav.getByRole('link').click();
+  await expect(page.locator('#light-maintenance')).toBeInViewport();
+  await search.fill('auto');
+  await nav.getByRole('link').click();
+  const menu = page.locator('.showcase').first().locator('.header-bilingual');
+  await menu.locator('summary').press('Enter');
+  await expect(menu.getByRole('link', { name: 'Reliability engineering handbook' })).toBeVisible();
+  await menu.locator('summary').press('Escape');
+  await expect(menu.locator('summary')).toBeFocused();
+  await search.clear();
+  expect(await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+    return {
+      duplicates: ids.filter((id, i) => ids.indexOf(id) !== i),
+      broken: [...document.links].filter(link => !ids.includes(link.hash.slice(1))).map(link => link.href),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  })).toEqual({ duplicates: [], broken: [], overflow: 0 });
+});
+
+test('Ширина · реальные media queries, история и ссылки после смены темы', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/demo/?theme=dark&width=320#code-block');
+  const frame = page.frameLocator('iframe');
+  const column = frame.locator('.showcase');
+  const size = value => page.getByRole('button', { name: `${value} px` });
+  const check = async width => {
+    await expect(column).toHaveCSS('width', `${width}px`);
+    expect(await column.evaluate(el => {
+      const win = el.ownerDocument.defaultView;
+      return [win.innerWidth, win.matchMedia('(min-width: 768px)').matches, el.ownerDocument.documentElement.scrollWidth];
+    })).toEqual([width, width >= 768, width]);
+    const grid = frame.locator('.grid--2');
+    expect(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(width >= 768 ? 2 : 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  };
+  await check(320);
+  await expect(frame.locator('#code-block')).toBeInViewport();
+  await page.evaluate(() => { window.sameDocument = true; });
+  await frame.locator('.showcase > .header .theme-toggle').click();
+  await size(390).click();
+  await check(390);
+  await size(768).click();
+  await check(768);
+  await frame.getByRole('link', { name: 'Bash без кнопки' }).click();
+  await expect(page).toHaveURL(/\?theme=light&width=768#code-collapse$/);
+  expect(await page.evaluate(() => window.sameDocument)).toBe(true);
+  await page.goBack();
+  await expect(frame.locator('#code-block')).toBeInViewport();
+  await page.goBack();
+  await check(390);
+  await page.goForward();
+  await check(768);
+  await page.reload();
+  await check(768);
+  await expect(column).toHaveAttribute('data-theme', 'light');
+  await expect(frame.locator('#code-block')).toBeInViewport();
+  await page.getByRole('button', { name: 'Полная' }).click();
+  await expect(page.locator('#code-block')).toBeInViewport();
+  await size(320).click();
+  await check(320);
+});
+
+test('Сравнение · один раздел в двух окнах, независимая прокрутка', async ({ page }) => {
+  await page.goto('/demo/?width=390#dark-projects');
+  const light = page.frameLocator('iframe[title^="Светлая"]');
+  const dark = page.frameLocator('iframe[title^="Тёмная"]');
+  await expect(dark.locator('#dark-projects')).toBeInViewport();
+  await expect(light.locator('#light-projects')).toBeInViewport();
+  await dark.getByRole('link', { name: 'maintenance', exact: true }).click();
+  await expect(page).toHaveURL(/\?width=390#dark-maintenance$/);
+  await expect(light.locator('#light-maintenance')).toBeInViewport();
+  await dark.locator('body').evaluate(el => el.ownerDocument.defaultView.scrollTo(0, 0));
+  await expect(dark.locator('#dark-maintenance')).not.toBeInViewport();
+  await expect(light.locator('#light-maintenance')).toBeInViewport();
+  await page.getByRole('searchbox').fill('maintenance');
+  await page.locator('.demo-catalog a').click();
+  await expect(dark.locator('#dark-maintenance')).toBeInViewport();
+  const top = target => target.evaluate(el => el.getBoundingClientRect().top);
+  expect(Math.abs(await top(light.locator('#light-maintenance')) - await top(dark.locator('#dark-maintenance')))).toBeLessThan(2);
+});
+
 test('ThemeProvider · независимые scoped-темы и контролируемое значение', async ({ page }) => {
   await scene(page, 'providers', 'light', 1024);
   const toggles = page.getByRole('button', { name: 'Переключить тему' });

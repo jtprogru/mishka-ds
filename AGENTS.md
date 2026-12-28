@@ -47,6 +47,8 @@ src/styles/fonts.css → dist/styles/fonts-hugo.css (build.mjs) — абсолю
 
 `scripts/build.mjs` — единственный оркестратор, порядок шагов в нём существенный: знак → `check-css` → `tokens.json` → производные от токенов → копирование стилей → esbuild (ESM + CJS) → `.d.ts` → mermaid/chroma/unocss/cover/contrast → бандл витрины. `check-css` стоит до генерации именно потому, что `tokens.json` собирается регуляркой и битого синтаксиса не замечает, а браузер по правилу восстановления теряет объявление молча.
 
+`demo/examples.tsx` — общий список примеров для указателя, фильтра, ссылок на состояния и самой витрины. Добавляй пример вместе с JSX, ролями и ограничениями, не дублируй список в `demo/demo.tsx`. Идентификаторы и ссылки формируй через `id` и `href`: при сравнении у каждой темы свой префикс. `demo/demo.css` подключается и в оболочке, и в окнах фиксированной ширины. В пакет `demo/` не входит.
+
 CSS слоями, порядок `@import` в `src/styles/index.css` обязателен: `tokens → themes-scoped → compat → fonts → base → components-shell → components → code → slides → print-web → print-sheet`. `dist/styles/mishka-ds.css` — плоская склейка тех же слоёв для потребителей, не разворачивающих `@import` (конвертер design-sync, инлайнеры).
 
 React-слой собственных стилей не имеет. Компоненты выводят те же классы, что и Go-шаблоны темы `hugo-mishka` (`.callout--warn`, `.post-card__title`), поэтому `components.css` обслуживает и сайт, и превью. Добавляя компонент, добавляй класс в `components.css` (шапку, подвал и тогглер — в `components-shell.css`), а не инлайновые стили; публичный API экспортируется из `src/index.ts` (значение и тип отдельными `export`/`export type`).
