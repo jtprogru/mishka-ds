@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Badge,
@@ -49,19 +49,23 @@ spec:
     - name: app
       image: ghcr.io/jtprogru/mishka:0.1.0`;
 
-/** Одна колонка витрины. Рендерится дважды — в светлой и тёмной теме. */
-function Showcase({ theme }: { theme: Theme }) {
-  const nav = [
-    { label: 'Врезки', href: `#${theme}-callouts`, active: true },
-    { label: 'Код', href: `#${theme}-code` },
-    { label: 'Цитаты', href: `#${theme}-quotes` },
-    { label: 'Записи', href: `#${theme}-posts` },
-    { label: 'Проекты', href: `#${theme}-projects` },
-    { label: 'Слайды', href: `#${theme}-slides` },
-  ];
+const sections = {
+  callouts: 'Врезки', code: 'Код', quotes: 'Цитаты', posts: 'Записи', projects: 'Проекты', slides: 'Слайды',
+};
+
+function Showcase({ theme, anchor, onThemeChange }: {
+  theme: Theme;
+  anchor: string;
+  onThemeChange?: (theme: Theme) => void;
+}) {
+  const id = (name: string) => onThemeChange ? name : `${theme}-${name}`;
+  const nav = Object.entries(sections).map(([name, label]) => ({
+    label, href: `#${id(name)}`, active: anchor === id(name) || (name === 'code' && anchor === id('code-block')),
+  }));
+  const header = { nav, scrolled: true, showThemeToggle: !!onThemeChange, logoHref: '#' };
   return (
-    <ThemeProvider mode="scoped" defaultTheme={theme} className="showcase">
-      <SiteHeader scrolled nav={nav} mobileNav="auto" />
+    <ThemeProvider mode="scoped" theme={theme} onThemeChange={onThemeChange} className="showcase">
+      <SiteHeader {...header} mobileNav="auto" />
       <Container>
         <Breadcrumbs
           items={[
@@ -84,12 +88,12 @@ function Showcase({ theme }: { theme: Theme }) {
         <p>Шапка сверху выбирает режим по ширине. Ниже те же разделы в двух фиксированных режимах.</p>
         <div className="header-examples">
           <h3>Открытые разделы · inline</h3>
-          <SiteHeader scrolled mobileNav="inline" nav={nav} />
+          <SiteHeader {...header} mobileNav="inline" />
           <h3>Меню · menu</h3>
-          <SiteHeader scrolled mobileNav="menu" nav={nav} />
+          <SiteHeader {...header} mobileNav="menu" />
         </div>
 
-        <SectionTitle id={`${theme}-callouts`}>Врезки</SectionTitle>
+        <SectionTitle id={id('callouts')}>Врезки</SectionTitle>
         {calloutTypes.map((type) => (
           <Callout key={type} type={type} title={type}>
             <p>
@@ -99,8 +103,8 @@ function Showcase({ theme }: { theme: Theme }) {
           </Callout>
         ))}
 
-        <SectionTitle id={`${theme}-code`}>Код и клавиши</SectionTitle>
-        <CodeBlock lang="yaml" code={sample} />
+        <SectionTitle id={id('code')}>Код и клавиши</SectionTitle>
+        <CodeBlock id={id('code-block')} lang="yaml" code={sample} />
         <Prose>
           <p>
             Свернуть панель — <Kbd keys="Cmd+Shift+P" />, режим чтения — <Kbd keys={['f']} />.
@@ -110,7 +114,7 @@ function Showcase({ theme }: { theme: Theme }) {
           <CodeBlock lang="bash" code="$ hugo --gc --minify\nStart building sites …\nTotal in 842 ms" copyable={false} />
         </Collapse>
 
-        <SectionTitle id={`${theme}-quotes`}>Цитаты</SectionTitle>
+        <SectionTitle id={id('quotes')}>Цитаты</SectionTitle>
         <Prose>
           <Quote cite="из постмортема">
             <p>Митигируй раньше, чем чинишь. Root cause подождёт, пользователи — нет.</p>
@@ -138,7 +142,7 @@ function Showcase({ theme }: { theme: Theme }) {
           <Badge variant="pinned" />
         </p>
 
-        <SectionTitle id={`${theme}-posts`}>Карточки постов</SectionTitle>
+        <SectionTitle id={id('posts')}>Карточки постов</SectionTitle>
         <PostCard
           pinned
           title="Burn-rate — что тут не так"
@@ -158,7 +162,7 @@ function Showcase({ theme }: { theme: Theme }) {
           categories={[{ label: 'DevOps', href: '#', color: '#8839ef' }]}
         />
 
-        <SectionTitle id={`${theme}-projects`}>Проекты</SectionTitle>
+        <SectionTitle id={id('projects')}>Проекты</SectionTitle>
         <Grid>
           <ProjectCard name="srekit" href="#" lang="Go" status="featured" description="CLI для SRE-артефактов: постмортемы, runbook'и, SLO." />
           <ProjectCard name="hostsctl" href="#" lang="Rust" description="Управление /etc/hosts из терминала." />
@@ -218,7 +222,7 @@ function Showcase({ theme }: { theme: Theme }) {
           14.4×
         </p>
 
-        <SectionTitle id={`${theme}-slides`}>Слайды</SectionTitle>
+        <SectionTitle id={id('slides')}>Слайды</SectionTitle>
         <Prose>
           <p>Раскадровка 16:9. Шрифты и переносы проверяйте в самом докладе на Slidev.</p>
         </Prose>
@@ -281,20 +285,77 @@ function Showcase({ theme }: { theme: Theme }) {
   );
 }
 
-/* По умолчанию обе темы рядом. #light / #dark в адресе оставляют одну —
-   так удобнее снимать скриншоты и смотреть тему на узком экране. */
-const only = window.location.hash.replace('#', '');
-const themes: Theme[] = only === 'light' || only === 'dark' ? [only] : ['light', 'dark'];
-window.addEventListener('hashchange', () => {
-  if (['#light', '#dark', ''].includes(window.location.hash)) window.location.reload();
-});
+type Mode = Theme | 'compare';
+const modes = { light: 'Светлая', dark: 'Тёмная', compare: 'Сравнить' };
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <div className="split">
-      {themes.map((theme) => (
-        <Showcase key={theme} theme={theme} />
-      ))}
-    </div>
-  </StrictMode>,
-);
+function readView(): { mode: Mode; anchor: string } {
+  const url = new URL(location.href);
+  // Освобождаем фрагмент старой ссылки для навигации по разделам.
+  if (url.hash === '#light' || url.hash === '#dark') {
+    url.searchParams.set('theme', url.hash.slice(1));
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+  }
+  const theme = url.searchParams.get('theme');
+  const mode = theme === 'light' || theme === 'dark' ? theme : 'compare';
+  return { mode, anchor: url.hash.slice(1) };
+}
+
+const initialView = readView();
+
+function Demo() {
+  const [{ mode, anchor }, setView] = useState(initialView);
+  useEffect(() => {
+    const sync = () => setView(readView());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    // После отрисовки и восстановления прокрутки браузером при переходе назад.
+    if (!anchor) return;
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (location.hash === `#${anchor}`) document.getElementById(anchor)?.scrollIntoView();
+    }));
+  }, [mode, anchor]);
+
+  function select(next: Mode) {
+    if (mode === next) return;
+    const url = new URL(location.href);
+    if (next === 'compare') {
+      url.searchParams.delete('theme');
+      if (anchor) url.hash = `${mode}-${anchor}`;
+    } else {
+      url.searchParams.set('theme', next);
+      url.hash = anchor.replace(/^(light|dark)-/, '');
+    }
+    history.pushState(null, '', url);
+    setView(readView());
+  }
+
+  return (
+    <>
+      <div className="demo-modes" role="group" aria-label="Режим витрины" data-theme={mode === 'compare' ? 'light' : mode}>
+        {(Object.keys(modes) as Mode[]).map(value => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => select(value)}>
+            {modes[value]}
+          </button>
+        ))}
+      </div>
+      <div className={mode === 'compare' ? 'split' : undefined}>
+        {mode === 'compare' ? (
+          <>
+            <Showcase theme="light" anchor={anchor} />
+            <Showcase theme="dark" anchor={anchor} />
+          </>
+        ) : <Showcase theme={mode} anchor={anchor} onThemeChange={select} />}
+      </div>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><Demo /></StrictMode>);

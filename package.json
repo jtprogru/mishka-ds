@@ -59,7 +59,7 @@
     "test:tag": "node scripts/test-tag.mjs",
     "test:cards": "node scripts/test-cards.mjs",
     "test:fixtures": "esbuild tests/scenes.jsx --bundle --jsx=automatic --outfile=test-results/scenes.js",
-    "test:behavior": "playwright test tests/behavior.spec.mjs --output=test-results/behavior"
+    "test:behavior": "playwright test tests/behavior.spec.mjs tests/demo.spec.mjs --output=test-results/behavior"
   },
   "peerDependencies": {
     "highlight.js": ">=11",
