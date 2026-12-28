@@ -1,0 +1,32 @@
+{
+  "siteTitle": "Мишка на сервере",
+  "home": "На главную",
+  "homeWithTitle": "{title} — на главную",
+  "navigation": "Главная навигация",
+  "menu": "Меню",
+  "toggleTheme": "Переключить тему",
+  "breadcrumbs": "Хлебные крошки",
+  "pinned": "Закреплено",
+  "featured": "Рекомендую",
+  "active": "Активен",
+  "maintenance": "На поддержке",
+  "archived": "В архиве",
+  "updated": "актуализировано",
+  "copy": "Скопировать код",
+  "copyPending": "Копирование…",
+  "copyDone": "Скопировано",
+  "copyError": "Не удалось скопировать. Выделите текст и скопируйте вручную.",
+  "note": "Заметка",
+  "tip": "Совет",
+  "important": "Важно",
+  "warn": "Предупреждение",
+  "danger": "Осторожно",
+  "slideOverflow": "За полями",
+  "slideOverlap": "Пересечение",
+  "posts": {
+    "one": "{count} запись",
+    "few": "{count} записи",
+    "many": "{count} записей",
+    "other": "{count} записи"
+  }
+}

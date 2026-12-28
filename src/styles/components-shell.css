@@ -104,6 +104,7 @@
 .header__menu {
   position: relative;
   flex: none;
+  max-inline-size: 50cqi;
 }
 .header__menu summary {
   list-style: none;
@@ -120,7 +121,7 @@
 }
 .header__menu-panel {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + var(--gap-xs));
   width: max-content;
   min-width: min(200px, 100cqi - 2 * var(--gap-lg));

@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { LocaleSample } from './locale.mjs';
 import hljs from 'highlight.js/lib/common';
 import {
   BusinessCard, Callout, CodeBlock, Collapse, CompactCard, Container, CtaCard, Deck, Grid, PageHeader, PostCard,
@@ -78,7 +79,7 @@ function Contrast() {
     <Tag variant="category" color="#d20f39" href="#sre">SRE</Tag>
     <Tag variant="cloud" count={0} href="#cloud">Облако</Tag>
     <CodeBlock code={command} lang="bash" filename="Rollback.sh" />
-    {['featured', 'maintenance', 'archived'].map(status =>
+    {['active', 'featured', 'maintenance', 'archived'].map(status =>
       <ProjectCard key={status} name={status} status={status} lang="Go" href={`#${status}`} />)}
     <PostCard title="Дежурства" pinned date="14 марта" href="#post" />
     <CompactCard title="Архив" meta="14 марта" href="#archive" />
@@ -185,6 +186,10 @@ const scenes = {
     <SlideFact value="99,95 %" caption="Доступность за 30 дней" /></Deck>,
 };
 const root = document.getElementById('scene');
-flushSync(() => createRoot(root).render(
-  <ThemeProvider defaultTheme={document.documentElement.dataset.theme}>{scenes[root.dataset.name]}</ThemeProvider>,
-));
+if (root.dataset.name === 'locale') {
+  hydrateRoot(root, <LocaleSample />, { onRecoverableError(error) { throw error; } });
+} else {
+  flushSync(() => createRoot(root).render(
+    <ThemeProvider defaultTheme={document.documentElement.dataset.theme}>{scenes[root.dataset.name]}</ThemeProvider>,
+  ));
+}

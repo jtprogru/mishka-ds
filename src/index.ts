@@ -9,6 +9,9 @@
  *   import '@jtprogru/mishka-ds/styles.css';
  */
 
+export { LocaleProvider, useLocale } from './components/LocaleProvider';
+export type { LocaleProviderProps, LocaleValue, Messages } from './components/LocaleProvider';
+
 export { ThemeProvider, useTheme } from './components/ThemeProvider';
 export type { Theme, ThemeProviderProps, ThemeContextValue } from './components/ThemeProvider';
 

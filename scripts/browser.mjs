@@ -66,8 +66,9 @@ export async function fixture(page, markup, theme = 'light', options) {
   // Подменяем только HTML: CSS и относительные URL шрифтов остаются на одном origin.
   const html = route => route.fulfill({
     contentType: 'text/html; charset=utf-8',
+    // WebKit при перехвате запроса может отбросить charset из Content-Type.
     body: `<!doctype html><html lang="ru" data-theme="${theme}">
-      <link rel="stylesheet" href="/dist/styles/mishka-ds.css"><body>${markup}</body></html>`,
+      <meta charset="utf-8"><link rel="stylesheet" href="/dist/styles/mishka-ds.css"><body>${markup}</body></html>`,
   });
   // С times: 1 перехват снимается во время загрузки CSS, и Chromium иногда зависает.
   await page.route('/fixture', html);

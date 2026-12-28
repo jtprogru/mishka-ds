@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { useLocale } from './LocaleProvider';
 import { useTheme } from './ThemeProvider';
 import {
   MARK_HEIGHT,
@@ -93,14 +94,15 @@ export interface ThemeToggleProps extends HTMLAttributes<HTMLButtonElement> {
  * по атрибуту на <html>. Здесь состояний два: React знает текущую тему явно,
  * а «авто» — это вопрос загрузчика страницы, а не компонента.
  */
-export function ThemeToggle({ label = 'Переключить тему', className, ...rest }: ThemeToggleProps) {
+export function ThemeToggle({ label, className, ...rest }: ThemeToggleProps) {
+  const { messages } = useLocale(rest.lang);
   const { theme, toggleTheme } = useTheme();
   return (
     <button
       type="button"
       className={cx('theme-toggle', className)}
       onClick={toggleTheme}
-      aria-label={label}
+      aria-label={label ?? messages.toggleTheme}
       aria-pressed={theme === 'dark'}
       {...rest}
     >
@@ -148,9 +150,9 @@ export interface SiteHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
 
 /** Шапка сайта: знак, название, навигация, переключатель темы. */
 export function SiteHeader({
-  title = 'Мишка на сервере',
+  title: suppliedTitle,
   logoHref = '/',
-  logoLabel = typeof title === 'string' && title ? `${title} — на главную` : 'На главную',
+  logoLabel,
   mobileNav = 'menu',
   nav = [],
   actions,
@@ -159,6 +161,10 @@ export function SiteHeader({
   className,
   ...rest
 }: SiteHeaderProps) {
+  const { messages } = useLocale(rest.lang);
+  const title = suppliedTitle === undefined ? messages.siteTitle : suppliedTitle;
+  const home = typeof title === 'string' && title
+    ? messages.homeWithTitle.replace('{title}', () => title) : messages.home;
   const inner = useRef<HTMLDivElement>(null);
   const links = useRef<HTMLElement>(null);
   const tools = useRef<HTMLDivElement>(null);
@@ -210,17 +216,17 @@ export function SiteHeader({
       {...rest}
     >
       <div className="container header__inner" ref={inner}>
-        <a className="header__logo" href={logoHref} aria-label={logoLabel}>
+        <a className="header__logo" href={logoHref} aria-label={logoLabel ?? home}>
           <BearMark size={32} className="header__logo-icon" />
           <span className="header__logo-text">{title}</span>
         </a>
         <div className="header__actions">
           {items.length > 0 && (
-            <nav ref={links} className="header__nav" aria-label="Главная навигация">{items}</nav>
+            <nav ref={links} className="header__nav" aria-label={messages.navigation}>{items}</nav>
           )}
           <div className="header__tools" ref={tools}>
             {actions}
-            {showThemeToggle ? <ThemeToggle /> : null}
+            {showThemeToggle ? <ThemeToggle label={messages.toggleTheme} /> : null}
           </div>
           {items.length > 0 && (
             <details
@@ -233,10 +239,10 @@ export function SiteHeader({
                 event.currentTarget.querySelector('summary')?.focus();
               }}
             >
-              <summary>Меню</summary>
+              <summary>{messages.menu}</summary>
               <nav
                 className="header__menu-panel"
-                aria-label="Главная навигация"
+                aria-label={messages.navigation}
                 onClick={(event) => {
                   if ((event.target as Element).closest('a') && menu.current) menu.current.open = false;
                 }}

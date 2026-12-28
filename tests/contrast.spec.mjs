@@ -46,7 +46,7 @@ function pixels(node) {
 const cases = [
   ['.header__nav', 'a', 'a'],
   ...['tag', 'plain', 'sre', 'cloud'].map(name => [`a[href="#${name}"]`, ':scope', ':scope', ...(name === 'cloud' ? ['.tag__count'] : [])]),
-  ...['featured', 'maintenance', 'archived'].map(status => [
+  ...['active', 'featured', 'maintenance', 'archived'].map(status => [
     `.proj-card:has(.proj-card__badge--${status})`, 'a', '.proj-card__badge', '.proj-card__lang',
   ]),
   ['.post-card', 'a', '.badge--pinned', '.post-card__meta', '.post-card__title a'],

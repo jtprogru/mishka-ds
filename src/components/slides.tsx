@@ -2,6 +2,7 @@ import {
   createContext, useContext, useEffect, useRef, useState,
   type HTMLAttributes, type ReactNode, type RefObject,
 } from 'react';
+import { useLocale, type Messages } from './LocaleProvider';
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ');
@@ -49,6 +50,7 @@ export function Slide({
   children,
   ...rest
 }: SlideProps) {
+  const { locale, messages } = useLocale(rest.lang);
   const inspectDeck = useContext(InspectDeck);
   const canvas = useRef<HTMLDivElement>(null);
   return (
@@ -58,19 +60,19 @@ export function Slide({
         {footer || page !== undefined ? (
           <div className="slide__footer">
             <span>{footer}</span>
-            {page !== undefined ? <span className="slide__page">{page}</span> : null}
+            {page !== undefined ? <span className="slide__page">{typeof page === 'number' ? page.toLocaleString([locale, 'ru']) : page}</span> : null}
           </div>
         ) : null}
         {mascot ? <div className="slide__mascot">{mascot}</div> : null}
       </div>
-      {(inspect ?? inspectDeck) && <SlideWarning canvas={canvas} />}
+      {(inspect ?? inspectDeck) && <SlideWarning canvas={canvas} messages={messages} />}
     </section>
   );
 }
 
 const zones = ':is(.slide__body, .slide__col, .slide__footer, .slide__mascot)';
 
-function inspectCanvas(canvas: HTMLElement) {
+function inspectCanvas(canvas: HTMLElement, messages: Messages) {
   const box = canvas.getBoundingClientRect();
   if (!box.width) return '';
   const scale = box.width / canvas.offsetWidth;
@@ -91,13 +93,13 @@ function inspectCanvas(canvas: HTMLElement) {
     if (rect.left < limit.left - scale || rect.top < limit.top - scale ||
         rect.right > limit.right + scale || rect.bottom > limit.bottom + scale ||
         (el.matches(zones) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))) {
-      warnings.add('За полями');
+      warnings.add(messages.slideOverflow);
     }
     for (const [other, b] of measured) {
       if (other.contains(el)) continue;
       if (rect.left < b.right - scale && rect.right > b.left + scale &&
           rect.top < b.bottom - scale && rect.bottom > b.top + scale) {
-        warnings.add('Пересечение');
+        warnings.add(messages.slideOverlap);
       }
     }
     measured.set(el, rect);
@@ -105,11 +107,11 @@ function inspectCanvas(canvas: HTMLElement) {
   return [...warnings].join(' · ');
 }
 
-function SlideWarning({ canvas }: { canvas: RefObject<HTMLDivElement | null> }) {
+function SlideWarning({ canvas, messages }: { canvas: RefObject<HTMLDivElement | null>; messages: Messages }) {
   const [message, setMessage] = useState('');
   useEffect(() => {
     const el = canvas.current!;
-    const check = () => setMessage(inspectCanvas(el));
+    const check = () => setMessage(inspectCanvas(el, messages));
     const resize = new ResizeObserver(check);
     const observe = () => {
       resize.disconnect();
@@ -127,7 +129,7 @@ function SlideWarning({ canvas }: { canvas: RefObject<HTMLDivElement | null> }) 
       edits.disconnect();
       el.removeEventListener('transitionend', check);
     };
-  }, [canvas]);
+  }, [canvas, messages]);
   return message ? <output className="slide__warning">{message}</output> : null;
 }
 

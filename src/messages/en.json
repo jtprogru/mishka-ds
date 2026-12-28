@@ -1,0 +1,30 @@
+{
+  "siteTitle": "Mishka on the Server",
+  "home": "Home",
+  "homeWithTitle": "{title} — home",
+  "navigation": "Main navigation",
+  "menu": "Menu",
+  "toggleTheme": "Toggle theme",
+  "breadcrumbs": "Breadcrumbs",
+  "pinned": "Pinned",
+  "featured": "Featured",
+  "active": "Active",
+  "maintenance": "Maintenance",
+  "archived": "Archived",
+  "updated": "updated",
+  "copy": "Copy code",
+  "copyPending": "Copying…",
+  "copyDone": "Copied",
+  "copyError": "Could not copy. Select the text and copy it manually.",
+  "note": "Note",
+  "tip": "Tip",
+  "important": "Important",
+  "warn": "Warning",
+  "danger": "Caution",
+  "slideOverflow": "Outside margins",
+  "slideOverlap": "Overlap",
+  "posts": {
+    "one": "{count} post",
+    "other": "{count} posts"
+  }
+}

@@ -3,7 +3,7 @@ import { compositions, EngineeringSlides } from './engineering';
 import { Resume } from './resume';
 import {
   Badge, BusinessCard, Callout, CodeBlock, Collapse, CompactCard, CtaCard, Deck, Grid, Icon,
-  Kbd, PostCard, ProjectCard, Prose, Quote, SiteHeader, SlideBullets, SlideCover, SlideFact,
+  Kbd, LocaleProvider, PostCard, ProjectCard, Prose, Quote, SiteHeader, SlideBullets, SlideCover, SlideFact,
   SlideOutro, SlideQuote, SlideSection, SlideStatement, SlideTwoCols, Tag, ThinPlace,
   type SiteHeaderProps,
 } from '../src/index';
@@ -180,13 +180,27 @@ export const examples: Example[] = [
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',
     states: { featured: 'featured', active: 'active', maintenance: 'maintenance', archived: 'archived' },
-    roles: '--bg-elev, --status-featured-*, --status-maintenance-*, --status-archived-*', jsx: '<ProjectCard name="srekit" href="#code" status="featured" />',
-    note: 'Вся карточка — одна ссылка. Для длинного статуса используйте statusLabel: он переносится на узком экране.',
+    roles: '--bg-elev, --status-active-*, --status-featured-*, --status-maintenance-*, --status-archived-*', jsx: '<ProjectCard name="srekit" href="#code" featured status="active" />',
+    note: 'Рекомендация не меняет статус. Без status и statusLabel метки состояния нет.',
     render: ({ id, href }) => <Grid>
       <ProjectCard id={id('featured')} name="srekit" href={href('posts')} lang="Go" status="featured" description="CLI для SRE-артефактов: постмортемы, runbook’и, SLO." />
-      <ProjectCard id={id('active')} name="hostsctl" href={href('code')} lang="Rust" description="Управление /etc/hosts из терминала." />
+      <ProjectCard id={id('active')} name="hostsctl" href={href('code')} lang="Rust" status="active" description="Управление /etc/hosts из терминала." />
       <ProjectCard id={id('maintenance')} name="old-thing" href={href('callout-warn')} lang="Python" status="maintenance" statusLabel="Только исправления ошибок" description="Живёт, но новых фич не будет." />
       <ProjectCard id={id('archived')} name="dead-thing" href={href('quotes')} lang="Perl" status="archived" description="Закрыт, оставлен для истории." />
+    </Grid>,
+  },
+  {
+    group: 'Сценарии', key: 'locales', title: 'Два языка', name: 'LocaleProvider',
+    states: { 'locale-ru': 'Русский', 'locale-en': 'English · en-GB' }, roles: '--status-featured-*, --status-maintenance-*, --code-toolbar-*',
+    jsx: '<LocaleProvider locale="en-GB"><ProjectCard name="srekit" href="#projects" featured status="maintenance" /></LocaleProvider>',
+    note: 'Один проект, две локали. Словарь меняет подписи и сообщения копирования, но не название, стек и команду.',
+    render: ({ id, href }) => <Grid>
+      {['ru', 'en-GB'].map(locale => <LocaleProvider key={locale} locale={locale} id={id(locale === 'ru' ? 'locale-ru' : 'locale-en')}>
+        <h3>{locale === 'ru' ? 'Русский' : 'English'}</h3>
+        <ProjectCard name="srekit" href={href('projects')} lang="Go" featured status="maintenance" />
+        <CodeBlock lang="bash" code="srekit --help" />
+        <Tag variant="cloud" href={href('posts')} count={21}>SRE</Tag>
+      </LocaleProvider>)}
     </Grid>,
   },
   {

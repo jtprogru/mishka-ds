@@ -219,6 +219,8 @@
   --tag-category-fg: var(--fg);
   --tag-category-bg: var(--bg-sunken);
 
+  --status-active-fg: var(--fg);
+  --status-active-bg: var(--bg-sunken);
   --status-featured-fg: var(--fg);
   --status-featured-bg: var(--accent-soft);
   --status-maintenance-fg: var(--c-warn-text);

@@ -1,4 +1,5 @@
 import type { ElementType, HTMLAttributes, ReactNode } from 'react';
+import { useLocale } from './LocaleProvider';
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(' ');
@@ -100,9 +101,10 @@ export interface BreadcrumbsProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Хлебные крошки. Последний элемент — текущая страница, ссылкой не делается. */
-export function Breadcrumbs({ items, label = 'Хлебные крошки', className, ...rest }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label, className, ...rest }: BreadcrumbsProps) {
+  const { messages } = useLocale(rest.lang);
   return (
-    <nav className={cx('breadcrumbs', className)} aria-label={label} {...rest}>
+    <nav className={cx('breadcrumbs', className)} aria-label={label ?? messages.breadcrumbs} {...rest}>
       <ol className="breadcrumbs__list">
         {items.map((item, i) => {
           const last = i === items.length - 1;
