@@ -37,6 +37,30 @@ async function astro(page, theme) {
   await expect(page.locator('.site-header')).toBeHidden();
 }
 
+async function engineering(page, theme) {
+  // Третий слайд: при смене темы Mermaid должен перерисовать уже открытый SVG.
+  await page.route(/\/(3|7)$/, route => route.continue({ url: new URL('/', route.request().url()).href }));
+  await page.goto('/3');
+  const diagram = page.locator('#slide-content .slidev-layout:visible .mermaid svg');
+  await expect(diagram.locator('.node > rect.label-container')).toHaveCount(3);
+  const arrow = diagram.locator('.flowchart-link').first();
+  await expect(arrow).toHaveCSS('stroke', rgb(tokens.color[theme]['fg-muted']));
+  await page.keyboard.press('d');
+  const next = theme === 'light' ? 'dark' : 'light';
+  await expect(page.locator('html')).toContainClass(next);
+  await expect(arrow).toHaveCSS('stroke', rgb(tokens.color[next]['fg-muted']));
+
+  await page.goto('/7');
+  const diff = page.locator('#slide-content .slidev-layout.code:visible pre');
+  await expect(diff).toContainText('max_retries=0');
+  expect(await diff.evaluate(el => {
+    const layout = el.closest('.slidev-layout');
+    const before = el.clientHeight;
+    el.querySelector('code').lastElementChild.append('x'.repeat(180));
+    return el.clientHeight > before && el.scrollWidth <= el.clientWidth && layout.scrollWidth <= layout.clientWidth;
+  })).toBe(true);
+}
+
 async function slides(page) {
   const canvas = page.locator('#slide-content');
   await expect(canvas).toHaveCSS('width', tokens.size['slide-width']);
@@ -67,9 +91,12 @@ await withBrowser(async newPage => {
       else await astro(page, theme);
     } else {
       await page.addInitScript(() => localStorage.setItem('slidev-wake-lock', 'false'));
-      await page.goto('/');
-      await expect(page.locator('html')).toContainClass(theme);
-      await slides(page);
+      if (consumer === 'engineering') await engineering(page, theme);
+      else {
+        await page.goto('/');
+        await expect(page.locator('html')).toContainClass(theme);
+        await slides(page);
+      }
     }
     await page.close();
   }

@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect } from 'playwright/test';
+import { ready } from '../scripts/browser.mjs';
 import { scene, test } from './browser.mjs';
 
 // Сравниваем в координатах исходника: каждый фрагмент строки, поля, подвал и маскот.
@@ -14,6 +16,17 @@ function geometry(slides) {
     return rects.flatMap(r => [r.x - box.x, r.y - box.y, r.width, r.height].map(n => n / scale));
   });
 }
+
+function expectSameGeometry(original, current, context) {
+  current.forEach((rects, i) => {
+    const label = `${context}, слайд ${i + 1}`;
+    expect(rects.length, label).toBe(original[i].length);
+    expect(Math.max(...rects.map((v, j) => Math.abs(v - original[i][j]))), label).toBeLessThan(0.2);
+  });
+}
+
+const talk = readFileSync(new URL('../skills/mishka-deck/examples/engineering.md', import.meta.url), 'utf8');
+const titles = [...talk.matchAll(/^# (.+)$/gm)].map(match => match[1]);
 
 for (const theme of ['light', 'dark']) {
   test(`Deck · поля и переносы восьми композиций · ${theme}`, async ({ page }) => {
@@ -33,11 +46,7 @@ for (const theme of ['light', 'dark']) {
         expect(box.height).toBeCloseTo(width * 9 / 16, 1);
         const current = await slides.evaluateAll(geometry);
         original ??= current;
-        current.forEach((rects, i) => {
-          const label = `${layout}, ${width}px, слайд ${i + 1}`;
-          expect(rects.length, label).toBe(original[i].length);
-          expect(Math.max(...rects.map((v, j) => Math.abs(v - original[i][j]))), label).toBeLessThan(0.2);
-        });
+        expectSameGeometry(original, current, `${layout}, ${width}px`);
         await expect(page.locator('.slide__warning:visible')).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       }
@@ -46,13 +55,56 @@ for (const theme of ['light', 'dark']) {
       await expect(page).toHaveURL(/#contact$/);
     }
   });
+
+  test(`Инженерный доклад · холст, раскадровка и подписи · ${theme}`, async ({ page }) => {
+    await page.goto(`/demo/?theme=${theme}#latency-chart`);
+    await ready(page);
+    const deck = page.locator('.engineering');
+    const slides = deck.locator('.slide');
+    const toggle = page.getByRole('button', { name: 'По одному в ряд' });
+    await toggle.click();
+    await deck.evaluate(el => { el.style.width = '980px'; });
+    await expect(slides.first()).toHaveCSS('width', '980px');
+    await expect(slides.locator('.slide__title')).toHaveText(titles);
+    await expect(slides.locator('.slide__page')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
+    await expect(deck.locator('.slide__warning')).toHaveCount(0);
+    const original = await slides.evaluateAll(geometry);
+    await toggle.click();
+    await expect(deck).toHaveClass(/deck--storyboard/);
+    expect((await slides.first().boundingBox()).width).toBeLessThan(490);
+    expectSameGeometry(original, await slides.evaluateAll(geometry), theme);
+    await expect(deck.locator('.slide__warning')).toHaveCount(0);
+
+    // inspect проверяет SVG как единый блок, но не его внутренние подписи.
+    for (const svg of await deck.locator('svg').all()) {
+      expect(await svg.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const labels = [...el.querySelectorAll('text')].map(t => t.getBoundingClientRect());
+        return labels.every((a, i) => a.left >= box.left && a.right <= box.right && a.top >= box.top && a.bottom <= box.bottom &&
+          labels.slice(i + 1).every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
+      })).toBe(true);
+    }
+    await expect(deck.locator('.engineering-flow [stroke-dasharray]')).toBeVisible();
+    const chart = deck.locator('.engineering-chart');
+    await expect(chart.locator('circle')).toHaveCount(6);
+    // У горизонтального пути getBoundingClientRect().height === 0 даже со штрихом.
+    await expect(chart.locator('[stroke-dasharray]')).toHaveCSS('stroke', /^rgb\(/);
+    await expect(chart).toContainText('Цель 300');
+    await expect(chart).toContainText('p95 · 180');
+    await expect(deck.locator('del')).toHaveText(/^- .*max_retries=2/);
+    await expect(deck.locator('ins')).toHaveText(/^\+ .*max_retries=0/);
+    const diff = deck.locator('pre');
+    await diff.locator('ins').evaluate(el => { el.textContent += 'x'.repeat(180); });
+    expect(await diff.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight > 4 * parseFloat(getComputedStyle(el).lineHeight))).toBe(true);
+    await expect(deck.locator('.slide__warning')).toHaveCount(0);
+  });
 }
 
 test('Витрина · в окне 320 px обе раскадровки помещаются в колонку 288 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/demo/#light-slides');
   const slides = page.locator('.deck--storyboard .slide');
-  await expect(slides).toHaveCount(16);
+  await expect(slides).toHaveCount(30);
   await page.evaluate(() => document.fonts.ready);
   expect(await slides.evaluateAll(els => els.every(el => el.clientWidth === 288 && el.clientHeight === 162))).toBe(true);
   await expect(page.locator('.slide__warning')).toHaveCount(0);
