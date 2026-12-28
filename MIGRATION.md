@@ -49,6 +49,8 @@ python3 scripts/mermaid-prerender.py --check
 hugo --config hugo.yaml --destination public-after --minify
 ```
 
+В `render-codeblock.html` можно оставить язык и кнопку прямыми потомками `.codeblock`: сетка ставит их над `.highlight`. В React они внутри `.codeblock__toolbar`. Для своих стилей используй `.codeblock .codeblock__copy`, а не селектор прямого потомка. Новый `filename` и сообщения об отказе Clipboard API относятся к React, скрипт копирования Hugo остаётся у темы.
+
 Проверь SHA в `VERSION`, шесть ссылок меню, архив, поиск и статью с оглавлением, кодом, врезками и схемой в обеих темах. `--check` проверяет наличие пререндеров, а не свежесть палитры. Если изменились конфиги, перед сборкой выполни `python3 scripts/mermaid-prerender.py --force` (нужен Mermaid CLI через `npx`), просмотри и сохрани новые пререндеры вместе с обновлением блога.
 
 Чтобы передать изменения, сначала зафиксируй результат синхронизации в **теме**, затем обнови указатель `themes/mishka` в **блоге**. Один `git add themes/mishka` не переносит незакоммиченные правки темы.

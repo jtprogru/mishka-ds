@@ -1209,8 +1209,14 @@ h6:hover .heading-anchor { opacity: 1; }
   overflow: hidden;
 }
 
-/* У Hugo вместо прямого pre — обёртка Chroma. */
-.codeblock > :is(pre, .highlight, .codeblock__status) { grid-column: 1 / -1; }
+/* У Hugo язык и кнопка остаются в сетке без панели, код обёрнут в .highlight. */
+.codeblock > :is(pre, .highlight, .codeblock__toolbar, .codeblock__status) { grid-column: 1 / -1; }
+.codeblock__toolbar {
+  display: flex;
+  align-items: center;
+  background: var(--code-toolbar-bg, var(--code-bg));
+  color: var(--code-toolbar-fg, var(--code-fg));
+}
 .codeblock__status {
   padding-inline: var(--gap-md);
   font-size: var(--fs-sm);
@@ -1243,16 +1249,17 @@ h6:hover .heading-anchor { opacity: 1; }
   font-size: inherit;
 }
 
-.codeblock__lang {
+.codeblock__lang, .codeblock__filename {
   justify-self: start;
   margin: var(--gap-sm) var(--gap-md);
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--code-fg);
-  text-transform: lowercase;
   letter-spacing: 0.02em;
 }
+.codeblock__lang { text-transform: lowercase; }
+.codeblock__filename { flex: 1; }
+.codeblock__lang + .codeblock__filename { margin-inline-start: 0; }
 
 /* Кнопка copy */
 .codeblock__copy {
@@ -1265,15 +1272,17 @@ h6:hover .heading-anchor { opacity: 1; }
   justify-content: center;
   padding: 0;
   border: 1px solid transparent;
-  background: color-mix(in srgb, var(--code-fg) 8%, transparent);
-  color: var(--code-fg);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
+.codeblock__toolbar .codeblock__copy { flex: none; margin-inline-start: auto; }
+.codeblock__copy[aria-disabled="true"] { cursor: progress; }
 .codeblock__copy:hover {
-  background: color-mix(in srgb, var(--code-fg) 18%, transparent);
-  border-color: color-mix(in srgb, var(--code-fg) 25%, transparent);
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
 }
 .codeblock__copy:focus-visible {
   outline: 2px solid var(--accent);
@@ -1282,7 +1291,6 @@ h6:hover .heading-anchor { opacity: 1; }
 .codeblock__copy.is-done {
   background: color-mix(in srgb, var(--c-tip) 35%, transparent);
   border-color: var(--c-tip);
-  color: var(--code-fg);
 }
 
 @media (prefers-reduced-motion: reduce) {

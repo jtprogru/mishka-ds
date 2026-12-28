@@ -50,7 +50,7 @@ const cases = [
   ]),
   ['.post-card', 'a', '.badge--pinned', '.post-card__meta', '.post-card__title a'],
   ['.lp-card', 'a', '.lp-card__date'],
-  ['.codeblock', null, '.codeblock__lang'],
+  ['.codeblock', null, '.codeblock__lang', '.codeblock__filename'],
   ...['plain', 'prose'].flatMap(context => [
     ...['note', 'tip', 'important', 'warn', 'danger'].map(type => [
       `#${context} .callout--${type}`, 'a', '.callout__title', '.callout__content p', 'a',

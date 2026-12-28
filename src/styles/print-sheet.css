@@ -31,6 +31,8 @@
   --code-bg: var(--paper-code-bg);
   --code-inline-bg: var(--paper-code-bg);
   --code-fg: var(--paper-fg);
+  --code-toolbar-bg: var(--code-bg);
+  --code-toolbar-fg: var(--code-fg);
 }
 
 .sheet {

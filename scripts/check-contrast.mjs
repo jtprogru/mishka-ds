@@ -60,6 +60,7 @@ const commonPairs = [
   ['fg', 'accent-soft', 'тег при наведении / фон пилюли', AA_NORMAL],
   ['fg-subtle', 'bg', 'тихие подписи / фон', AA_NORMAL],
   ['code-fg', 'code-bg', 'код / подложка кода', AA_NORMAL],
+  ['code-toolbar-fg', 'code-toolbar-bg', 'язык и имя файла / панель кода', AA_NORMAL],
   ...['note', 'tip', 'important', 'warn', 'danger'].map(type =>
     [`c-${type}-text`, 'bg-elev', `токен c-${type}-text / bg-elev`, AA_NORMAL]),
   ['accent', 'bg', 'ссылка / фон страницы', AA_NORMAL],
