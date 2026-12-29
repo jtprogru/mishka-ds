@@ -105,7 +105,7 @@ for (const [role, { classes, note }] of Object.entries(ROLES)) {
 out.push(`/* Начертание — второй различитель к цвету. */
 ${sel(ITALIC)} { font-style: italic; }
 
-${sel(BOLD)} { font-weight: 700; }
+${sel(BOLD)} { font-weight: var(--fw-bold); }
 `);
 
 out.push(`/* Ошибка разбора и диффы: тут цвет несёт смысл, поэтому берётся не из

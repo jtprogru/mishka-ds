@@ -22,13 +22,13 @@
   border-radius: var(--radius-md);
 }
 .demo-modes button:hover, .demo-catalog [aria-current] { text-decoration: underline; }
-.demo-modes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
+.demo-modes button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: var(--fw-bold); }
 .demo-tools :is(button, input):focus-visible, .demo-notes summary:focus-visible, .showcase .section-title:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .demo-catalog { margin-top: var(--gap-md); font-size: var(--fs-sm); }
-.demo-catalog label { font-weight: 600; }
+.demo-catalog label { font-weight: var(--fw-bold); }
 .demo-catalog input {
   min-width: 0;
   flex: 1 1 auto;
@@ -36,7 +36,7 @@
   background: var(--bg);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
 }
 .demo-catalog input::placeholder { color: var(--fg-muted); }
 .demo-catalog [role="status"] { margin-top: var(--gap-md); }
@@ -73,7 +73,7 @@
 .demo-tags { gap: var(--gap-xs); }
 .demo-palette span { flex: 1 1 auto; font-size: var(--fs-sm); text-align: center; }
 .demo-palette i { display: block; height: var(--gap-lg); border-radius: var(--radius-sm); }
-.demo-display { line-height: var(--lh-tight); font-weight: 700; }
+.demo-display { line-height: var(--lh-tight); font-weight: var(--fw-bold); }
 .demo-display p:first-child { font-size: var(--fs-display-sm); }
 .demo-display p:last-child { font-size: var(--fs-display-lg); color: var(--accent-600); }
 .demo-article, .demo-formats { max-width: var(--content-width); }
@@ -107,10 +107,12 @@
   border-radius: var(--radius-md);
   color: var(--code-fg);
   background: var(--code-bg);
-  font: var(--fs-md) / var(--lh-loose) var(--font-mono);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: var(--lh-loose);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .engineering-diff code { font: inherit; }
 .engineering-diff del { text-decoration: none; }
-.engineering-diff ins { font-weight: 700; text-decoration: underline; }
+.engineering-diff ins { font-weight: var(--fw-bold); text-decoration: underline; }

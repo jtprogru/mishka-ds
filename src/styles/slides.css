@@ -84,7 +84,7 @@
 .slide__title {
   margin: 0 0 var(--gap-md);
   font-size: var(--fs-3xl);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -112,7 +112,7 @@
 .slide__subtitle {
   margin: 0 0 var(--gap-sm);
   font-size: var(--fs-xl);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
 }
 
@@ -167,7 +167,7 @@
 .slide--cover .slide__lede,
 .slide--section .slide__lede {
   font-size: var(--fs-xl);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 /* Засечка под заголовком раздела: зритель видит, что начался новый акт.
@@ -208,7 +208,7 @@
 .slide--metric .slide__lede {
   margin: 0;
   font-size: var(--fs-xl);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   color: var(--fg-muted);
 }
 

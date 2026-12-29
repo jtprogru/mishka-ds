@@ -26,6 +26,7 @@ run(process.execPath, ['scripts/gen-mark-geometry.mjs']);
       замечает и тихо теряет объявление. Проверка стоит здесь, чтобы сборка
       падала раньше, чем потерянный токен доедет до превью и до прода. */
 run(process.execPath, ['scripts/check-css.mjs']);
+run(process.execPath, ['scripts/gen-fonts.mjs', '--check']);
 run(process.execPath, ['scripts/check-messages.mjs']);
 cpSync(r('src/messages'), r('dist/messages'), { recursive: true });
 

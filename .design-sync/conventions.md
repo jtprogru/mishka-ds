@@ -35,7 +35,7 @@
 | Кегль | `--fs-xs` … `--fs-4xl`, плюс `--fs-display-sm/md/lg` |
 | Отступы | `--gap-xs`, `--gap-sm`, `--gap-md`, `--gap-lg`, `--gap-xl`, `--gap-2xl` |
 | Радиусы | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-pill` |
-| Шрифты | `--font-sans` — IBM Plex Sans 400/700, включая курсив. `--font-mono` — Iosevka 400/700, курсив только 400. `--font-serif` — системный стек, без файлов в пакете |
+| Шрифты | `--font-sans` — IBM Plex Sans, `--font-mono` — Iosevka. У обеих `--fw-regular` (400) и `--fw-bold` (700), прямые и курсивные. Вес 600 не поставляется. `--font-serif` — системный стек, без файлов в пакете |
 | Ширины | `--content-width` (720px), `--container-width` (1200px) |
 
 Пример своей обвязки:

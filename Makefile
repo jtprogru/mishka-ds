@@ -39,8 +39,9 @@ cover: ## Пересобрать assets/cover.svg (обложка README и со
 fonts: ## Пересобрать сабсеты шрифтов в fonts/ (нужен pyftsubset)
 	$(NODE) scripts/gen-fonts.mjs
 
-css: ## Структурная проверка таблиц стилей (баланс комментариев, разбор tokens.css)
+css: ## Структура CSS, начертания и файлы шрифтов
 	$(NODE) scripts/check-css.mjs
+	$(NODE) scripts/gen-fonts.mjs --check
 
 contrast: ## Сверить JSON с tokens.css и проверить пары токенов без записи
 	$(NPM) run contrast

@@ -80,16 +80,28 @@ function checkTokenDeclarations(file, src) {
   });
 }
 
+function checkFontUse(file, src) {
+  const css = stripComments(src);
+  for (const [, prop, value] of css.matchAll(/(?:^|[;{])\s*(font(?:-weight|-style)?)\s*:\s*([^;}]+?)\s*(?=[;}])/gi)) {
+    if (value === 'inherit') continue;
+    if (prop === 'font-weight' && /^var\(--fw-(regular|bold)\)$/.test(value)) continue;
+    if (prop === 'font-style' && ['normal', 'italic'].includes(value)) continue;
+    problem(file, `${prop}: ${value} — используй --fw-regular / --fw-bold и normal / italic`);
+  }
+}
+
 console.log('=== структура таблиц стилей ===');
 const files = readdirSync(stylesDir).filter((f) => f.endsWith('.css'));
 for (const file of files) {
   const src = readFileSync(resolve(stylesDir, file), 'utf8');
   checkComments(file, src);
   if (file === 'tokens.css') checkTokenDeclarations(file, src);
+  if (file !== 'fonts.css') checkFontUse(file, src);
 }
+checkFontUse('demo/demo.css', readFileSync(resolve(root, 'demo/demo.css'), 'utf8'));
 
 if (failed) {
-  console.error(`\n✗ ${failed} проблем(а) в CSS. Браузер потеряет объявления рядом с ними.`);
+  console.error(`\n✗ ${failed} проблем(а) в CSS или шрифтах.`);
   process.exit(1);
 }
-console.log(`  ✓ ${files.length} файлов: комментарии закрыты, объявления целы.`);
+console.log(`  ✓ ${files.length} файлов CSS: структура и начертания; проверены веса витрины.`);

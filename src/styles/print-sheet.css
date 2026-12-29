@@ -123,7 +123,7 @@
 
 .card__name {
   font-size: var(--print-fs-lg);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: -0.01em;
   margin: 0;
 }
