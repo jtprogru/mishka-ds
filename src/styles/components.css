@@ -677,25 +677,40 @@
 
 .pagination {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: space-between;
-  gap: var(--gap-md);
+  gap: var(--gap-sm);
   margin-top: var(--gap-xl);
   padding-top: var(--gap-md);
   border-top: 1px solid var(--border);
   font-size: var(--fs-sm);
 }
 .pagination__pos { color: var(--fg-muted); }
+.pagination__next { margin-inline-start: auto; }
+.pagination__prev + .pagination__pos { margin-inline-start: auto; }
 .pagination a {
-  color: var(--fg-muted);
+  color: var(--accent);
   padding: var(--gap-xs) var(--gap-sm);
   border-radius: var(--radius-sm);
 }
-.pagination a:hover {
+.pagination a:hover { background: var(--nav-current-hover-bg); }
+
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
   color: var(--accent);
-  background: var(--bg-sunken);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+button.search-trigger {
+  padding: var(--gap-xs) var(--gap-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
   text-decoration: none;
 }
+.search-trigger:hover { color: var(--accent-hover); text-decoration: underline; }
 
 /* ============ 08-post-single ============ */
 /* Single post: типография, заголовки, цитаты, код, таблицы. */
@@ -1016,16 +1031,20 @@
 
 .post-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--content-width) / 3), 1fr));
   gap: var(--gap-md);
+  overflow-wrap: anywhere;
 }
+/* Hugo оставляет пустую обёртку на краю списка. */
+.post-nav > div:not(:has(a)) { display: none; }
 .post-nav__prev, .post-nav__next {
   display: flex;
   flex-direction: column;
 }
-.post-nav__next { text-align: right; align-items: flex-end; }
+.post-nav__next { text-align: end; }
 .post-nav a {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--gap-xs);
   padding: var(--gap-sm) var(--gap-md);
@@ -1037,7 +1056,7 @@
 }
 .post-nav a:hover {
   border-color: var(--accent);
-  background: var(--bg-sunken);
+  background: var(--nav-current-hover-bg);
   text-decoration: none;
 }
 .post-nav__label {
@@ -1050,6 +1069,31 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   color: var(--fg);
+}
+
+.series-nav {
+  padding: var(--gap-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.series-nav__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+}
+.series-nav__header span { color: var(--fg-muted); }
+.series-nav ol { margin: var(--gap-sm) 0 0; padding-inline-start: var(--gap-lg); }
+.series-nav a { text-decoration: underline; }
+.series-nav [aria-current="page"] { font-weight: var(--fw-bold); }
+@media (hover: none), (any-pointer: coarse) {
+  .series-nav a, .pagination a, .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: var(--touch-target);
+    min-block-size: var(--touch-target);
+  }
 }
 
 /* ============ 10-callouts ============ */

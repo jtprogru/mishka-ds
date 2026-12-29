@@ -160,7 +160,7 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 </ThemeProvider>
 ```
 
-Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), навигация статьи (`TableOfContents`, `HeadingAnchor`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon` и `iconPaths`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
+Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), навигация статьи (`TableOfContents`, `HeadingAnchor`), переходы между материалами (`ArticleNavigation`, `SeriesNavigation`, `Pagination`, `SearchTrigger`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon` и `iconPaths`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
 
 ### Локализация
 
@@ -182,7 +182,7 @@ import { CodeBlock, LocaleProvider, ProjectCard, Tag } from '@jtprogru/mishka-ds
 
 Словари содержат меню, доступные имена, статусы, состояния копирования, подписи врезок и диагностику слайдов. Тексты статей, названия проектов, подписи пунктов навигации, `Icon.title` и `SocialLink.label` передаёт автор. Декоративные иконки скрыты от скринридера. `lang` у `CodeBlock` означает язык подсветки, у `ProjectCard` — стек, а не локаль интерфейса.
 
-Для третьего языка передай словарь по тегу BCP 47. Пример частичного перевода: `<LocaleProvider locale="fr-CA" messages={{ fr: { pinned: 'Épinglé' }, 'fr-CA': { menu: 'Sections' } }}>…</LocaleProvider>`. Для полного перевода скопируй `src/messages/ru.json` и проверь его через `satisfies Messages`. В `homeWithTitle` оставь `{title}`, в каждой форме `posts` — `{count}`. Список форм даёт `new Intl.PluralRules(locale).resolvedOptions().pluralCategories`. Поле `posts` заменяется целиком, нужна как минимум форма `other`.
+Для третьего языка передай словарь по тегу BCP 47. Пример частичного перевода: `<LocaleProvider locale="fr-CA" messages={{ fr: { pinned: 'Épinglé' }, 'fr-CA': { menu: 'Sections' } }}>…</LocaleProvider>`. Для полного перевода скопируй `src/messages/ru.json` и проверь его через `satisfies Messages`. В `homeWithTitle` и `sectionLink` оставь `{title}`, в `partPosition` и `pagePosition` — `{current}` и `{total}`, в каждой форме `posts` — `{count}`. Список форм даёт `new Intl.PluralRules(locale).resolvedOptions().pluralCategories`. Поле `posts` заменяется целиком, нужна как минимум форма `other`.
 
 Для Astro можно импортировать `@jtprogru/mishka-ds/messages/en.json` напрямую. Для Hugo скопируй `dist/messages/{ru,en}.json` в `data/mishka/` и читай, например, `{{ (index site.Data.mishka site.Language.Lang).menu }}` для `ru` и `en`. Это обычные JSON, не React и не замена встроенного `i18n` Hugo. `make check` и `make build` проверяют ключи, подстановки и формы обоих поставляемых словарей.
 
@@ -318,6 +318,31 @@ const items = [
 - Если движок уже знает текущий раздел, передай `currentId` без `contentId`. Иначе передай `contentId` самого текста: компонент отслеживает только указанные заголовки внутри него и меняет `aria-current="location"`, не меняя URL и фокус. Для нестандартной закреплённой шапки задай `--toc-top` на `.post-layout` и согласуй `scroll-margin-top` заголовков с `scroll-padding-top` документа.
 - `progress` включай вместе с `contentId`. Индикатор появляется только при необходимости прокрутки: 0% у начала текста, 100% при появлении нижней границы текста в окне. Подвал и рекомендации оставь за пределами `Prose`. При печати остаётся одна колонка без оглавления, индикатора и ссылок навигации.
 - Для перевода служебных строк добавь в полный словарь `contents`, `sectionLink` с `{title}` и `readingProgress`. У частичных словарей есть запасные переводы. `aria-label` у `HeadingAnchor` важнее словаря.
+
+### Архив, серия и поиск
+
+Открой `/demo/?theme=dark&width=320#material-archive`. Нажми «Найти в архиве», отправь запрос «уведомления» и открой статью на второй странице. Следующая по дате статья — про доставку, вторая часть серии — про группировку. «Вернуться к выдаче» открывает ту же страницу с тем же запросом. [Архив, выдача и серия](demo/materials.tsx) используют одни и те же три записи.
+
+```tsx
+<SeriesNavigation title="Оповещения" href="/series/alerts/" parts={parts} current={1} />
+<ArticleNavigation prev={older} next={newer} />
+<Pagination current={2} total={3} prev="/search/?q=алерт" next="/search/?q=алерт&page=3" />
+<SearchTrigger href="/search/" />
+<SearchTrigger dialogId="local-search" label="Найти в архиве" />
+<dialog id="local-search" aria-label="Поиск по архиву">
+  <form action="/search/" method="get">
+    <label>Запрос <input name="q" type="search" /></label>
+    <button type="submit">Найти</button>
+    <button formMethod="dialog">Отмена</button>
+  </form>
+</dialog>
+```
+
+- `parts` — массив `{ title, href }` в порядке чтения. `older` и `newer` — такие же объекты, но их выбирает архив. Пропусти отсутствующего соседа. Без обоих `ArticleNavigation` ничего не выводит. На узкой колонке ссылки встают друг под другом.
+- `current` отсчитывается от единицы. Текущая часть и страница — текст с `aria-current="page"`. На единственной странице остаётся «Страница 1 из 1». Для пустой выдачи покажи сообщение вместо пагинации.
+- Передавай готовые адреса. При смене страницы меняй только номер, сохраняя `q` и фильтры. При новом запросе сбрасывай номер. Ссылку назад строй из тех же параметров, чтобы она работала и в новой вкладке.
+- `href` работает без JS. С `dialogId` кнопка открывает нативный `dialog` в том же документе. Первым поставь поле запроса. При закрытии фокус возвращается на кнопку. В [примере](demo/materials.tsx) первое Escape закрывает окно даже при заполненном `type="search"`. Индекс и поиск по сайту остаются у Hugo.
+- В полный словарь `Messages` добавь `adjacentArticles`, `previousArticle`, `nextArticle`, `series`, `partPosition`, `pagination`, `previousPage`, `nextPage`, `pagePosition`, `search`. Частичные переводы можно не менять.
 
 ### Резюме и печать
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { compositions, EngineeringSlides } from './engineering';
 import { Resume } from './resume';
 import { LongArticle } from './article';
+import { Materials } from './materials';
 import {
   Badge, BusinessCard, Callout, CodeBlock, Collapse, CompactCard, CtaCard, Deck, Grid, HeadingAnchor, Icon,
   Kbd, LocaleProvider, PostCard, ProjectCard, Prose, Quote, SiteHeader, SlideBullets, SlideCover, SlideFact,
@@ -186,6 +187,15 @@ export const examples: Example[] = [
     jsx: '<div className="post-layout"><TableOfContents items={items} contentId="body" progress /><Prose id="body" className="post__content">…</Prose></div>',
     note: 'Открой одну тему на широком экране, чтобы увидеть оглавление рядом с текстом. В узкой колонке раскрой «Содержание» под заголовком. Адрес каждого раздела задаёт автор.',
     render: ({ id }) => <LongArticle id={id} />,
+  },
+  {
+    group: 'Сценарии', key: 'materials', title: 'Навигация по материалам',
+    name: 'ArticleNavigation · SeriesNavigation · Pagination · SearchTrigger',
+    states: { 'material-archive': 'Архив', results: 'Выдача', cycle: 'Весь цикл', reader: 'Чтение серии' },
+    roles: '--content-width, --accent, --fg-muted, --focus-ring',
+    jsx: '<SeriesNavigation title="Оповещения" href="#cycle" parts={series} current={1} /> <ArticleNavigation prev={older} next={newer} />',
+    note: 'Введи «уведомления» и открой вторую страницу выдачи. У первой части сосед по дате и продолжение серии разные. Поиск здесь проверяет только три заголовка.',
+    render: ({ id }) => <Materials id={id} />,
   },
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',

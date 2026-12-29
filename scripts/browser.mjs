@@ -70,12 +70,12 @@ export async function fixture(page, markup, theme = 'light', options) {
     body: `<!doctype html><html lang="ru" data-theme="${theme}">
       <meta charset="utf-8"><link rel="stylesheet" href="/dist/styles/mishka-ds.css"><body>${markup}</body></html>`,
   });
-  // С times: 1 перехват снимается во время загрузки CSS, и Chromium иногда зависает.
+  // В Chromium снятие перехвата во время загрузки CSS или шрифтов может подвесить запрос.
   await page.route('/fixture', html);
   try {
     await page.goto('/fixture');
+    await ready(page, options);
   } finally {
     await page.unroute('/fixture', html);
   }
-  await ready(page, options);
 }
