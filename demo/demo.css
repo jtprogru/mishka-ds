@@ -51,7 +51,19 @@
   .demo-groups { grid-template-columns: 1fr; gap: 0; }
 }
 
+@media (hover: none), (any-pointer: coarse) {
+  .demo-modes button, .demo-print button, .demo-notes summary, .demo-groups a, .demo-states a {
+    min-block-size: var(--touch-target);
+  }
+  .demo-groups a, .demo-states a { display: inline-flex; align-items: center; }
+}
+
 /* Полная ширина и независимые окна с настоящими media queries */
+#content { scroll-margin-top: 0; }
+#content:focus-visible, .demo-viewport iframe[data-document-focus] {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--gap-xs));
+}
 .split { display: grid; grid-template-columns: 1fr; }
 @media (min-width: 1100px) { .split { grid-template-columns: 1fr 1fr; } }
 .demo-frames { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap-md); background: var(--bg-sunken); }

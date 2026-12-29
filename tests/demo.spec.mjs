@@ -4,7 +4,7 @@ import { scene, test } from './browser.mjs';
 import tokens from '../tokens/tokens.json' with { type: 'json' };
 
 for (const width of [390, 1440]) {
-  test(`Витрина · сравнение, история и фокус · ${width}px`, async ({ page }) => {
+  test(`Витрина · сравнение, история и фокус · ${width}px`, async ({ page, tab }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/demo/?from=test');
     await ready(page);
@@ -35,7 +35,11 @@ for (const width of [390, 1440]) {
     await page.evaluate(() => { window.sameDocument = true; });
     await button('Светлая').click();
     await check('light');
-    await toggle.press('Enter');
+    // После клика программный focus() не включает :focus-visible в Firefox.
+    await toggle.press(`Shift+${tab}`);
+    await page.keyboard.press(tab);
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press('Enter');
     await check('dark');
     await expect(toggle).toBeFocused();
     await expect(toggle).not.toHaveCSS('outline-style', 'none');
@@ -112,7 +116,7 @@ test('Врезки · компактная заметка и видимое пр
   await expect(danger.locator('.collapse__content')).toBeVisible();
 });
 
-test('Указатель · клавиатура, фильтр, локальные цели и уникальные id', async ({ page }) => {
+test('Указатель · клавиатура, фильтр, локальные цели и уникальные id', async ({ page, tab }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/demo/');
   await ready(page);
@@ -124,7 +128,7 @@ test('Указатель · клавиатура, фильтр, локальны
   await expect(nav.getByRole('link')).toHaveCount(0);
   await search.fill('  pRoJeCtCaRd ');
   await expect(nav.getByRole('link')).toHaveText('Проекты');
-  await search.press('Tab');
+  await search.press(tab);
   await expect(nav.getByRole('link')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#light-projects')).toBeFocused();
@@ -215,7 +219,7 @@ test('Сравнение · один раздел в двух окнах, нез
   expect(Math.abs(await top(light.locator('#light-maintenance')) - await top(dark.locator('#dark-maintenance')))).toBeLessThan(2);
 });
 
-test('Витрина · один материал в трёх форматах, Tab не попадает на обложку', async ({ page, browserName }) => {
+test('Витрина · один материал в трёх форматах, Tab не попадает на обложку', async ({ page, tab }) => {
   await page.goto('/demo/?theme=light#post-formats');
   await ready(page);
   const formats = page.getByRole('region', { name: 'Форматы публикации' });
@@ -223,8 +227,6 @@ test('Витрина · один материал в трёх форматах, 
   await expect(formats.getByRole('heading', { level: 3 })).toHaveText([title, title, title]);
   await expect(formats.getByRole('link', { name: title })).toHaveCount(3);
   await formats.locator('summary').focus();
-  // В WebKit на macOS переход по ссылкам с клавиатуры требует Option.
-  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   for (const href of ['#talks', '#talks', '#slides', '#resume-print', '#talks']) {
     await page.keyboard.press(tab);
     const link = formats.locator('a:focus-visible');

@@ -82,7 +82,7 @@ test('Локаль · словари, регион, запасной язык, �
 });
 
 for (const locale of ['ru', 'en']) {
-  test(`ProjectCard · рекомендация, стек и один переход на 320 px · ${locale}`, async ({ page, browserName }) => {
+  test(`ProjectCard · рекомендация, стек и один переход на 320 px · ${locale}`, async ({ page, tab }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const name = 'obsidian-vault-full-statistics-plugin'.repeat(2);
     const labels = locale === 'ru' ? ['Активен', 'На поддержке', 'В архиве'] : ['Active', 'Maintenance', 'Archived'];
@@ -109,7 +109,7 @@ for (const locale of ['ru', 'en']) {
     await expect(cards.locator('.proj-card__external[aria-hidden="true"]:visible')).toHaveCount(6);
     expect(await page.locator('.grid, .proj-card, .proj-card__head, .proj-card__name, .proj-card__lang').evaluateAll(nodes =>
       nodes.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
-    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await page.keyboard.press(tab);
     const link = page.getByRole('link', { name: 'Docs' });
     await expect(link).toBeFocused();
     await expect(link).toHaveCSS('outline-style', 'solid');

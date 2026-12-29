@@ -647,6 +647,13 @@
 .post-card a:not(.post-card__title a), .lp-card .post-card__cats a { position: relative; z-index: 2; }
 .post-card__cover-wrap { position: relative; z-index: 2; }
 
+/* Рамка на самой карточке не обрезается её overflow. Категории — отдельные цели. */
+.post-card:has(.post-card__title a:focus-visible),
+.lp-card:has(.lp-card__title a:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* === Taxonomy: облако тегов / категорий === */
 
 .taxonomy { padding-block: var(--page-pad-block); }
@@ -804,18 +811,15 @@
 
 /* === Heading-anchor (#) === */
 .heading-anchor {
-  margin-left: 0.4em;
+  margin-inline-start: 0.4em;
   color: var(--fg-subtle);
   text-decoration: none;
   opacity: 0;
   transition: opacity var(--transition);
   font-weight: var(--fw-regular);
 }
-h2:hover .heading-anchor,
-h3:hover .heading-anchor,
-h4:hover .heading-anchor,
-h5:hover .heading-anchor,
-h6:hover .heading-anchor { opacity: 1; }
+:is(h2, h3, h4, h5, h6):hover .heading-anchor { opacity: 1; }
+.heading-anchor:focus { opacity: 1; transition: none; }
 .heading-anchor:hover { color: var(--accent); text-decoration: none; }
 
 /* === Code === */
@@ -1056,6 +1060,7 @@ h6:hover .heading-anchor { opacity: 1; }
   user-select: none;
   background: var(--bg-sunken);
   border-bottom: 1px solid transparent;
+  outline-offset: calc(-1 * var(--gap-xs));
 }
 .collapse__summary::-webkit-details-marker { display: none; }
 .collapse__summary::before {
@@ -1208,6 +1213,9 @@ h6:hover .heading-anchor { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .collapse__summary::before,
   .telegram-cta__link { transition: none; }
+  .post-card:hover, .post-card:hover .post-card__cover,
+  .lp-card:hover, .proj-card:hover, .telegram-cta__link:hover,
+  .social-icons__item:hover, .projects__more-link:hover, .profile__avatar:hover { transform: none; }
 }
 
 /* ============ 11-code ============ */
@@ -1307,6 +1315,10 @@ h6:hover .heading-anchor { opacity: 1; }
 .codeblock__copy:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+/* В режиме more панель чёрная даже в светлой теме. */
+@media (prefers-contrast: more) {
+  .codeblock__copy:focus-visible { outline-color: var(--code-toolbar-fg); }
 }
 .codeblock__copy.is-done {
   background: color-mix(in srgb, var(--c-tip) 35%, transparent);
@@ -1453,6 +1465,15 @@ h6:hover .heading-anchor { opacity: 1; }
   display: inline-flex;
   align-items: center;
   gap: var(--gap-xs);
+}
+
+@media (hover: none), (any-pointer: coarse) {
+  .heading-anchor { opacity: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .heading-anchor, a.tag, .codeblock__copy, .telegram-cta__link,
+  .social-icons__item, .projects-filter, .projects__more-link {
+    min-inline-size: var(--touch-target);
+    min-block-size: var(--touch-target);
+  }
 }
 
 /* Tag cloud — облако на /tags/ и /categories/. */

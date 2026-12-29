@@ -28,7 +28,7 @@ test('CodeBlock · серверная подсветка без браузера
 
 for (const theme of ['light', 'dark']) {
   for (const width of [320, 390, 768, 1024, 1440]) {
-    test(`Сайт · ${theme} · ${width}px`, async ({ page }) => {
+    test(`Сайт · ${theme} · ${width}px`, async ({ page, tab }) => {
       await scene(page, 'web', theme, width);
       const toggle = page.getByRole('button', { name: 'Переключить тему' });
       const copy = page.getByRole('button', { name: 'Скопировать код' });
@@ -42,7 +42,7 @@ for (const theme of ['light', 'dark']) {
           if (i === 1 || width < 768) {
             await expect(menu).toBeVisible();
             await menu.press('Enter');
-            await page.keyboard.press('Tab');
+            await page.keyboard.press(tab);
             await expect(link).toBeFocused();
             await page.keyboard.press('Escape');
             await expect(menu).toBeFocused();
@@ -123,7 +123,7 @@ for (const theme of ['light', 'dark']) {
     });
   }
 
-  test(`Callout · тип, текст и раскрытие на 320 px · ${theme}`, async ({ page, browserName }) => {
+  test(`Callout · тип, текст и раскрытие на 320 px · ${theme}`, async ({ page, tab }) => {
     await scene(page, 'callouts', theme, 320);
     const notes = page.locator('#plain .callout, #prose .callout');
     await expect(notes).toHaveCount(10);
@@ -157,8 +157,10 @@ for (const theme of ['light', 'dark']) {
     await expect(warning.getByText('Check the backup.')).toBeVisible();
     await expect(warning.getByText('Check the latest restore.')).toBeHidden();
     await notes.last().locator('a').focus();
-    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await page.keyboard.press(tab);
     await expect(summary).toBeFocused();
+    await expect(summary).toHaveCSS('outline-style', 'solid');
+    await expect(summary).toHaveCSS('outline-offset', /^-/);
     await page.keyboard.press('Enter');
     await expect(warning.getByText('Check the latest restore.')).toBeVisible();
     await page.keyboard.press('Space');
@@ -171,7 +173,7 @@ for (const theme of ['light', 'dark']) {
     }
   });
 
-  test(`CodeBlock · панель, буфер и печать · ${theme}`, async ({ page, browserName }) => {
+  test(`CodeBlock · панель, буфер и печать · ${theme}`, async ({ page, tab }) => {
     await scene(page, 'code', theme, 320);
     const yaml = page.locator('#yaml');
     const filename = yaml.locator('.codeblock__filename');
@@ -200,7 +202,7 @@ for (const theme of ['light', 'dark']) {
         window.finishCopy = resolve;
       }),
     } }));
-    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    await page.keyboard.press(tab);
     await expect(copy).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(copy).toHaveAttribute('aria-disabled', 'true');

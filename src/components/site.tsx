@@ -232,6 +232,12 @@ export function SiteHeader({
             <details
               className="header__menu"
               ref={menu}
+              onBlur={({ currentTarget, relatedTarget }) => {
+                // В WebKit при клике по ссылке фокус может уйти на предка с tabindex="-1" до mouseup.
+                if (relatedTarget && !currentTarget.contains(relatedTarget) && !relatedTarget.contains(currentTarget)) {
+                  currentTarget.open = false;
+                }
+              }}
               onKeyDown={(event) => {
                 if (event.key !== 'Escape' || !event.currentTarget.open) return;
                 event.preventDefault();

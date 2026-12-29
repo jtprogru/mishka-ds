@@ -134,13 +134,28 @@ function showAnchor(doc: Document, anchor: string, id = anchor) {
       return;
     }
     target.scrollIntoView();
-    if (target.matches('.section-title') && !doc.activeElement?.matches('button')) target.focus({ preventScroll: true });
+    if (target.matches('[tabindex="-1"]') && !doc.activeElement?.matches('button')) {
+      target.focus({ preventScroll: true });
+    }
   }));
 }
 
 function Frame({ theme, view, children }: { theme: Theme; view: View; children: ReactNode }) {
   const [body, setBody] = useState<HTMLElement | null>(null);
   const { mode, anchor, width } = view;
+  useEffect(() => {
+    // Firefox при Tab сначала фокусирует документ iframe, не сопоставляя его с :focus.
+    const win = body?.ownerDocument.defaultView;
+    if (!win) return;
+    const mark = (event: FocusEvent) => win.frameElement?.toggleAttribute('data-document-focus',
+      event.type === 'focus' && event.target === win.document);
+    win.addEventListener('focus', mark, true);
+    win.addEventListener('blur', mark, true);
+    return () => {
+      win.removeEventListener('focus', mark, true);
+      win.removeEventListener('blur', mark, true);
+    };
+  }, [body]);
   useEffect(() => {
     if (!body) return;
     const doc = body.ownerDocument;
@@ -180,7 +195,7 @@ function Demo() {
     else url.searchParams.delete('width');
     if (next === 'compare') {
       url.searchParams.delete('theme');
-      if (mode !== next && anchor) url.hash = `${mode}-${anchor}`;
+      if (mode !== next && anchor && anchor !== 'content') url.hash = `${mode}-${anchor}`;
     } else {
       url.searchParams.set('theme', next);
       url.hash = anchor.replace(/^(light|dark)-/, '');
@@ -197,6 +212,7 @@ function Demo() {
   const themes: Theme[] = mode === 'compare' ? ['light', 'dark'] : [mode];
   return <div onClick={repeatAnchor}>
     <div className="demo-tools" data-theme={mode === 'compare' ? 'light' : mode}>
+      <a className="skip-link" href="#content">К содержимому</a>
       <Container>
         <div className="demo-toolbar">
           <strong>Витрина mishka-ds</strong>
@@ -214,13 +230,13 @@ function Demo() {
         <Catalog {...view} />
       </Container>
     </div>
-    <div className={width ? 'demo-frames' : mode === 'compare' ? 'split' : undefined}>
+    <main id="content" tabIndex={-1} className={width ? 'demo-frames' : mode === 'compare' ? 'split' : undefined}>
       {themes.map(theme => {
         const key = mode === 'compare' ? theme : 'single';
         const example = <Showcase key={key} theme={theme} anchor={anchor} onThemeChange={mode === 'compare' ? undefined : select} />;
         return width ? <Frame key={`${key}-${width}`} theme={theme} view={view}>{example}</Frame> : example;
       })}
-    </div>
+    </main>
   </div>;
 }
 
