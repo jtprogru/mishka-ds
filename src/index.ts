@@ -41,6 +41,7 @@ export type {
   CalloutProps,
   CalloutType,
   CodeBlockProps,
+  CodeKind,
   Highlighter,
   InlineCodeProps,
   KbdProps,

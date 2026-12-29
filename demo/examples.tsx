@@ -29,10 +29,17 @@ const sample = `apiVersion: v1
 kind: Pod
 metadata:
   name: mishka
+  annotations:
+    description: |
+      Обработчик очереди заказов.
+      Пишет в журнал номер задания и результат обработки.
+
 spec:
   containers:
     - name: app
-      image: ghcr.io/jtprogru/mishka:0.1.0`;
+      image: ghcr.io/jtprogru/mishka:0.1.0
+`;
+const log = Array.from({ length: 100 }, (_, i) => `job=${i + 1} queue=orders result=ok`).join('\n') + '\n';
 
 const post = { title: 'Burn-rate — что тут не так', date: '2026-03-14 · 9 минут' };
 const designPost = {
@@ -104,15 +111,20 @@ export const examples: Example[] = [
   },
   {
     group: 'Компоненты', key: 'code', title: 'Код и клавиши', name: 'CodeBlock · Kbd · Collapse', nav: 'Код',
-    states: { 'code-block': 'YAML с именем файла', 'code-collapse': 'Bash без кнопки' },
-    roles: '--code-bg, --code-fg, --code-toolbar-bg, --code-toolbar-fg, --syn-*',
-    jsx: '<CodeBlock lang="yaml" filename="deploy/Production/mishka.yaml" code={sample} />',
-    note: 'Путь переносится, длинные строки кода прокручиваются. В буфер попадает только исходный YAML. Для копирования нужны HTTPS или localhost.',
+    states: { 'code-block': 'YAML с именем файла', 'code-command': 'Команда', 'code-collapse': 'Вывод без подсветки' },
+    roles: '--code-bg, --code-fg, --code-highlight-bg, --code-toolbar-bg, --code-toolbar-fg, --syn-*',
+    jsx: '<CodeBlock kind="file" lang="yaml" filename="deploy/Production/mishka.yaml" code={sample} wrap lineNumbers highlightLines={[[6, 8], 12]} />',
+    note: 'Включите или выключите перенос клавишей «Пробел». Номера относятся к исходным строкам, в буфер попадает только код. Для копирования нужны HTTPS или localhost.',
     render: ({ id }) => <>
-      <CodeBlock id={id('code-block')} lang="yaml" filename="deploy/Production/mishka.yaml" code={sample} />
-      <Prose><p>Свернуть панель — <Kbd keys="Cmd+Shift+P" />, режим чтения — <Kbd keys={['f']} />.</p></Prose>
-      <Collapse id={id('code-collapse')} summary="Длинный вывод команды">
-        <CodeBlock lang="bash" code="$ hugo --gc --minify\nStart building sites …\nTotal in 842 ms" copyable={false} />
+      <p>В манифесте проверьте описание обработчика (строки 6–8) и имя контейнера (строка 12).</p>
+      <CodeBlock id={id('code-block')} kind="file" lang="yaml" filename="deploy/Production/mishka.yaml"
+        code={sample} wrap lineNumbers highlightLines={[[6, 8], 12]} />
+      <p>Запросите последние 100 строк журнала контейнера <code>app</code> у работающего пода.</p>
+      <CodeBlock id={id('code-command')} kind="command" lang="bash" wrap={false}
+        code="kubectl logs -n prod pod/mishka -c app --tail=100" />
+      <p>В этом примере все задания завершились с <code>result=ok</code>. Нажмите <Kbd keys="Enter" />, чтобы раскрыть журнал.</p>
+      <Collapse id={id('code-collapse')} summary="Журнал обработчика · 100 строк">
+        <CodeBlock kind="output" code={log} lineNumbers highlightLines={[100]} wrap highlight={() => null} />
       </Collapse>
     </>,
   },
