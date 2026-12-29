@@ -3,18 +3,19 @@ import { Grid, ProjectCard } from '@jtprogru/mishka-ds';
 export const Featured = () => (
   <ProjectCard
     name="srekit"
-    href="#"
+    href="https://github.com/jtprogru/srekit"
+    external
     lang="Go"
     featured
-    status="maintenance"
-    description="CLI для SRE-артефактов: постмортемы, runbook'и, SLO и error budget policy."
+    status="active"
+    description="Генерирует шаблоны постмортемов, инструкций для дежурных и SLO."
   />
 );
 
 export const Statuses = () => (
   <Grid>
     <ProjectCard name="hostsctl" href="#" lang="Rust" status="active" description="Управление /etc/hosts из терминала." />
-    <ProjectCard name="old-thing" href="#" lang="Python" status="maintenance" statusLabel="Только исправления ошибок" description="Живёт, но новых фич не будет." />
-    <ProjectCard name="dead-thing" href="#" lang="Perl" status="archived" description="Закрыт, оставлен для истории." />
+    <ProjectCard name="incident-notification-gateway" href="#" lang="TypeScript" featured status="maintenance" statusLabel="Только исправления ошибок" description="Отправляет уведомления дежурному." />
+    <ProjectCard name="legacy-handbook" href="#" status="archived" description="Инструкции для старой версии сервиса." />
   </Grid>
 );

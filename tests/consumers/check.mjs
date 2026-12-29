@@ -60,6 +60,21 @@ async function hugo(page, colors) {
     expect(await badge.evaluate(el => getComputedStyle(el, '::after').content)).toContain('Закреплено');
     if (path === '/posts/') await expect(card.locator('.tag--cat')).toHaveText('SRE');
   }
+
+  await page.goto('/projects/');
+  await ready(page);
+  const projects = page.locator('.projects__grid .proj-card:visible');
+  await expect(projects).toHaveCount(18);
+  for (const width of [1280, 768, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.locator('.projects__grid, .proj-card').evaluateAll(nodes =>
+      nodes.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+  }
+  await page.locator('[data-filter="go"]').click();
+  await expect(projects).toHaveCount(11);
+  await expect(projects.locator('.proj-card__lang')).toHaveText(Array(11).fill('Go'));
+  await page.locator('[data-filter="all"]').click();
+  await expect(projects).toHaveCount(18);
 }
 
 async function astro(page, theme) {

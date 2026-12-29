@@ -163,6 +163,8 @@ export type ProjectStatus = 'featured' | 'maintenance' | 'archived' | 'active';
 export interface ProjectCardProps extends Omit<HTMLAttributes<HTMLElement>, 'lang'> {
   name: ReactNode;
   href: string;
+  /** Ссылка на другой сайт. Добавляет стрелку, не меняет target. */
+  external?: boolean;
   description?: ReactNode;
   /** Язык или стек — техническая подпись рядом с именем. */
   lang?: ReactNode;
@@ -178,6 +180,7 @@ export interface ProjectCardProps extends Omit<HTMLAttributes<HTMLElement>, 'lan
 export function ProjectCard({
   name,
   href,
+  external,
   description,
   lang,
   featured = false,
@@ -211,7 +214,10 @@ export function ProjectCard({
       {...rest}
     >
       <div className="proj-card__head">
-        <h3 className="proj-card__name" id={nameId}>{name}</h3>
+        <h3 className="proj-card__name" id={nameId}>
+          <span>{name}</span>
+          {external && <Icon className="proj-card__external" name="arrow-right" size={16} />}
+        </h3>
         {lang ? <span className="proj-card__lang">{lang}</span> : null}
       </div>
       {description ? <p className="proj-card__desc">{description}</p> : null}
@@ -221,7 +227,7 @@ export function ProjectCard({
           {state && badge(state, statusLabel)}
         </div>
       ) : null}
-      <a className="proj-card__link" href={href} aria-labelledby={nameId} />
+      <a className="proj-card__link" href={href} rel={external ? 'external' : undefined} aria-labelledby={nameId} />
     </article>
   );
 }

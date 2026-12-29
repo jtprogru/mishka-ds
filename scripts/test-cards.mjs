@@ -31,13 +31,16 @@ async function check(scope, state) {
         opacity *= Number(layer.opacity);
         if (layer.backgroundColor !== 'rgba(0, 0, 0, 0)') bg ??= layer.backgroundColor;
       }
-      return { label: node.textContent, fg: style.color, bg, opacity, decoration: style.textDecorationLine };
+      return {
+        label: node.textContent, fg: style.color, bg, opacity,
+        decoration: style.textDecorationLine, name: node.matches('.proj-card__name'),
+      };
     }),
   );
   assert.ok(pairs.length, state);
-  for (const { label, fg, bg, opacity, decoration } of pairs) {
+  for (const { label, fg, bg, opacity, decoration, name } of pairs) {
     assert.equal(opacity, 1, `${state} ${label}: прозрачность`);
-    assert.equal(decoration, 'none', `${state} ${label}: оформление текста`);
+    assert.equal(decoration, name ? 'underline' : 'none', `${state} ${label}: оформление текста`);
     const ratio = contrast(rgb(fg), rgb(bg));
     assert.ok(ratio >= 4.5, `${state} ${label}: ${fg} / ${bg} = ${ratio.toFixed(2)}:1`);
   }
