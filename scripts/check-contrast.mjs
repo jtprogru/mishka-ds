@@ -88,6 +88,10 @@ const commonPairs = [
   ['syn-operator', 'code-bg', 'синтаксис: оператор', AA_NORMAL],
   ['syn-meta', 'code-bg', 'синтаксис: мета', AA_NORMAL],
 ];
+const highlighted = commonPairs.filter(([fg, bg]) => bg === 'code-bg' || fg === 'c-tip-text' || fg === 'c-danger-text');
+for (const [fg] of highlighted) {
+  commonPairs.push([fg, 'code-highlight-bg', `выделенная строка: ${fg}`, AA_NORMAL]);
+}
 
 /* accent-600 проверяется по порогу для крупного текста: BRANDING §2 разрешает
    его только на крупном кегле. Проверяем и на фоне страницы, и на карточке —

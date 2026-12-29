@@ -38,6 +38,7 @@
     --accent-400:   var(--paper-link);
     --accent-700:   var(--paper-link);
     --code-bg:        var(--paper-code-bg);
+    --code-highlight-bg: var(--paper-bg);
     --code-inline-bg: var(--paper-code-bg);
     --code-fg:        var(--paper-fg);
     --code-toolbar-bg: var(--code-bg);
@@ -67,7 +68,7 @@
   .header, .footer, .resume__footer, .toc, .search, .post-actions, .theme-toggle,
   .skip-link, .pagination, .breadcrumbs, .telegram-cta, .search-trigger, nav,
   .heading-anchor, .post__back, .toc__progress,
-  .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
+  .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__wrap, .codeblock__status {
     display: none !important;
   }
 
@@ -79,6 +80,9 @@
   /* Светлые классы Chroma и highlight.js из тёмной темы теряются на бумаге. */
   .codeblock pre, .codeblock pre * { color: var(--paper-fg) !important; }
   .codeblock__toolbar { break-after: avoid; }
+  .collapse:has(.codeblock--output)::details-content { content-visibility: visible; }
+  .codeblock:has(.codeblock__lines) { display: block; overflow: visible; }
+  .codeblock:has(.codeblock__lines) pre { overflow: visible; break-inside: auto; }
 
   /* Колонка на бумаге не нужна: ширину задаёт @page с полями, а --content-width
      оставил бы на листе пустое поле справа. */

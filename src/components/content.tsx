@@ -83,6 +83,36 @@ function runHljs(hljs: unknown, code: string, lang?: string): string | null {
   }
 }
 
+export type CodeKind = 'command' | 'file' | 'output';
+
+// highlight.js выдаёт экранированный текст и вложенные span. На границе строки
+// закрываем и заново открываем активные классы. Для другой разметки оставляем исходник.
+function highlightedRows(html: string, code: string) {
+  const stack: string[] = [];
+  const rows: string[] = [];
+  let row = '', text = '';
+  const tokens = html.replace(/\r\n?/g, '\n').matchAll(/<span class=(?:"[\w -]+"|'[\w -]+')>|<\/span>|<|\n|[^<\n]+/g);
+  for (const [token] of tokens) {
+    if (token === '\n') {
+      rows.push(row + '</span>'.repeat(stack.length) + '\n');
+      row = stack.join('');
+      text += '\n';
+      continue;
+    }
+    if (token === '<') return null;
+    if (token === '</span>') {
+      if (!stack.pop()) return null;
+    } else if (token.startsWith('<span')) stack.push(token);
+    else text += token;
+    row += token;
+  }
+  const decoded = text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#(?:x27|39);/g, "'").replace(/&amp;/g, '&');
+  if (stack.length || decoded !== code) return null;
+  if (code && !code.endsWith('\n')) rows.push(row);
+  return rows;
+}
+
 export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Исходный текст. */
   code: string;
@@ -90,7 +120,14 @@ export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   lang?: string;
   /** Имя файла или путь для чтения и печати. Не входит в копируемый текст. */
   filename?: string;
-  /** Кнопка копирования. Требует secure context (https/localhost). */
+  /** Назначение не задаёт язык подсветки. */
+  kind?: CodeKind;
+  /** Показать переключатель переноса с этим начальным состоянием. */
+  wrap?: boolean;
+  lineNumbers?: boolean;
+  /** Номера с единицы и включительные диапазоны, например [2, [4, 6]]. */
+  highlightLines?: readonly (number | readonly [number, number])[];
+  /** По умолчанию выключена у результата. Требует secure context (https/localhost). */
   copyable?: boolean;
   copyLabel?: string;
   /**
@@ -114,7 +151,11 @@ export function CodeBlock({
   code,
   lang,
   filename,
-  copyable = true,
+  kind,
+  wrap,
+  lineNumbers,
+  highlightLines,
+  copyable = kind !== 'output',
   copyLabel,
   highlight,
   className,
@@ -165,12 +206,37 @@ export function CodeBlock({
     }
   }
 
+  const lines = useMemo(() => {
+    if (!lineNumbers && !highlightLines?.length) return null;
+    const source = code.replace(/\r\n?/g, '\n');
+    const rows = html ? highlightedRows(html, source) : null;
+    return source.split(/(?<=\n)/).map((line, i) => {
+      const n = i + 1;
+      const selected = highlightLines?.some(range => {
+        if (typeof range === 'number') return n === range;
+        const [start, end] = range;
+        return Number.isInteger(start) && Number.isInteger(end) && start >= 1 && start <= n && n <= end;
+      });
+      const Row = selected ? 'mark' : 'span';
+      const markup = rows?.[i];
+      return <Row className="codeblock__line" key={n}>
+        <span className="codeblock__gutter" aria-hidden="true" data-number={lineNumbers ? n : undefined} />
+        {markup ? <span dangerouslySetInnerHTML={{ __html: markup }} /> : <span>{line}</span>}
+      </Row>;
+    });
+  }, [code, html, lineNumbers, highlightLines]);
+
+  const language = cx('hljs', lang && `language-${lang}`);
   return (
-    <div className={cx('codeblock', className)} {...rest}>
-      {(lang || filename || copyable) && (
+    <div className={cx('codeblock', kind && `codeblock--${kind}`, className)} {...rest}>
+      {(kind || lang || filename || wrap !== undefined || copyable) && (
         <div className="codeblock__toolbar">
+          {kind && <span className="codeblock__kind">{messages[kind]}</span>}
           {lang && <span className="codeblock__lang">{lang}</span>}
           {filename && <span className="codeblock__filename">{filename}</span>}
+          {wrap !== undefined && <label className="codeblock__wrap">
+            <input type="checkbox" defaultChecked={wrap} />{messages.wrapLines}
+          </label>}
           {copyable && (
             <button
               type="button"
@@ -192,14 +258,8 @@ export function CodeBlock({
         </span>
       )}
       <pre>
-        {html ? (
-          <code
-            className={cx('hljs', lang && `language-${lang}`)}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        ) : (
-          <code className={cx('hljs', lang && `language-${lang}`)}>{code}</code>
-        )}
+        {html && !lines ? <code className={language} dangerouslySetInnerHTML={{ __html: html }} /> :
+          <code className={cx(language, lines && 'codeblock__lines')}>{lines ?? code}</code>}
       </pre>
     </div>
   );

@@ -13,13 +13,14 @@ spec:
 export const WithLanguage = () => <CodeBlock lang="yaml" code={yaml} />;
 
 export const WithFilename = () => (
-  <CodeBlock lang="yaml" filename="clusters/Production/monitoring/PrometheusRule-ErrorBudgetBurn.yaml" code={yaml} />
+  <CodeBlock kind="file" lang="yaml" filename="clusters/Production/monitoring/PrometheusRule-ErrorBudgetBurn.yaml"
+    code={yaml} wrap lineNumbers highlightLines={[[7, 9]]} />
 );
 
 export const Shell = () => (
-  <CodeBlock lang="bash" code={'kubectl rollout undo deploy/api -n prod\ndeployment.apps/api rolled back'} />
+  <CodeBlock kind="command" lang="bash" wrap={false} code="kubectl rollout status deploy/api -n prod" />
 );
 
 export const WithoutCopy = () => (
-  <CodeBlock copyable={false} highlight={() => null} code={'Total in 842 ms\nPages  | 126'} />
+  <CodeBlock kind="output" highlight={() => null} code={'deployment "api" successfully rolled out'} />
 );

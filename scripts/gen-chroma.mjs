@@ -122,7 +122,8 @@ out.push(`/* Ошибка разбора и диффы: тут цвет несё
 `);
 
 out.push(`/* Подсветка строки и каркас таблицы с номерами — без цвета текста. */
-.chroma .hl { background: var(--border-strong); }
+.chroma .hl { background: var(--code-highlight-bg, var(--code-bg)); position: relative; }
+.chroma .hl::before { content: '◆'; position: absolute; inset-inline-end: 100%; user-select: none; }
 
 .chroma .ln,
 .chroma .lnt {

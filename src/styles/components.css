@@ -1388,6 +1388,49 @@ button.search-trigger {
 .codeblock__filename { flex: 1; }
 .codeblock__lang + .codeblock__filename { margin-inline-start: 0; }
 
+.codeblock__toolbar:has(.codeblock__kind, .codeblock__wrap) { flex-wrap: wrap; }
+.codeblock__toolbar:has(.codeblock__kind, .codeblock__wrap) .codeblock__filename {
+  flex-basis: auto;
+  margin-inline: var(--gap-sm);
+}
+.codeblock__kind, .codeblock__wrap {
+  margin-inline: var(--gap-sm);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.codeblock__kind { margin-block: var(--gap-sm); font-weight: var(--fw-bold); }
+.codeblock__wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  cursor: pointer;
+  min-block-size: var(--touch-target);
+}
+.codeblock__wrap input { accent-color: var(--accent); cursor: pointer; }
+.codeblock__wrap input:focus-visible { outline-color: var(--code-toolbar-fg); }
+.codeblock:has(.codeblock__wrap input:checked) pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Общая ширина номеров, одна ячейка на исходную строку при любом переносе. */
+.codeblock__lines { display: grid; grid-template-columns: max-content 1fr; }
+.codeblock__line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  color: inherit;
+}
+.codeblock__gutter {
+  padding-inline-end: var(--gap-sm);
+  text-align: end;
+  user-select: none;
+}
+.codeblock__gutter::before { content: attr(data-number); }
+mark.codeblock__line { padding: 0; background: var(--code-highlight-bg); }
+mark.codeblock__line .codeblock__gutter::before { content: '◆ ' attr(data-number); font-weight: var(--fw-bold); }
+@media (prefers-contrast: more) {
+  /* В обеих темах фон кода становится чёрным, а светлая палитра синтаксиса рассчитана на белый. */
+  .codeblock pre code span { color: inherit; }
+}
+
 /* Кнопка copy */
 .codeblock__copy {
   grid-column: 2;

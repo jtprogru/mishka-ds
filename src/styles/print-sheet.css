@@ -33,6 +33,7 @@
   --border: var(--paper-border);
   --border-strong: var(--paper-border-strong);
   --code-bg: var(--paper-code-bg);
+  --code-highlight-bg: var(--paper-bg);
   --code-inline-bg: var(--paper-code-bg);
   --code-fg: var(--paper-fg);
   --code-toolbar-bg: var(--code-bg);

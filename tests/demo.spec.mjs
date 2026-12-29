@@ -181,7 +181,7 @@ test('Ширина · реальные media queries, история и ссыл
   await check(390);
   await size(768).click();
   await check(768);
-  await frame.getByRole('link', { name: 'Bash без кнопки' }).click();
+  await frame.getByRole('link', { name: 'Вывод без подсветки' }).click();
   await expect(page).toHaveURL(/\?theme=light&width=768#code-collapse$/);
   expect(await page.evaluate(() => window.sameDocument)).toBe(true);
   await page.goBack();

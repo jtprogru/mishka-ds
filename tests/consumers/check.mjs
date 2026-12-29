@@ -35,6 +35,13 @@ async function hugo(page, colors) {
   await expect(anchor).toHaveAttribute('href', '#source');
   const block = page.locator('.codeblock');
   const lang = block.locator('.codeblock__lang');
+  await expect(block.locator('.chroma .ln')).toHaveText(['1', '2', '3']);
+  const selected = block.locator('.chroma .line.hl');
+  await expect(selected.locator('.ln')).toHaveText(['2', '3']);
+  expect(await block.locator('.cl').evaluateAll(nodes => nodes.map(n => n.textContent).join('')))
+    .toBe('package main\n// Проверяем выделение двух строк.\nfunc main() {}');
+  await expect(selected.first()).toHaveCSS('background-color', rgb(colors['code-highlight-bg']));
+  expect(await selected.first().evaluate(el => getComputedStyle(el, '::before').content)).toContain('◆');
   await expect(lang).toHaveCSS('color', rgb(colors['code-toolbar-fg']));
   await block.evaluate(el => {
     el.style.setProperty('--code-toolbar-fg', 'var(--bg)');
@@ -68,6 +75,7 @@ async function hugo(page, colors) {
   await expect(block.locator('.codeblock__copy')).toBeHidden();
   await expect(block.locator('.codeblock__lang')).toBeVisible();
   await expect(block.locator('.chroma .kn')).toHaveCSS('color', rgb(tokens.paper['paper-fg']));
+  await expect(selected.first()).toHaveCSS('background-color', rgb(tokens.paper['paper-bg']));
   await page.emulateMedia({ media: 'screen' });
   await page.setViewportSize({ width: 1280, height: 800 });
   const diagram = page.locator('pre.mermaid svg');

@@ -16,8 +16,10 @@ categories: [SRE]
 
 ## Исходный код {#source}
 
-```go
+```go {linenos=inline,hl_lines="2-3"}
 package main
+// Проверяем выделение двух строк.
+func main() {}
 ```
 
 ### Схема {#схема}

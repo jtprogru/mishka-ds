@@ -78,7 +78,7 @@ function Contrast() {
     <Tag variant="category" href="#plain">Без цвета</Tag>
     <Tag variant="category" color="#d20f39" href="#sre">SRE</Tag>
     <Tag variant="cloud" count={0} href="#cloud">Облако</Tag>
-    <CodeBlock code={command} lang="bash" filename="Rollback.sh" />
+    <CodeBlock code={command} kind="file" lang="bash" filename="Rollback.sh" wrap lineNumbers highlightLines={[1]} />
     {['active', 'featured', 'maintenance', 'archived'].map(status =>
       <ProjectCard key={status} name={status} status={status} lang="Go" href={`#${status}`} />)}
     <PostCard title="Дежурства" pinned date="14 марта" href="#post" />

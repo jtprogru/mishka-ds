@@ -71,7 +71,11 @@ python3 scripts/mermaid-prerender.py --check
 hugo --config hugo.yaml --destination public-after --minify
 ```
 
-В `render-codeblock.html` можно оставить язык и кнопку прямыми потомками `.codeblock`: сетка ставит их над `.highlight`. В React они внутри `.codeblock__toolbar`. Для своих стилей используй `.codeblock .codeblock__copy`, а не селектор прямого потомка. Новый `filename` и сообщения об отказе Clipboard API относятся к React, скрипт копирования Hugo остаётся у темы.
+В `render-codeblock.html` можно оставить язык и кнопку прямыми потомками `.codeblock`: сетка ставит их над `.highlight`. В React они внутри `.codeblock__toolbar`. Для своих стилей используй `.codeblock .codeblock__copy`, а не селектор прямого потомка. `kind`, `filename`, переключатель переноса и сообщения об отказе Clipboard API относятся к React. В Hugo подписи задаёт шаблон, язык — тип блока. Обновляй `tokens.css`, `components.css`, `print-web.css` и `chroma.css` вместе: `.hl` использует `--code-highlight-bg` и знак ◆.
+
+В `render-codeblock.html` тема передаёт опции в `transform.HighlightCodeBlock` с `noClasses: false`. Для `highlightLines={[[2, 3]]}` аналог в ограде Hugo — `go {hl_lines="2-3"}`. `linenos=inline` выводит номера в `.ln`, текст в `.cl`. Режим таблицы создаёт отдельную колонку номеров. Не передавай весь `$result.Wrapped` как `highlight` в React.
+
+**До включения номеров в блоге** исправь копирование в теме. В закреплённой ревизии `assets/js/code-copy.js` читает `innerText` первого `pre code`: в режиме `inline` туда попадают номера и лишние переводы строк, а в таблице первым может быть столбец номеров. Для точного копирования передавай скрипту исходный `.Inner` из шаблона, не текст отрисованного блока. Проверь отступы, пустые строки и последний перевод строки. По умолчанию в блоге `lineNos: false`; пример с номерами есть только в тестовой статье DS.
 
 Проверь SHA в `VERSION`, шесть ссылок меню, архив, поиск и статью с оглавлением, кодом, врезками и схемой в обеих темах. `--check` проверяет наличие пререндеров, а не свежесть палитры. Если изменились конфиги, перед сборкой выполни `python3 scripts/mermaid-prerender.py --force` (нужен Mermaid CLI через `npx`), просмотри и сохрани новые пререндеры вместе с обновлением блога.
 
