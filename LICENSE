@@ -32,7 +32,7 @@ Copyright © 2026 Михаил Савин (Mikhail Savin), https://jtprog.ru
 
 ## 3. Документация — CC BY-NC-SA 4.0
 
-Покрывает: `README.md`, `MIGRATION.md`, `CLAUDE.md`, `skills/`, `.design-sync/conventions.md`, `.design-sync/NOTES.md`.
+Покрывает: `README.md`, `docs/`, `MIGRATION.md`, `CLAUDE.md`, `skills/`, `.design-sync/conventions.md`, `.design-sync/NOTES.md`.
 
 Условия: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru — с указанием авторства, некоммерчески, производные на тех же условиях. `BRAND.md` сюда не входит, он в разделе 2.
 
