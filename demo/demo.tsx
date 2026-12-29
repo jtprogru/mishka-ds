@@ -11,6 +11,11 @@ const modes = { light: 'Светлая', dark: 'Тёмная', compare: 'Сра�
 const widths = ['320', '390', '768', ''];
 type Mode = keyof typeof modes;
 
+function fragment(hash: string) {
+  try { return decodeURIComponent(hash.slice(1)); }
+  catch { return hash.slice(1); }
+}
+
 function readView() {
   const url = new URL(location.href);
   // Освобождаем фрагмент старой ссылки для навигации по разделам.
@@ -22,7 +27,7 @@ function readView() {
   const theme = url.searchParams.get('theme');
   const mode: Mode = theme === 'light' || theme === 'dark' ? theme : 'compare';
   const width = url.searchParams.get('width') ?? '';
-  return { mode, width: widths.includes(width) ? width : '', anchor: url.hash.slice(1) };
+  return { mode, width: widths.includes(width) ? width : '', anchor: fragment(url.hash) };
 }
 
 const initialView = readView();
@@ -119,25 +124,27 @@ function Showcase({ theme, anchor, onThemeChange }: {
 const frameHtml = `<!doctype html><html lang="ru"><head><base target="_parent">
   <link rel="stylesheet" href="./demo.css"></head><body></body></html>`;
 
-function showAnchor(doc: Document, anchor: string, id = anchor) {
+async function showAnchor(doc: Document, anchor: string, id = anchor) {
   if (!anchor) return;
-  // Дождаться разметки, шрифтов и восстановления прокрутки при переходе назад.
-  doc.fonts.ready.then(() => requestAnimationFrame(() => {
-    if (location.hash !== `#${anchor}` || !doc.defaultView) return;
-    const target = doc.getElementById(id);
-    if (!target) return;
-    if (id !== anchor) {
-      // Вторая колонка показывает тот же пример, не перехватывая прокрутку страницы.
-      const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
-      const padding = parseFloat(getComputedStyle(doc.documentElement).scrollPaddingTop) || 0;
-      doc.defaultView.scrollBy(0, target.getBoundingClientRect().top - margin - padding);
-      return;
-    }
-    target.scrollIntoView();
-    if (target.matches('[tabindex="-1"]') && !doc.activeElement?.matches('button')) {
-      target.focus({ preventScroll: true });
-    }
-  }));
+  const focused = doc.activeElement;
+  await doc.fonts.ready;
+  await new Promise(requestAnimationFrame);
+  if (fragment(location.hash) !== anchor || !doc.defaultView) return;
+  const target = doc.getElementById(id);
+  if (!target) return;
+  if (id !== anchor) {
+    // Вторая колонка показывает тот же пример, не перехватывая прокрутку страницы.
+    const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
+    const padding = parseFloat(getComputedStyle(doc.documentElement).scrollPaddingTop) || 0;
+    doc.defaultView.scrollBy(0, target.getBoundingClientRect().top - margin - padding);
+    return;
+  }
+  // Пока загружались шрифты, читатель уже мог перейти к следующей ссылке.
+  if (doc.activeElement !== focused && doc.activeElement !== doc.body && doc.activeElement !== target) return;
+  target.scrollIntoView();
+  if (target.matches('[tabindex="-1"]') && !doc.activeElement?.matches('button') && !target.contains(doc.activeElement)) {
+    target.focus({ preventScroll: true });
+  }
 }
 
 function Frame({ theme, view, children }: { theme: Theme; view: View; children: ReactNode }) {

@@ -809,6 +809,61 @@
 .md-content blockquote p { margin: 0; }
 .md-content blockquote p + p { margin-top: var(--gap-sm); }
 
+/* Оглавление Hugo остаётся в потоке. Сетка включается обёрткой вокруг пары TOC + текст. */
+.post-layout {
+  container: article / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, var(--content-width));
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--gap-xl);
+  justify-content: center;
+  align-items: start;
+  --toc-top: var(--header-height);
+}
+:where(:root:has(.header[data-mobile-nav="inline"] .header__nav, .header[data-nav-fits])) .post-layout {
+  --toc-top: calc(2 * var(--header-height));
+}
+.post-layout > .post__content { min-width: 0; overflow-wrap: anywhere; }
+.toc { font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.toc__details {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--gap-sm) var(--gap-md);
+}
+.toc__summary { cursor: pointer; font-weight: var(--fw-bold); }
+.toc__current { font-weight: var(--fw-regular); }
+.toc__current::before { content: " · "; }
+.toc__details[open] .toc__current { display: none; }
+.toc__nav { margin-block-start: var(--gap-sm); overflow: auto; overscroll-behavior: contain; }
+.toc__nav :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.toc__nav :is(ul, ol) :is(ul, ol) { padding-inline-start: var(--gap-md); }
+.toc__nav a { display: block; padding: var(--gap-xs) var(--gap-sm); color: var(--fg-muted); }
+.toc__nav a:focus-visible { outline-offset: calc(-1 * var(--gap-xs)); }
+.toc__nav a:is(:hover, .is-active, [aria-current="location"]) {
+  color: var(--nav-current-fg);
+  background: var(--nav-current-hover-bg);
+  text-decoration: underline;
+}
+.toc__nav a:is(.is-active, [aria-current="location"]) { text-decoration-thickness: 0.12em; }
+.toc__progress { display: block; width: 100%; height: var(--gap-sm); accent-color: var(--accent); }
+.post-layout > .toc { position: sticky; top: var(--toc-top); z-index: 1; background: var(--bg); min-width: 0; }
+@container article (width < 64rem) {
+  /* Раскрытый список занимает место в потоке, не закрывая статью. */
+  .post-layout > .toc:has([open]) { position: static; }
+  .post-layout .toc__summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .post-layout:has(> .toc) .post__content :is(h2,h3,h4,h5,h6)[id] {
+    scroll-margin-top: calc(var(--header-height) + var(--gap-2xl) + var(--gap-md));
+  }
+}
+@container article (min-width: 64rem) {
+  .post-layout > .toc { grid-area: 1 / 2; top: calc(var(--toc-top) + var(--gap-md)); }
+  .post-layout .toc__nav { max-height: max(var(--touch-target), calc(100dvh - var(--toc-top) - var(--gap-2xl) - var(--gap-xl))); }
+}
+@media (hover: none), (any-pointer: coarse) {
+  .toc__nav a, .toc__summary { min-block-size: var(--touch-target); }
+}
+
 /* === Heading-anchor (#) === */
 .heading-anchor {
   margin-inline-start: 0.4em;

@@ -9,7 +9,7 @@ for (const locale of ['ru', 'en']) {
   for (const [key, text] of Object.entries(messages)) {
     if (key !== 'posts') assert.ok(typeof text === 'string' && text.trim(), `${locale}: ${key}`);
   }
-  assert.match(messages.homeWithTitle, /\{title\}/, `${locale}: homeWithTitle`);
+  for (const key of ['homeWithTitle', 'sectionLink']) assert.match(messages[key], /\{title\}/, `${locale}: ${key}`);
   for (const form of new Intl.PluralRules(locale).resolvedOptions().pluralCategories) {
     assert.match(messages.posts[form], /\{count\}/, `${locale}: posts.${form}`);
   }

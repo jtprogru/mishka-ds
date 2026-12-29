@@ -51,6 +51,9 @@ export type {
   CtaCardProps,
 } from './components/content';
 
+export { TableOfContents, HeadingAnchor } from './components/article';
+export type { TableOfContentsProps, TocItem, HeadingAnchorProps } from './components/article';
+
 export { Tag, Badge, PostCard, ProjectCard, CompactCard } from './components/cards';
 export type {
   TagProps,

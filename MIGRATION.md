@@ -40,6 +40,10 @@
 - В HTML: `tokens.css` → `fonts.css` (из `dist/styles/fonts-hugo.css`, пути `/fonts/…`) → `base.css` → `components-shell.css`. Файлы IBM Plex Sans, Iosevka и лицензии — в `static/fonts/`.
 - Во внешнем CSS: `components.css`, `chroma.css`, `print-web.css` и модули темы. Разметку кода строит Hugo, классы Chroma ссылаются на `--syn-*`. Шаблоны и поведение оглавления, поиска и архива остаются в Hugo.
 
+Оглавление статьи уже строят `layouts/single.html` и `layouts/_partials/toc.html`. Не добавляй к нему второй `TableOfContents`. У закреплённой ревизии остаются `.TableOfContents`, `tocOpen`, `disableToc`, `toc`, `ShowToc`, `disableAnchoredHeadings` и исходные адреса. `assets/css/modules/09-toc.css` загружается после пакета, `assets/js/toc-active.js` подсвечивает `.is-active` у ссылок на `h2`–`h4`. Стили DS понимают и этот класс, и `aria-current="location"`. Сам скрипт Hugo атрибут не ставит: при обновлении темы добавь его в тот же `setActive`, снимай с предыдущей ссылки. Не подключай наблюдение React поверх скрипта.
+
+Для боковой колонки в самой теме потребуется отдельное изменение шаблона: оберни только `aside.toc` и `.post__content` в `.post-layout`, убери дублирующее оформление `09-toc.css` и оставь один обработчик. При сопоставлении с `TocItem` бери `id` заголовка из разметки (декодируй фрагмент `href` один раз), `label` из текста ссылки, `level` из уровня заголовка. Не пересчитывай адрес из подписи. Проверка потребителя собирает одну статью с `tocOpen: true` и сверяет обе ссылки, в том числе кириллическую.
+
 Карточки в `post_card.html` и `latest_posts.html` не требуют смены разметки. В обоих шаблонах рядом со звездой CSS показывает перевод из `title` метки. Если перенесёте подпись в текст метки, уберите `title`, чтобы она не повторялась. В сетке «Свежие посты» длинные заголовки теперь видны целиком. Новые форматы React не переключают шаблоны Hugo автоматически.
 - `assets/mermaid/mermaid-config.json` и `mermaid-config.dark.json` в теме — настройки схем. Не путай их с готовыми SVG и PNG в `assets/mermaid/` блога.
 

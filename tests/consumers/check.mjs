@@ -21,6 +21,12 @@ async function hugo(page, colors) {
   await expect(warning.locator('.callout__title')).toHaveCSS('color', rgb(colors.fg));
   await expect(warning.locator('a')).toHaveCSS('text-decoration-line', 'underline');
   await expect(warning.locator('code')).toHaveCSS('background-color', rgb(colors['code-inline-bg']));
+  const toc = page.locator('.post > .toc');
+  await expect(page.locator('.toc')).toHaveCount(1);
+  await expect(toc.locator('details')).toHaveAttribute('open');
+  await expect(toc.locator('#TableOfContents')).toHaveCount(1);
+  expect(await toc.locator('a').evaluateAll(links => links.map(a => decodeURIComponent(a.hash)))).toEqual(['#source', '#схема']);
+  await expect(page.locator('#схема .heading-anchor')).toHaveAttribute('href', '#схема');
   await warning.locator('a').focus();
   await page.keyboard.press('Tab');
   const anchor = page.locator('#source .heading-anchor');
