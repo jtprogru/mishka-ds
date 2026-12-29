@@ -127,6 +127,10 @@ const frameHtml = `<!doctype html><html lang="ru"><head><base target="_parent">
 async function showAnchor(doc: Document, anchor: string, id = anchor) {
   if (!anchor) return;
   const focused = doc.activeElement;
+  // При полной навигации Firefox сам фокусирует фрагмент на load, сбивая ранний Tab.
+  if (doc === document && doc.readyState !== 'complete') {
+    await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+  }
   await doc.fonts.ready;
   await new Promise(requestAnimationFrame);
   if (fragment(location.hash) !== anchor || !doc.defaultView) return;

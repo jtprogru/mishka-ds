@@ -56,7 +56,15 @@ async function hugo(page, colors) {
       expect(box.y + box.height, `${selector} перекрывает команду`).toBeLessThanOrEqual(pre.y);
     }
   }
+  const adjacent = page.locator('.post-nav');
+  await expect(adjacent).toBeVisible();
+  expect(await adjacent.locator('a[rel="prev"], a[rel="next"]').count()).toBeGreaterThan(0);
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await adjacent.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
   await page.emulateMedia({ media: 'print' });
+  await expect(adjacent).toBeHidden();
   await expect(block.locator('.codeblock__copy')).toBeHidden();
   await expect(block.locator('.codeblock__lang')).toBeVisible();
   await expect(block.locator('.chroma .kn')).toHaveCSS('color', rgb(tokens.paper['paper-fg']));
@@ -79,6 +87,16 @@ async function hugo(page, colors) {
     expect(await badge.evaluate(el => getComputedStyle(el, '::after').content)).toContain('Закреплено');
     if (path === '/posts/') await expect(card.locator('.tag--cat')).toHaveText('SRE');
   }
+
+  await page.goto('/posts/');
+  const pages = page.locator('.pagination');
+  await pages.locator('a[rel="next"]').click();
+  await expect(pages.locator('.pagination__pos')).toHaveText(/^2\s*\//);
+  await expect(pages.locator('a[rel="prev"]')).toBeVisible();
+  const query = 'Проверка стилей статьи';
+  await page.goto(`/search/?q=${encodeURIComponent(query)}`);
+  await expect(page.locator('#search-input')).toHaveValue(query);
+  await expect(page.locator('.search-result__link[href$="/mishka-fixture/"]')).toContainText(query);
 
   await page.goto('/projects/');
   await ready(page);

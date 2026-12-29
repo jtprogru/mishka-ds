@@ -10,6 +10,10 @@ for (const locale of ['ru', 'en']) {
     if (key !== 'posts') assert.ok(typeof text === 'string' && text.trim(), `${locale}: ${key}`);
   }
   for (const key of ['homeWithTitle', 'sectionLink']) assert.match(messages[key], /\{title\}/, `${locale}: ${key}`);
+  for (const key of ['partPosition', 'pagePosition']) {
+    assert.match(messages[key], /\{current\}/, `${locale}: ${key}`);
+    assert.match(messages[key], /\{total\}/, `${locale}: ${key}`);
+  }
   for (const form of new Intl.PluralRules(locale).resolvedOptions().pluralCategories) {
     assert.match(messages.posts[form], /\{count\}/, `${locale}: posts.${form}`);
   }

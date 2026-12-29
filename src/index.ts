@@ -51,6 +51,11 @@ export type {
   CtaCardProps,
 } from './components/content';
 
+export { ArticleNavigation, SeriesNavigation, Pagination, SearchTrigger } from './components/navigation';
+export type {
+  ArticleLink, ArticleNavigationProps, SeriesNavigationProps, PaginationProps, SearchTriggerProps,
+} from './components/navigation';
+
 export { TableOfContents, HeadingAnchor } from './components/article';
 export type { TableOfContentsProps, TocItem, HeadingAnchorProps } from './components/article';
 

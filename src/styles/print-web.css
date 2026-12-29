@@ -65,7 +65,7 @@
   /* Интерактивное на бумаге бессмысленно. Сюда же — блоки, которые ведут
      читателя дальше по сайту: на распечатке они ведут в никуда. */
   .header, .footer, .resume__footer, .toc, .search, .post-actions, .theme-toggle,
-  .skip-link, .pagination, .breadcrumbs, .telegram-cta, nav,
+  .skip-link, .pagination, .breadcrumbs, .telegram-cta, .search-trigger, nav,
   .heading-anchor, .post__back, .toc__progress,
   .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
     display: none !important;
