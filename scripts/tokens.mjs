@@ -111,6 +111,7 @@ export function readTokens() {
     },
     color,
     font: group(resolved, ['font-']),
+    fontWeight: group(resolved, ['fw-']),
     fontSize: group(resolved, ['fs-']),
     lineHeight: group(resolved, ['lh-']),
     space: group(resolved, ['gap-']),

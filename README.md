@@ -349,7 +349,15 @@ const nav = [
 - `src/styles/fonts.css` → `dist/styles/fonts-hugo.css` с путями `/fonts/…`. Плоский `dist/styles/mishka-ds.css` объединяет слои в порядке `src/styles/index.css`.
 - `scripts/gen-cover.mjs` → `assets/cover.svg` из токенов, знака и шрифтов. `make cover` дополнительно делает PNG, если есть `rsvg-convert`.
 
-Шрифты собираются отдельным ручным шагом: `node scripts/gen-fonts.mjs` режет `@fontsource/ibm-plex-sans` и `@fontsource/iosevka` на unicode-range сабсеты и пишет `fonts/` вместе с `fonts.css`. Обе гарнитуры поставляются с прямыми 400 и 700. Курсив IBM Plex Sans — 400 и 700, Iosevka — только 400. Запрос `font-weight: 600` в существующих стилях не означает, что есть отдельный файл 600. Нужен `pyftsubset`; результат коммитится, поэтому обычная сборка его не требует.
+### Начертания шрифтов
+
+Для обычного текста используй `font-weight: var(--fw-regular)` (400), для выделения — `var(--fw-bold)` (700). Оба веса есть в прямом и курсивном начертаниях у IBM Plex Sans и Iosevka. В JSON это группа `fontWeight`. Отдельного файла 600 нет: для всех 11 прежних запросов 600 Chromium выбирал IBM Plex Sans Bold.
+
+Внутри `<strong><em><code>…</code></em></strong>` код наследует жирный курсив. Раньше Chromium выбирал Iosevka Italic 400, теперь — Iosevka Bold Italic 700. Три новых файла занимают 81 936 байт в `fonts/iosevka/`. В npm-пакет они входят дважды: в `fonts/` и `dist/fonts/`. Браузер загружает только нужные диапазоны символов из одного каталога: для латиницы и основной кириллицы вместе это 52 876 байт. Обычные комментарии в коде остаются курсивом 400.
+
+`make css` (входит в `make check`; те же проверки есть в `make build`) проверяет веса и стили в CSS пакета и витрины. Используй отдельные свойства: из сокращений допустимо `font: inherit`. `scripts/gen-fonts.mjs --check` сверяет `fonts.css` с матрицей `@font-face`, проверяет заголовки и размеры WOFF2 без записи. После `make test-fixtures` запусти `npm run test:behavior -- -g 'Начертания ·'`: в Chromium тест сверяет имена шрифтов, которыми браузер действительно нарисовал текст.
+
+Для пересборки шрифтов нужен `pyftsubset`. `make fonts` нарезает сабсеты `@fontsource/ibm-plex-sans` и `@fontsource/iosevka` по `unicode-range` и записывает `fonts/` и `src/styles/fonts.css`. Результат коммитится, обычной сборке `pyftsubset` не нужен.
 
 По той же схеме собирается знак. Источник — артворк `brand/mishka-mark-source.svg`, из него `scripts/gen-mark-geometry.mjs` делает `src/components/markGeometry.ts`, а из геометрии — `brand/mark.svg`, `brand/logo.svg`, `brand/mascot.svg` и знак внутри `brand/card.html`. Менять надо артворк, а не производные.
 

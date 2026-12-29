@@ -96,7 +96,7 @@
     position: static;
     content: " (" attr(href) ")";
     font-size: var(--print-fs-xs);
-    font-weight: 400;
+    font-weight: var(--fw-regular);
     letter-spacing: normal;
     color: var(--fg-subtle);
     overflow-wrap: anywhere;

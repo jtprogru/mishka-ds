@@ -10,6 +10,13 @@ const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(pair => parseInt(pair, 1
 async function hugo(page, colors) {
   await expect(page.locator('.header__nav a')).toHaveCount(6);
   await expect(page.locator('.codeblock .chroma .kn')).toHaveCSS('color', rgb(colors['syn-keyword']));
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.load('italic 700 16px Iosevka', 'Мишка Bear');
+    return performance.getEntriesByType('resource').map(e => new URL(e.name).pathname);
+  });
+  for (const subset of ['latin', 'cyrillic']) {
+    expect(fonts).toContain(`/fonts/iosevka/iosevka-700i-${subset}.woff2`);
+  }
   const warning = page.locator('.callout--warn');
   await expect(warning.locator('.callout__title')).toHaveCSS('color', rgb(colors.fg));
   await expect(warning.locator('a')).toHaveCSS('text-decoration-line', 'underline');

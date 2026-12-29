@@ -14,7 +14,7 @@ make update-visual # обновить PNG после просмотра расх
 make test-consumers # собрать четыре потребителя из MIGRATION.md во временных клонах
 make demo         # сборка + витрина на http://localhost:4321/demo/ с watch и live reload
 make serve        # витрина без пересборки и без watch
-make css          # scripts/check-css.mjs — структурная проверка таблиц стилей
+make css          # структура CSS, начертания, соответствие fonts.css и WOFF2
 make contrast     # scripts/check-contrast.mjs — WCAG-пары в обеих темах
 make typecheck    # tsc --noEmit
 make tokens       # только tokens/tokens.json
@@ -76,7 +76,7 @@ React-слой собственных стилей не имеет. Компон
 - Палитра catppuccin: Latte на свету, Macchiato в темноте. Ровно один акцент — Sapphire. Второго акцентного цвета нет; нужен ещё цвет — это либо семантика callout, либо серия графика.
 - Для новой вёрстки — CSS через переменные, без хардкод-хексов, произвольных пикселей и новых утилит. `.mt-0`, `.text-center` и другие классы совместимости из `base.css` не удалять без проверки шаблонов.
 - Для ссылок — `--accent` (Latte: `--accent-700`, Macchiato: `--accent-300`), при наведении — `--accent-hover`. На смешанном фоне врезок — `--callout-link`. `--accent-400` декоративный, `--accent-600` — только крупный текст.
-- В поставке IBM Plex Sans 400/700 прямые и курсивные, Iosevka 400/700 прямые и 400 курсив. Отдельного файла 600 нет.
+- IBM Plex Sans и Iosevka: прямые и курсивные 400/700. Для `font-weight` используй `var(--fw-regular)` или `var(--fw-bold)`, не 600. `make css` запускает `scripts/check-css.mjs` и `scripts/gen-fonts.mjs --check` без нарезки. Проверка реально выбранных шрифтов в Chromium: `make test-fixtures`, затем `npm run test:behavior -- -g 'Начертания ·'`.
 - Вертикальных акцентных полосок слева нет нигде: `border-left: 3px solid` убран из системы намеренно, не воспроизводить.
 - `--fs-display-*` только для слайдов.
 - Цвет не единственный носитель смысла: у графика подпись линии, у статуса слово, у callout иконка.

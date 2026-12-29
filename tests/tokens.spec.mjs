@@ -5,6 +5,46 @@ import { test } from './browser.mjs';
 
 const rgb = hex => `rgb(${hex.slice(1).match(/../g).map(c => parseInt(c, 16)).join(', ')})`;
 
+test('Начертания · кириллица и латиница в тексте и коде', async ({ page, browserName }) => {
+  const sample = 'Мишка Bear';
+  await fixture(page, `<link rel="stylesheet" href="/dist/chroma/chroma.css">
+    <div class="md-content">
+      <p id="regular">${sample}</p><em id="italic">${sample}</em>
+      <strong><em id="bold-italic">${sample}</em></strong>
+      <h3 class="lp-card__title">${sample}</h3>
+      <code id="mono">${sample}</code>
+      <strong><em><code id="mono-bold-italic">${sample}</code></em></strong>
+      <pre><code><span class="hljs-comment">${sample}</span></code></pre>
+      <pre class="chroma"><code><span class="o">${sample}</span><span class="c1">${sample}</span></code></pre>
+    </div>`);
+  const faces = [
+    ['#regular', '400', 'normal', 'IBMPlexSans-Regular'],
+    ['#italic', '400', 'italic', 'IBMPlexSans-Italic'],
+    ['.lp-card__title', '700', 'normal', 'IBMPlexSans-Bold'],
+    ['#bold-italic', '700', 'italic', 'IBMPlexSans-BoldItalic'],
+    ['#mono', '400', 'normal', 'Iosevka'],
+    ['.hljs-comment', '400', 'italic', 'Iosevka-Italic'],
+    ['.chroma .c1', '400', 'italic', 'Iosevka-Italic'],
+    ['.chroma .o', '700', 'normal', 'Iosevka-Bold'],
+    ['#mono-bold-italic', '700', 'italic', 'Iosevka-Bold-Italic'],
+  ];
+  for (const [selector, weight, style] of faces) {
+    await expect(page.locator(selector)).toHaveCSS('font-weight', weight);
+    await expect(page.locator(selector)).toHaveCSS('font-style', style);
+  }
+  // CSS сообщает запрошенный вес, даже если Chromium рисует другим файлом.
+  if (browserName !== 'chromium') return;
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument');
+  for (const [selector, , , postScriptName] of faces) {
+    const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+    expect(fonts, selector).toEqual([expect.objectContaining({ postScriptName, isCustomFont: true })]);
+  }
+});
+
 for (const theme of ['light', 'dark']) {
   test(`Роли · корень, вложенные темы, Slidev и бумага · ${theme}`, async ({ page }) => {
     const outer = theme === 'light' ? 'dark' : 'light';

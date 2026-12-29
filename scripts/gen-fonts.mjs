@@ -1,7 +1,7 @@
 /* Собирает fonts/ и src/styles/fonts.css из пакетов @fontsource.
 
    Запускать руками при смене шрифта: `node scripts/gen-fonts.mjs`.
-   В обычной сборке не участвует — woff2 и fonts.css коммитятся.
+   В обычной сборке --check сверяет fonts.css и файлы без нарезки и записи.
 
    Нужен pyftsubset из fonttools с поддержкой woff2:
      pipx install fonttools && pipx inject fonttools brotli
@@ -14,9 +14,10 @@
 */
 
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readTokens } from './tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const r = (...p) => resolve(root, ...p);
@@ -39,32 +40,18 @@ const MONO_EXTRA = 'U+2500-257F, U+2580-259F, U+25A0-25FF, U+2630-2637, U+2190-2
 
 const FAMILIES = [
   {
+    token: 'font-sans',
     family: 'IBM Plex Sans',
     dir: 'ibm-plex-sans',
     pkg: '@fontsource/ibm-plex-sans',
-    /* Курсив нужен обоих весов: em в прозе идёт нормальным, но попадает и
-       внутрь заголовков и strong. Без 700i браузер синтезировал бы полужирный
-       из 400i — ровно та беда, из-за которой ушли с Onest, у которого
-       курсивного начертания нет вообще. */
-    variants: [
-      { style: 'normal', weights: [400, 700] },
-      { style: 'italic', weights: [400, 700] },
-    ],
     presubset: true, // уже разложен по сабсетам — только копируем
     note: 'Основной текст. Нейтральный гротеск с кириллицей и настоящим курсивом.',
   },
   {
+    token: 'font-mono',
     family: 'Iosevka',
     dir: 'iosevka',
     pkg: '@fontsource/iosevka',
-    /* Курсив только в 400: моноширинным курсивом набраны комментарии в коде и
-       .hljs-emphasis, оба нормального веса. Полужирный курсив в подсветке не
-       встречается, а стоит он ещё 50 КБ в репозитории. Понадобится — сюда
-       добавляется 700, файлы в пакете есть. */
-    variants: [
-      { style: 'normal', weights: [400, 700] },
-      { style: 'italic', weights: [400] },
-    ],
     presubset: false, // один файл на всю гарнитуру — режем сами
     source: (w, style) => `files/iosevka-latin-${w}-${style}.woff2`,
     extra: MONO_EXTRA,
@@ -81,31 +68,41 @@ const allSubsets = Object.keys(RANGES);
 const outDir = r('fonts');
 const faces = [];
 
+const check = process.argv[2] === '--check';
+if (process.argv.length > 2 && !check) throw new Error('Использование: node scripts/gen-fonts.mjs [--check]');
+const { font, fontWeight } = readTokens();
+if (fontWeight['fw-regular'] !== '400' || fontWeight['fw-bold'] !== '700') {
+  throw new Error('tokens.css: ожидаются --fw-regular: 400 и --fw-bold: 700');
+}
+// Внутри strong > em и текст, и встроенный код наследуют 700 italic.
+const weights = [fontWeight['fw-regular'], fontWeight['fw-bold']];
+const cuts = ['normal', 'italic'].flatMap(style => weights.map(weight => ({ style, weight })));
+
 for (const f of FAMILIES) {
   const pkgDir = r('node_modules', f.pkg);
-  try {
-    statSync(pkgDir);
-  } catch {
-    throw new Error(`${f.pkg} не установлен — npm i -D ${f.pkg}`);
+  if (!font[f.token].startsWith(`"${f.family}",`)) throw new Error(`--${f.token}: ожидается ${f.family}`);
+  if (!check) {
+    try {
+      statSync(pkgDir);
+    } catch {
+      throw new Error(`${f.pkg} не установлен — npm i -D ${f.pkg}`);
+    }
+    rmSync(resolve(outDir, f.dir), { recursive: true, force: true });
+    mkdirSync(resolve(outDir, f.dir), { recursive: true });
   }
-  rmSync(resolve(outDir, f.dir), { recursive: true, force: true });
-  mkdirSync(resolve(outDir, f.dir), { recursive: true });
-
-  const cuts = f.variants.flatMap(({ style, weights }) => weights.map((weight) => ({ style, weight })));
 
   for (const { style, weight } of cuts) {
     for (const subset of f.only ?? allSubsets) {
       const outName = `${f.dir}-${weight}${style === 'italic' ? 'i' : 'n'}-${subset}.woff2`;
       const outPath = resolve(outDir, f.dir, outName);
 
-      if (f.presubset) {
-        const src = resolve(pkgDir, `files/${f.dir}-${subset}-${weight}-${style}.woff2`);
-        try {
-          statSync(src);
-        } catch {
-          continue; // у гарнитуры может не быть такого сабсета — это норма
+      if (check) {
+        const file = readFileSync(outPath);
+        if (file.length < 48 || file.toString('ascii', 0, 4) !== 'wOF2' || file.readUInt32BE(8) !== file.length) {
+          throw new Error(`${outName}: повреждён WOFF2`);
         }
-        cpSync(src, outPath);
+      } else if (f.presubset) {
+        cpSync(resolve(pkgDir, `files/${f.dir}-${subset}-${weight}-${style}.woff2`), outPath);
       } else {
         const src = resolve(pkgDir, f.source(weight, style));
         const unicodes = (RANGES[subset] + (subset === 'latin' && f.extra ? ', ' + f.extra : ''))
@@ -151,9 +148,7 @@ ${FAMILIES.map((f) => `     ${f.family} — ${f.note}`).join('\n')}
    и спарклайны в терминале должны рисоваться той же гарнитурой, иначе
    выравнивание рассыпается.
 
-   Курсив настоящий у обеих гарнитур. У основного шрифта он в 400 и 700, у
-   моноширинного только в 400: им набраны комментарии в коде и .hljs-emphasis,
-   оба нормального веса. */
+   У обеих гарнитур прямые и курсивные начертания 400 и 700. */
 `;
 
 const css =
@@ -173,7 +168,14 @@ const css =
     .join('\n') +
   '\n';
 
-writeFileSync(r('src/styles/fonts.css'), css);
+const stylesheet = r('src/styles/fonts.css');
+if (check) {
+  if (readFileSync(stylesheet, 'utf8') !== css) {
+    throw new Error('src/styles/fonts.css не соответствует матрице @font-face. Запустите make fonts.');
+  }
+} else {
+  writeFileSync(stylesheet, css);
+}
 
 const total = faces.reduce((n, f) => n + f.size, 0);
 const byFamily = {};

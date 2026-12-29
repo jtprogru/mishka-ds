@@ -313,6 +313,8 @@
   --font-sans:  "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-mono:  "Iosevka", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fw-regular: 400;
+  --fw-bold:    700;
 
   /* Размеры — Major Third 1.250. Девять ступеней обслуживают экран,
      display-ступени существуют только для проекции: на слайде с последнего ряда
