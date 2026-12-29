@@ -180,13 +180,13 @@ export const examples: Example[] = [
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',
     states: { featured: 'featured', active: 'active', maintenance: 'maintenance', archived: 'archived' },
-    roles: '--bg-elev, --status-active-*, --status-featured-*, --status-maintenance-*, --status-archived-*', jsx: '<ProjectCard name="srekit" href="#code" featured status="active" />',
-    note: 'Рекомендация не меняет статус. Без status и statusLabel метки состояния нет.',
+    roles: '--accent, --fg-muted, --bg-elev, --status-active-*, --status-featured-*, --status-maintenance-*, --status-archived-*', jsx: '<ProjectCard name="srekit" href="https://github.com/jtprogru/srekit" external lang="Go" featured status="active" />',
+    note: 'Здесь переходы локальные. Для другого сайта укажи external: рядом с именем появится ↗. Рекомендация не меняет статус.',
     render: ({ id, href }) => <Grid>
-      <ProjectCard id={id('featured')} name="srekit" href={href('posts')} lang="Go" status="featured" description="CLI для SRE-артефактов: постмортемы, runbook’и, SLO." />
+      <ProjectCard id={id('featured')} name="srekit" href={href('posts')} lang="Go" featured status="active" description="Генерирует шаблоны постмортемов, инструкций для дежурных и SLO." />
       <ProjectCard id={id('active')} name="hostsctl" href={href('code')} lang="Rust" status="active" description="Управление /etc/hosts из терминала." />
-      <ProjectCard id={id('maintenance')} name="old-thing" href={href('callout-warn')} lang="Python" status="maintenance" statusLabel="Только исправления ошибок" description="Живёт, но новых фич не будет." />
-      <ProjectCard id={id('archived')} name="dead-thing" href={href('quotes')} lang="Perl" status="archived" description="Закрыт, оставлен для истории." />
+      <ProjectCard id={id('maintenance')} name="incident-notification-gateway" href={href('callout-warn')} lang="TypeScript" featured status="maintenance" statusLabel="Только исправления ошибок" description="Отправляет уведомления дежурному." />
+      <ProjectCard id={id('archived')} name="legacy-handbook" href={href('quotes')} status="archived" description="Инструкции для старой версии сервиса." />
     </Grid>,
   },
   {

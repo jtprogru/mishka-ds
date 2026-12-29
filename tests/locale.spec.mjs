@@ -2,7 +2,7 @@ import { createElement as h } from 'react';
 import { renderToString, renderToStaticMarkup as render } from 'react-dom/server';
 import { expect } from 'playwright/test';
 import {
-  Badge, Breadcrumbs, Callout, CodeBlock, LocaleProvider, PostCard, ProjectCard, RefreshBanner,
+  Badge, Breadcrumbs, Callout, CodeBlock, Grid, LocaleProvider, PostCard, ProjectCard, RefreshBanner,
   SiteHeader, Tag, ThemeProvider, ThemeToggle,
 } from '../dist/index.js';
 import { fixture, ready } from '../scripts/browser.mjs';
@@ -80,6 +80,43 @@ test('Локаль · словари, регион, запасной язык, �
     await expect(page.locator(selector)).toHaveAccessibleName(name);
   }
 });
+
+for (const locale of ['ru', 'en']) {
+  test(`ProjectCard · рекомендация, стек и один переход на 320 px · ${locale}`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const name = 'obsidian-vault-full-statistics-plugin'.repeat(2);
+    const labels = locale === 'ru' ? ['Активен', 'На поддержке', 'В архиве'] : ['Active', 'Maintenance', 'Archived'];
+    const featuredLabel = locale === 'ru' ? 'Рекомендую' : 'Featured';
+    const projects = ['active', 'maintenance', 'archived'].flatMap(status => [false, true].map(featured =>
+      h(ProjectCard, { status, featured, name: h('em', null, `${name}-${status}`), lang: 'TypeScript+JavaScript'.repeat(3),
+        href: 'https://example.org/repo', external: true })));
+    await fixture(page, render(h('main', { className: 'container' },
+      h(LocaleProvider, { locale, className: 'container' }, h(Grid, null,
+        h(ProjectCard, { name: 'Docs', href: '#docs', status: 'featured', statusLabel: 'Top' }), ...projects)),
+      h('p', { id: 'docs' }, 'README'))));
+    const cards = page.locator('.proj-card');
+    await expect(cards.first().locator('.proj-card__lang, .proj-card__external')).toHaveCount(0);
+    await expect(cards.first().locator('.proj-card__badge')).toHaveText('Top');
+    for (const [i, label] of labels.entries()) {
+      await expect(cards.nth(1 + i * 2).locator('.proj-card__badge')).toHaveText([label]);
+      await expect(cards.nth(2 + i * 2).locator('.proj-card__badge')).toHaveText([featuredLabel, label]);
+    }
+    for (const card of await cards.all()) {
+      await expect(card.getByRole('link')).toHaveAccessibleName(await card.locator('h3').textContent());
+    }
+    await expect(cards.locator('a[target]')).toHaveCount(0);
+    await expect(cards.locator('a[rel="external"]')).toHaveCount(6);
+    await expect(cards.locator('.proj-card__external[aria-hidden="true"]:visible')).toHaveCount(6);
+    expect(await page.locator('.grid, .proj-card, .proj-card__head, .proj-card__name, .proj-card__lang').evaluateAll(nodes =>
+      nodes.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    const link = page.getByRole('link', { name: 'Docs' });
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#docs$/);
+  });
+}
 
 test('Локаль · формы счётчика и два языка в витрине', async ({ page }) => {
   const counts = [0, 1, 2, 5, 11, 21, 12345];
