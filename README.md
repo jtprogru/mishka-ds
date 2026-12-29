@@ -160,7 +160,7 @@ import { ThemeProvider, Callout, CodeBlock } from '@jtprogru/mishka-ds';
 </ThemeProvider>
 ```
 
-Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon` и `iconPaths`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
+Компоненты: каркас (`Container`, `Prose`, `Grid`, `PageHeader`, `SectionTitle`, `Breadcrumbs`), навигация статьи (`TableOfContents`, `HeadingAnchor`), контент (`Callout`, `CodeBlock`, `InlineCode`, `Kbd`, `Collapse`, `Quote`, `ThinPlace`, `RefreshBanner`, `CtaCard`), карточки и пилюли (`PostCard`, `ProjectCard`, `CompactCard`, `Tag`, `Badge`), `Icon` и `iconPaths`, обвязка сайта (`SiteHeader`, `SiteFooter`, `BearMark`, `ThemeToggle`), слайды (`Deck`, `Slide`, `SlideCover`, `SlideSection`, `SlideFact`, `SlideStatement`, `SlideQuote`, `SlideBullets`, `SlideTwoCols`, `SlideOutro`) и печать (`Sheet`, `BusinessCard`). Плюс `ThemeProvider` с хуком `useTheme`.
 
 ### Локализация
 
@@ -287,6 +287,37 @@ const nav = [
 ```
 
 Сравнить режимы можно в `make demo`.
+
+### Длинная статья
+
+Открой `/demo/?theme=light#dis` или [пример из 15 разделов](demo/article.tsx). На ширине **самой колонки** от `64rem` оглавление закреплено рядом с текстом шириной до `--content-width` (720 px). В узкой колонке под заголовком видна свёрнутая строка с текущим разделом. Раскрытый список занимает место в потоке, не перекрывая текст. Поэтому две темы рядом могут показывать узкий вариант даже на широком экране.
+
+```tsx
+const items = [
+  { id: 'обзор', label: 'Обзор', level: 2 },
+  { id: 'проверка', label: 'Проверка', level: 3 },
+] as const;
+
+<article>
+  <h1 id="top" tabIndex={-1}>Повтор запроса</h1>
+  <div className="post-layout">
+    <TableOfContents items={items} contentId="body" progress />
+    <Prose className="post__content" id="body">
+      <h2 id="обзор" tabIndex={-1}>Обзор<HeadingAnchor targetId="обзор" label="Обзор" /></h2>
+      <p>Клиент повторил запрос после тайм-аута.</p>
+      <h3 id="проверка" tabIndex={-1}>Проверка<HeadingAnchor targetId="проверка" label="Проверка" /></h3>
+      <p>Сверь номер заказа в обоих ответах.</p>
+    </Prose>
+  </div>
+  <a className="post__back" href="#top">К началу статьи ↑</a>
+</article>
+```
+
+- Передай `TocItem[]` в порядке чтения. `level` — уровень заголовка от 2 до 6. Движок страницы задаёт уникальный `id` без `#` и без URL-кодирования. Подписи могут повторяться. `HeadingAnchor` кодирует фрагмент, но не строит адрес из текста и не меняет `id`.
+- Если заголовков меньше двух, `TableOfContents` ничего не выводит. У короткой заметки оставь только постоянные ссылки. Для длинного текста добавь оглавление и обычную ссылку наверх. Без JS работают ссылки и `details`. `tocOpen` задаёт начальное раскрытие явно; без него сервер отдаёт свёрнутый список, клиент раскрывает его в боковой колонке.
+- Если движок уже знает текущий раздел, передай `currentId` без `contentId`. Иначе передай `contentId` самого текста: компонент отслеживает только указанные заголовки внутри него и меняет `aria-current="location"`, не меняя URL и фокус. Для нестандартной закреплённой шапки задай `--toc-top` на `.post-layout` и согласуй `scroll-margin-top` заголовков с `scroll-padding-top` документа.
+- `progress` включай вместе с `contentId`. Индикатор появляется только при необходимости прокрутки: 0% у начала текста, 100% при появлении нижней границы текста в окне. Подвал и рекомендации оставь за пределами `Prose`. При печати остаётся одна колонка без оглавления, индикатора и ссылок навигации.
+- Для перевода служебных строк добавь в полный словарь `contents`, `sectionLink` с `{title}` и `readingProgress`. У частичных словарей есть запасные переводы. `aria-label` у `HeadingAnchor` важнее словаря.
 
 ### Резюме и печать
 

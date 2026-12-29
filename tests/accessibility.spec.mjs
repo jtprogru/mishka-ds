@@ -61,11 +61,11 @@ for (const theme of ['light', 'dark']) {
     await next('#article a');
     await next('.demo-states a[href="#burn-rate-code"]');
     await next('#article ~ details summary');
-    await next('.heading-anchor');
-    await expect(page.locator('.heading-anchor')).toHaveAccessibleName('Ссылка на раздел «Расчёт burn-rate»');
+    await next('#calculation .heading-anchor');
+    await expect(page.locator('#calculation .heading-anchor')).toHaveAccessibleName('Ссылка на раздел «Расчёт burn-rate»');
     await press('Enter');
     await focused('#calculation');
-    await next('.heading-anchor');
+    await next('#calculation .heading-anchor');
     await next('.demo-article a[href="#burn-rate-code"]');
     await press('Enter');
     await focused('#burn-rate-code');
@@ -145,7 +145,7 @@ test.describe('Касание', () => {
       await page.goto(`/demo/?theme=${theme}#article`);
       await ready(page);
       expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
-      const anchor = page.locator('.heading-anchor');
+      const anchor = page.locator('#calculation .heading-anchor');
       await expect(anchor).toHaveCSS('opacity', '1');
       for (const selector of ['.heading-anchor', '#burn-rate-code button', '#burn-rate a.tag', '.showcase > .header summary', '.showcase > .header .theme-toggle']) {
         const box = await page.locator(selector).first().boundingBox();

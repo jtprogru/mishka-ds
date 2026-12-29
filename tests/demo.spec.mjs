@@ -151,7 +151,7 @@ test('Указатель · клавиатура, фильтр, локальны
     const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
     return {
       duplicates: ids.filter((id, i) => ids.indexOf(id) !== i),
-      broken: [...document.links].filter(link => !ids.includes(link.hash.slice(1))).map(link => link.href),
+      broken: [...document.links].filter(link => !ids.includes(decodeURIComponent(link.hash.slice(1)))).map(link => link.href),
       overflow: document.documentElement.scrollWidth - innerWidth,
     };
   })).toEqual({ duplicates: [], broken: [], overflow: 0 });

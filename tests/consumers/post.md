@@ -5,6 +5,7 @@ date: 2026-01-01
 url: /mishka-fixture/
 pinned: true
 weight: -1
+tocOpen: true
 categories: [SRE]
 ---
 
@@ -18,6 +19,8 @@ categories: [SRE]
 ```go
 package main
 ```
+
+### Схема {#схема}
 
 ```mermaid
 flowchart LR

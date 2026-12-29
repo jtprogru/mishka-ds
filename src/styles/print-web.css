@@ -66,6 +66,7 @@
      читателя дальше по сайту: на распечатке они ведут в никуда. */
   .header, .footer, .resume__footer, .toc, .search, .post-actions, .theme-toggle,
   .skip-link, .pagination, .breadcrumbs, .telegram-cta, nav,
+  .heading-anchor, .post__back, .toc__progress,
   .related, .post-nav, .post-endnote, .codeblock__copy, .codeblock__status {
     display: none !important;
   }
@@ -86,6 +87,7 @@
   }
 
   /* Обложка на экране обрезана по высоте, на бумаге ограничение бессмысленно. */
+  .post-layout { display: block; container-type: normal; }
   .post-cover img { max-height: none; }
   .post-card__cover { object-fit: contain; }
   .post-card__cover-wrap { break-inside: avoid; }

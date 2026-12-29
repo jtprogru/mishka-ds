@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { compositions, EngineeringSlides } from './engineering';
 import { Resume } from './resume';
+import { LongArticle } from './article';
 import {
-  Badge, BusinessCard, Callout, CodeBlock, Collapse, CompactCard, CtaCard, Deck, Grid, Icon,
+  Badge, BusinessCard, Callout, CodeBlock, Collapse, CompactCard, CtaCard, Deck, Grid, HeadingAnchor, Icon,
   Kbd, LocaleProvider, PostCard, ProjectCard, Prose, Quote, SiteHeader, SlideBullets, SlideCover, SlideFact,
   SlideOutro, SlideQuote, SlideSection, SlideStatement, SlideTwoCols, Tag, ThinPlace,
   type SiteHeaderProps,
@@ -143,7 +144,7 @@ export const examples: Example[] = [
   {
     group: 'Сценарии', key: 'posts', title: 'Карточки постов', name: 'PostCard', nav: 'Записи',
     states: { 'burn-rate': 'Закреплённая', maturity: 'Обычная' }, roles: '--bg-elev, --fg-muted, --accent, --gap-md',
-    jsx: '<div className="post-list"><PostCard pinned title="Burn-rate" href="#article" /><PostCard title="Зрелость DIS" href="#quotes" /></div>',
+    jsx: '<div className="post-list"><PostCard pinned title="Burn-rate" href="#article" /><PostCard title="Зрелость DIS" href="#dis" /></div>',
     note: 'Отступ между карточками задаёт список post-list. Первая карточка ведёт к статье с кодом, категории — к пилюлям.',
     render: ({ id, href }) => <div className="post-list">
       <PostCard id={id('burn-rate')} tabIndex={-1} pinned {...post} href={href('article')}
@@ -152,7 +153,7 @@ export const examples: Example[] = [
           { label: 'SRE', href: href('sre'), color: 'var(--chart-1)' },
           { label: 'Дежурства', href: href('on-call') },
         ]} />
-      <PostCard id={id('maturity')} title="Зрелость DIS без религии" href={href('quotes')}
+      <PostCard id={id('maturity')} title="Зрелость DIS без религии" href={href('dis')}
         date="2026-02-02 · 12 минут"
         excerpt="Модель зрелости полезна ровно до того момента, когда её начинают защищать вместо того, чтобы применять."
         categories={[{ label: 'DevOps', href: href('devops'), color: 'var(--chart-2)' }]} />
@@ -169,7 +170,7 @@ export const examples: Example[] = [
         <p className="post__meta">{post.date}</p>
       </header>
       <Prose>
-        <h4 id={id('calculation')} tabIndex={-1}>Расчёт burn-rate<a className="heading-anchor" href={href('calculation')} aria-label="Ссылка на раздел «Расчёт burn-rate»">#</a></h4>
+        <h4 id={id('calculation')} tabIndex={-1}>Расчёт burn-rate<HeadingAnchor targetId={id('calculation')} label="Расчёт burn-rate" /></h4>
         <p>При SLO 99,9 % на ошибки остаётся 0,1 % запросов. За последний час доля ошибок составила 1,44 %. Делим её на допустимую и получаем 14,4×.</p>
         <p>Это отношение двух долей. Чтобы оценить, на сколько часов хватит бюджета, нужно знать его остаток и сколько запросов придёт за час.</p>
         <p><a href={href('burn-rate-code')}>Посмотреть расчёт на Python</a></p>
@@ -177,6 +178,14 @@ export const examples: Example[] = [
       <CodeBlock id={id('burn-rate-code')} tabIndex={-1} lang="python" code={burnRate} />
       <p><a href={href('fact')}>К слайду с результатом</a> · <a href={href('burn-rate')}>Назад к карточке</a></p>
     </article>,
+  },
+  {
+    group: 'Сценарии', key: 'long-read', title: 'Длинная статья', name: 'TableOfContents · HeadingAnchor',
+    states: { dis: 'Начало статьи', timeout: 'Длинный заголовок', 'итог': 'Последний раздел' },
+    roles: '--content-width, --header-height, --nav-current-fg, --accent',
+    jsx: '<div className="post-layout"><TableOfContents items={items} contentId="body" progress /><Prose id="body" className="post__content">…</Prose></div>',
+    note: 'Открой одну тему на широком экране, чтобы увидеть оглавление рядом с текстом. В узкой колонке раскрой «Содержание» под заголовком. Адрес каждого раздела задаёт автор.',
+    render: ({ id }) => <LongArticle id={id} />,
   },
   {
     group: 'Компоненты', key: 'projects', title: 'Проекты', name: 'ProjectCard', nav: 'Проекты',
