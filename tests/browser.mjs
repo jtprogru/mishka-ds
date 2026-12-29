@@ -4,6 +4,8 @@ import { fixture, pageOptions, watchErrors, withServer } from '../scripts/browse
 export const test = base.extend({
   // test.use() в общем модуле действует только на первый файл в воркере.
   contextOptions: pageOptions,
+  // В WebKit на macOS ссылки и кнопки входят в обход с Option.
+  tab: async ({ browserName }, use) => use(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'),
   baseURL: async ({}, use) => withServer(use),
   page: async ({ page }, use) => {
     const errors = [];

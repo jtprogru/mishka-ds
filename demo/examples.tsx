@@ -146,7 +146,7 @@ export const examples: Example[] = [
     jsx: '<div className="post-list"><PostCard pinned title="Burn-rate" href="#article" /><PostCard title="Зрелость DIS" href="#quotes" /></div>',
     note: 'Отступ между карточками задаёт список post-list. Первая карточка ведёт к статье с кодом, категории — к пилюлям.',
     render: ({ id, href }) => <div className="post-list">
-      <PostCard id={id('burn-rate')} pinned {...post} href={href('article')}
+      <PostCard id={id('burn-rate')} tabIndex={-1} pinned {...post} href={href('article')}
         excerpt="Алерт показывает 14,4×. С чем мы сравниваем долю ошибок и можно ли по одному числу понять, когда закончится бюджет?"
         categories={[
           { label: 'SRE', href: href('sre'), color: 'var(--chart-1)' },
@@ -162,18 +162,19 @@ export const examples: Example[] = [
     group: 'Сценарии', key: 'article', title: 'Статья и код', name: 'Prose · CodeBlock',
     states: { 'burn-rate-code': 'Расчёт burn-rate · Python' }, roles: '--content-width, --fg, --accent, --code-bg, --code-fg',
     jsx: '<article><Prose><p>Бюджет ошибок</p></Prose><CodeBlock lang="python" code={example} /></article>',
-    note: 'Фрагмент закреплённой статьи. Колонка текста ограничена шириной прозы даже в полноэкранном режиме.',
+    note: 'Нажми Tab: у заголовка появится ссылка на раздел. На сенсорном экране она видна сразу. После кода можно вернуться к карточке.',
     render: ({ id, href }) => <article className="demo-article">
       <header className="post__header">
         <h3 className="post__title">{post.title}</h3>
         <p className="post__meta">{post.date}</p>
       </header>
       <Prose>
+        <h4 id={id('calculation')} tabIndex={-1}>Расчёт burn-rate<a className="heading-anchor" href={href('calculation')} aria-label="Ссылка на раздел «Расчёт burn-rate»">#</a></h4>
         <p>При SLO 99,9 % на ошибки остаётся 0,1 % запросов. За последний час доля ошибок составила 1,44 %. Делим её на допустимую и получаем 14,4×.</p>
         <p>Это отношение двух долей. Чтобы оценить, на сколько часов хватит бюджета, нужно знать его остаток и сколько запросов придёт за час.</p>
         <p><a href={href('burn-rate-code')}>Посмотреть расчёт на Python</a></p>
       </Prose>
-      <CodeBlock id={id('burn-rate-code')} lang="python" code={burnRate} />
+      <CodeBlock id={id('burn-rate-code')} tabIndex={-1} lang="python" code={burnRate} />
       <p><a href={href('fact')}>К слайду с результатом</a> · <a href={href('burn-rate')}>Назад к карточке</a></p>
     </article>,
   },

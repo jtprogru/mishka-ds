@@ -117,7 +117,7 @@ export function readTokens() {
     space: group(resolved, ['gap-']),
     radius: group(resolved, ['radius-']),
     paper: group(resolved, ['paper-']),
-    size: group(resolved, ['content-width', 'resume-width', 'container-width', 'header-height', 'slide-width', 'slide-height', 'slide-pad-']),
+    size: group(resolved, ['content-width', 'resume-width', 'container-width', 'header-height', 'touch-target', 'slide-width', 'slide-height', 'slide-pad-']),
     motion: group(resolved, ['transition']),
   };
 }

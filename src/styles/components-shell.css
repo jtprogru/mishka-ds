@@ -99,6 +99,7 @@
   border-radius: var(--radius-sm);
 }
 .header__nav a:hover { color: var(--fg); background: var(--bg-sunken); text-decoration: none; }
+.header__nav a:focus-visible { outline-offset: calc(-1 * var(--gap-xs)); }
 
 /* До гидратации и в старом шаблоне Hugo работает нативный details. */
 .header__menu {
@@ -232,6 +233,17 @@
 :root[data-theme-pref="dark"]  .theme-toggle__icon[data-icon="moon"]    { display: inline-flex; }
 /* По дефолту (до прихода JS / pref ещё не выставлен) показываем monitor */
 :root:not([data-theme-pref]) .theme-toggle__icon[data-icon="monitor"]   { display: inline-flex; }
+
+@media (hover: none), (any-pointer: coarse) {
+  .header__menu summary, .header__menu-panel a, .header__nav a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .header__menu summary, .header__menu-panel a, .header__nav a, .theme-toggle, .header__logo {
+    min-inline-size: var(--touch-target);
+    min-block-size: var(--touch-target);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle { transition: none; }

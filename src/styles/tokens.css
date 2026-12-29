@@ -362,6 +362,7 @@
   --resume-width:    880px;
   --container-width: 1200px;
   --header-height:   64px;
+  --touch-target:    2.75rem;
 
   /* Slidev в обоих докладах с bear v0.3.1 округляет высоту 16:9 вверх. */
   --slide-width:     980px;
